@@ -201,19 +201,21 @@ describe('wireCrossings utilities', () => {
     });
 
     it('should handle multiple crossings on same segment', () => {
+      // Segment long enough that the two 6-unit gaps (27-33 and 67-73) do not
+      // overlap; on a 10-unit segment they would swallow the whole line.
       const pathPoints = [
         { x: 0, y: 0 },
-        { x: 10, y: 0 }
+        { x: 100, y: 0 }
       ];
 
       const crossings = [
         {
-          point: { x: 3, y: 0 },
+          point: { x: 30, y: 0 },
           segmentIndex: 0,
           distance: 0.3
         },
         {
-          point: { x: 7, y: 0 },
+          point: { x: 70, y: 0 },
           segmentIndex: 0,
           distance: 0.7
         }
@@ -223,7 +225,8 @@ describe('wireCrossings utilities', () => {
 
       // Should have 3 Move commands (start + 2 gaps)
       const moveCount = (path.match(/M/g) || []).length;
-      expect(moveCount).toBeGreaterThanOrEqual(3);
+      expect(moveCount).toBe(3);
+      expect(path).toBe('M 0 0 L 27 0 M 33 0 L 67 0 M 73 0 L 100 0');
     });
   });
 });

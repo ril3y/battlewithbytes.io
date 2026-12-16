@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import type { Block, Wire, ConnectionPoint, BendPoint, DiagramData } from '../types';
-import { loadFromLocalStorage, saveToLocalStorage } from '../../persistence/fileOperations';
+import { readStoredDiagram, saveToLocalStorage } from '../../persistence/fileOperations';
+import { parseDiagram } from '../validateDiagram';
 import { snapToGrid } from '../utils';
 import {
   CONNECTION_POINT_COLORS,
@@ -14,7 +15,7 @@ import { getComponent } from '../../component-library';
  * Normalize legacy `Block.componentType` values like 'power-distribution/bus-bar'
  * to the new flat library IDs ('bus-bar') used by the component-library registry.
  */
-function migrateBlockComponentType(block: Block): Block {
+export function migrateBlockComponentType(block: Block): Block {
   if (!block.componentType) return block;
   // Already a registered library ID — nothing to do.
   if (getComponent(block.componentType)) return block;
@@ -53,6 +54,7 @@ interface DiagramContextValue {
   busGroups: Record<string, BusGroupData>;
   gridSize: number;
   isLoaded: boolean;
+  persistence: PersistenceStatus;
 
   // Block operations
   setBlocks: React.Dispatch<React.SetStateAction<Block[]>>;
@@ -96,6 +98,21 @@ interface DiagramContextValue {
   getGlobalPosition: (blockId: string, pointId: string) => { x: number; y: number };
 }
 
+/**
+ * Autosave state, for the editor to show. `blocked`: nothing will be written
+ * this session (stored data could not be preserved, or storage is
+ * unavailable). `invalid`: the latest change left the diagram invalid, so it
+ * was not saved; the last valid save is still stored and undo/fixing the
+ * field recovers (exporting would not: the file would not import).
+ * `failing`: storage refused the write (quota); exporting keeps the work.
+ */
+export type PersistenceStatus =
+  | { state: 'off' }
+  | { state: 'ok' }
+  | { state: 'blocked'; reason: string }
+  | { state: 'invalid'; reason: string }
+  | { state: 'failing'; reason: string };
+
 const DiagramContext = createContext<DiagramContextValue | null>(null);
 
 // CONNECTION_POINT_COLORS imported from constants
@@ -111,12 +128,28 @@ interface DiagramProviderProps {
   storageKey?: string | null;
 }
 
-export function DiagramProvider({ children, initialData, storageKey = 'wire-wizard-diagram' }: DiagramProviderProps) {
+export function DiagramProvider({ children, initialData, storageKey: storageKeyProp = 'wire-wizard-diagram' }: DiagramProviderProps) {
+  // Bound for the provider's lifetime: the mount reads this key and every
+  // autosave writes it. Writing a different key later would overwrite data
+  // that was never read or backed up. Remount (e.g. React `key`) to switch.
+  const [storageKey] = useState(storageKeyProp);
+  useEffect(() => {
+    if (storageKeyProp !== storageKey) {
+      console.warn(
+        `DiagramProvider: storageKey changed from "${storageKey}" to "${storageKeyProp}" after mount; ` +
+          'still using the original key. Remount the provider to switch keys.',
+      );
+    }
+  }, [storageKeyProp, storageKey]);
+
   const [blocks, setBlocks] = useState<Block[]>(initialData?.blocks ?? DEFAULT_BLOCKS);
   const [wires, setWires] = useState<Wire[]>(initialData?.wires ?? []);
   const [busGroups, setBusGroups] = useState<Record<string, BusGroupData>>(initialData?.busGroups ?? {});
   const [gridSize, setGridSize] = useState(DEFAULT_GRID_SIZE);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [persistence, setPersistence] = useState<PersistenceStatus>(
+    storageKey ? { state: 'ok' } : { state: 'off' },
+  );
 
   // Initialize history
   const history = useHistory({
@@ -128,34 +161,60 @@ export function DiagramProvider({ children, initialData, storageKey = 'wire-wiza
 
   // Load from localStorage on mount
   useEffect(() => {
-    const saved = loadFromLocalStorage(storageKey);
+    const stored = readStoredDiagram(storageKey);
+    if (stored.status === 'rejected' && !stored.preserved) {
+      // Writing now would destroy the only copy of the user's diagram.
+      setPersistence({
+        state: 'blocked',
+        reason: `the saved diagram is invalid (${stored.reason}) and could not be backed up`,
+      });
+    } else if (stored.status === 'unavailable') {
+      setPersistence({ state: 'blocked', reason: `browser storage is unavailable (${stored.reason})` });
+    }
+    const saved = stored.status === 'loaded' ? stored.data : null;
     if (saved) {
       const migratedBlocks = saved.blocks.map(migrateBlockComponentType);
       setBlocks(migratedBlocks);
       setWires(saved.wires);
-      if (saved.busGroups) {
-        // Clean up stale bus groups (that have no wires)
-        const cleanedBusGroups: Record<string, BusGroupData> = {};
-        Object.entries(saved.busGroups).forEach(([busId, busData]) => {
-          const wiresInBus = saved.wires.filter(w => w.busGroupId === busId);
-          if (wiresInBus.length > 0) {
-            cleanedBusGroups[busId] = busData;
-          }
-        });
-        setBusGroups(cleanedBusGroups);
-      }
-      // Reset history with migrated data
-      history.resetHistory({ ...saved, blocks: migratedBlocks });
+      // The stored diagram replaces the initial one entirely: start from its
+      // own bus groups (none if omitted), dropping groups with no wires, so
+      // groups from initialData never leak into a stored diagram.
+      const cleanedBusGroups: Record<string, BusGroupData> = {};
+      Object.entries(saved.busGroups ?? {}).forEach(([busId, busData]) => {
+        if (saved.wires.some(w => w.busGroupId === busId)) {
+          cleanedBusGroups[busId] = busData;
+        }
+      });
+      setBusGroups(cleanedBusGroups);
+      // Reset history with exactly what was loaded
+      history.resetHistory({ ...saved, blocks: migratedBlocks, busGroups: cleanedBusGroups });
     }
     setIsLoaded(true);
+    // Mount-only hydration from localStorage. Re-running this (when `history` takes a
+    // new identity, or the host swaps `storageKey`) would overwrite the user's
+    // in-progress edits with the last persisted snapshot and reset the undo stack.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- must run exactly once on mount
   }, []);
 
   // Auto-save to localStorage whenever data changes
+  const autosaveBlocked = persistence.state === 'blocked' || persistence.state === 'off';
   useEffect(() => {
-    if (isLoaded) {
-      saveToLocalStorage({ blocks, wires, busGroups, version: '1.0' }, storageKey);
+    if (!isLoaded || autosaveBlocked) return;
+    const snapshot: DiagramData = { blocks, wires, busGroups, version: '1.0' };
+    // Never store what the loader would reject on the next visit: keep the
+    // last good save instead, and say so.
+    try {
+      parseDiagram(snapshot);
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : String(e);
+      setPersistence({ state: 'invalid', reason });
+      return;
     }
-  }, [blocks, wires, busGroups, isLoaded, storageKey]);
+    const result = saveToLocalStorage(snapshot, storageKey);
+    // `in` narrowing: this package compiles without strictNullChecks, where
+    // boolean discriminants do not narrow.
+    setPersistence('reason' in result ? { state: 'failing', reason: `could not save: ${result.reason}` } : { state: 'ok' });
+  }, [blocks, wires, busGroups, isLoaded, autosaveBlocked, storageKey]);
 
   // History operations
   const saveToHistory = useCallback(() => {
@@ -376,7 +435,8 @@ export function DiagramProvider({ children, initialData, storageKey = 'wire-wiza
           const remainingWiresInBus = updatedWires.filter(w => w.busGroupId === wireToRemove.busGroupId);
           if (remainingWiresInBus.length === 0) {
             setBusGroups(prev => {
-              const { [wireToRemove.busGroupId!]: _, ...rest } = prev;
+              const rest = { ...prev };
+              delete rest[wireToRemove.busGroupId!];
               return rest;
             });
           }
@@ -546,6 +606,7 @@ export function DiagramProvider({ children, initialData, storageKey = 'wire-wiza
     blocks,
     wires,
     busGroups,
+    persistence,
     gridSize,
     isLoaded,
 

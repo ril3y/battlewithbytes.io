@@ -10,6 +10,7 @@
  */
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
+import { escapeXml } from '../../utils/svgUtils';
 
 export interface SHCA1600Config {
   modelLabel?: string;
@@ -331,13 +332,5 @@ function controlsCluster(x: number, y: number, id: string): string {
   `;
 }
 
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
 
 export default { generate, getDimensions };

@@ -133,7 +133,7 @@ export interface ComponentMetadata {
  * Complete component definition (metadata + generator)
  */
 export interface ComponentDefinition {
-  /** Component metadata from config.yaml */
+  /** Component metadata (components/<id>/metadata.ts) */
   metadata: ComponentMetadata;
   /** Generator function */
   generate: (config: Record<string, unknown>) => GeneratorResult;

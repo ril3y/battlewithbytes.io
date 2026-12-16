@@ -9,6 +9,7 @@
  */
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
+import { escapeXml } from '../../utils/svgUtils';
 
 export interface DCContactorConfig {
   modelLabel?: string;
@@ -199,14 +200,6 @@ export function generate(config: DCContactorConfig = {}): GeneratorResult {
   };
 }
 
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
 
 function adjustBrightness(hex: string, percent: number): string {
   const num = parseInt(hex.replace('#', ''), 16);

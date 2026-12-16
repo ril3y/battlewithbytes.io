@@ -6,6 +6,7 @@
  */
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
+import { escapeXml } from '../../utils/svgUtils';
 
 export interface PushbuttonConfig {
   type?: 'NO' | 'NC';
@@ -28,7 +29,7 @@ const DEFAULT_CONFIG: Required<PushbuttonConfig> = {
 const WIDTH = 60;
 const HEIGHT = 80;
 
-export function getDimensions(config: PushbuttonConfig = {}): { width: number; height: number } {
+export function getDimensions(): { width: number; height: number } {
   return { width: WIDTH, height: HEIGHT };
 }
 
@@ -100,7 +101,7 @@ export function generate(config: PushbuttonConfig = {}): GeneratorResult {
       ${c.showLabel && c.label ? `
       <text x="${centerX}" y="${buttonY + buttonOffset + 4}" text-anchor="middle"
             font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#fff">
-        ${c.label}
+        ${escapeXml(c.label)}
       </text>
       ` : ''}
 

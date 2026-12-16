@@ -1,17 +1,9 @@
 name: Build and Deploy Tools
 
+# Manual-only: production deployment happens via deploy.yml (GitHub Pages).
+# This workflow just produces per-app artifacts for alternate platforms
+# (Vercel/Cloudflare), so it should not burn a 7-app matrix on every push.
 on:
-  push:
-    branches: ["master"]
-    paths:
-      - 'apps/battleterm/**'
-      - 'apps/ucan/**'
-      - 'apps/battleforge/**'
-      - 'apps/battlemagic/**'
-      - 'apps/mosfet-calculator/**'
-      - 'apps/ohms-law-calculator/**'
-      - 'packages/**'
-      - 'pnpm-lock.yaml'
   workflow_dispatch:
     inputs:
       app:
@@ -92,7 +84,9 @@ jobs:
 
       - name: Install wasm-pack
         if: steps.should-build.outputs.build == 'true'
-        run: cargo install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
 
       - name: Get pnpm store directory
         if: steps.should-build.outputs.build == 'true'

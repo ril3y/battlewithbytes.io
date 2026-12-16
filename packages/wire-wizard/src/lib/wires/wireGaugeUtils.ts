@@ -3,7 +3,7 @@
  * Helpers for converting AWG wire gauges to visual stroke widths
  */
 
-import type { Wire, WireGauge, WireSegmentGauge } from '../core/types';
+import type { Wire, WireGauge } from '../core/types';
 
 /**
  * AWG to diameter mapping (in mm)
@@ -59,8 +59,18 @@ export const AWG_CURRENT_CAPACITY: Record<WireGauge, number> = {
  * @param selected - Whether wire is selected (adds extra width)
  * @returns Stroke width in pixels
  */
+/** True for gauges in AWG_DIAMETER_MAP (own keys only, so '__proto__' etc. are rejected). */
+export function isKnownGauge(gauge: unknown): gauge is WireGauge {
+  return typeof gauge === 'string' && Object.prototype.hasOwnProperty.call(AWG_DIAMETER_MAP, gauge);
+}
+
+/** Stroke width used when a wire has no (or an unrecognized) gauge. */
+const DEFAULT_GAUGE: WireGauge = '14 AWG';
+
 export function gaugeToStrokeWidth(gauge: WireGauge, selected: boolean = false): number {
-  const diameter = AWG_DIAMETER_MAP[gauge];
+  // Guard against unknown strings from older or hand-edited files: they would
+  // make the width NaN and the wire invisible.
+  const diameter = AWG_DIAMETER_MAP[isKnownGauge(gauge) ? gauge : DEFAULT_GAUGE];
 
   // Map diameter to stroke width using logarithmic scale
   // This makes smaller wires still visible while showing clear differences

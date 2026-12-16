@@ -5,7 +5,7 @@
  * Only props that are local to pages/index.tsx are passed as props.
  */
 
-import type { Block, Wire, BlockShape, ConnectionPoint } from '../../../lib/core/types';
+import type { BlockShape, ConnectionPoint } from '../../../lib/core/types';
 
 /**
  * Props that must be passed to Sidebar because they are NOT available from contexts:
@@ -38,6 +38,6 @@ export interface BlockEditorProps {
 }
 
 /**
- * Props for WiresList - uses contexts for most state
+ * Props for WiresList - uses contexts for all state, so no props today.
  */
-export interface WiresListProps { }
+export type WiresListProps = Record<string, never>;

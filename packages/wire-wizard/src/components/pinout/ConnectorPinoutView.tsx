@@ -39,7 +39,7 @@ export const ConnectorPinoutView: React.FC<ConnectorPinoutViewProps> = ({
   labelSide = 'right',
   layoutOverride,
 }) => {
-  const { positions, width, height, byId, numberingMap } = useMemo(() => {
+  const { width, height, byId, numberingMap } = useMemo(() => {
     const effectivePinout = layoutOverride ?? block.pinout;
     const result = layoutPinout(block.connectionPoints, effectivePinout);
     const map = new Map<string, PinPosition>();

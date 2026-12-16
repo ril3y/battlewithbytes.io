@@ -389,6 +389,16 @@ export function wrapSvg(
  * @param options - Styling options
  * @returns SVG text element string
  */
+/** Escape a value for use as SVG text content or inside a quoted attribute. */
+export function escapeXml(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export function textLabel(
   x: number,
   y: number,
@@ -410,5 +420,5 @@ export function textLabel(
   } = options;
 
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${fontFamily}"
-          font-size="${fontSize}"${bold ? ' font-weight="bold"' : ''} fill="${fill}">${text}</text>`;
+          font-size="${fontSize}"${bold ? ' font-weight="bold"' : ''} fill="${fill}">${escapeXml(text)}</text>`;
 }

@@ -12,6 +12,7 @@ const APP_PORTS = {
   battlemagic: 5567,
   "mosfet-calculator": 5561,
   "ohms-law-calculator": 5562,
+
 };
 
 // App groups for convenience
@@ -19,6 +20,7 @@ const APP_GROUPS = {
   tools: [
     "mosfet-calculator",
     "ohms-law-calculator",
+
     "battleterm",
     "ucan",
     "battleforge",
