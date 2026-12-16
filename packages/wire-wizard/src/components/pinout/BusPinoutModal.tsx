@@ -1,34 +1,31 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Block, ConnectionPoint, Conductor, PinoutLayout, Wire } from '../../lib/core/types';
+import type { Block, ConnectionPoint, Conductor, Wire } from '../../lib/core/types';
 import { MODAL_OVERLAY_STYLE } from '../../lib/core/styles';
 import { ConnectorPinoutView, getPinCenterInContainer } from './ConnectorPinoutView';
 import { PinDetailPanel } from './PinDetailPanel';
 import { ConductorList } from './ConductorList';
 import { LayoutControls } from './LayoutControls';
 import { propagateAcrossNet } from '../../lib/pinout/netPropagation';
+import { defaultPinoutLayout } from '../../lib/pinout/pinoutLayout';
 
-/** HSL-spread color palette used to pick visually-distinct default conductor colors. */
+/** Hex for an HSL color, so the value works in <input type="color"> too. */
+function hslToHex(h: number, s: number, l: number): string {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const v = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(255 * v).toString(16).padStart(2, '0');
+  };
+  return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+/** Hue-spread palette used to pick visually distinct default conductor colors. */
 function pickConductorColor(used: Set<string>): string {
   for (let i = 0; i < 24; i++) {
-    const h = (i * 360) / 12 % 360;
-    const s = i < 12 ? 70 : 55;
-    const l = i < 12 ? 55 : 45;
-    const c = `hsl(${h.toFixed(0)} ${s}% ${l}%)`;
+    const c = hslToHex(((i * 360) / 12) % 360, i < 12 ? 70 : 55, i < 12 ? 55 : 45);
     if (!used.has(c)) return c;
   }
   return `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')}`;
-}
-
-/**
- * Pinout drill-in layout: keep it tall + narrow so labels never collide.
- * Up to 12 pins go in a single column; beyond that we add columns to
- * avoid an overly tall view.
- */
-function autoRectangleLayout(pinCount: number): PinoutLayout {
-  if (pinCount <= 0) return { shape: 'rectangle', rows: 1, cols: 1 };
-  const cols = pinCount <= 12 ? 1 : Math.ceil(pinCount / 12);
-  const rows = Math.ceil(pinCount / cols);
-  return { shape: 'rectangle', rows, cols };
 }
 
 interface BusPinoutModalProps {
@@ -160,7 +157,15 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
 
     // Left is bus port, right is a single pin — one conductor per sibling wire.
     if (left.isBusPort && right) {
-      return siblingsAtBusPort.map((sw, i) => {
+      // Only cables that run between these same two points belong in this
+      // view; other cables on the port go elsewhere and have their own view.
+      const sameRun = siblingsAtBusPort.filter((sw) => {
+        const onFromSide = sw.fromBlockId === left.block.id && sw.fromPointId === left.pin.id;
+        const otherBlock = onFromSide ? sw.toBlockId : sw.fromBlockId;
+        const otherPoint = onFromSide ? sw.toPointId : sw.fromPointId;
+        return otherBlock === right.block.id && otherPoint === right.pin.id;
+      });
+      return sameRun.map((sw, i) => {
         const onFromSide = sw.fromBlockId === left.block.id && sw.fromPointId === left.pin.id;
         const leftInternalPinId = onFromSide ? sw.fromInternalPinId : sw.toInternalPinId;
         return {
@@ -243,13 +248,19 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
         const nextWires = propagateAcrossNet(
           allWires,
           { wireId: wire.id, conductorId },
-          { netName: updates.netName, color: updates.color }
+          {
+            // An emptied net name box means "take this conductor off its net".
+            ...('netName' in updates ? { netName: updates.netName || null } : {}),
+            ...(updates.color !== undefined ? { color: updates.color } : {}),
+          }
         );
         // Apply any non-propagating updates (label, gauge) on the seed conductor.
         const finalWires = nextWires.map((w) => {
           if (w.id !== wire.id) return w;
+          // Net name and color were already written by the propagation above.
+          const { netName: _netName, color: _color, ...rest } = updates;
           const conds = (w.conductors ?? []).map((c) =>
-            c.id === conductorId ? { ...c, ...updates } : c
+            c.id === conductorId ? { ...c, ...rest } : c
           );
           return { ...w, conductors: conds };
         });
@@ -523,7 +534,7 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
               wireStartPinId={wireStart?.side === 'left' ? wireStart.pinId : null}
               onPinClick={(pid, e) => handlePinClick('left', pid, e)}
               labelSide="right"
-              layoutOverride={layout.left.block.pinout ?? autoRectangleLayout(leftVirtualBlock.connectionPoints.length)}
+              layoutOverride={layout.left.block.pinout ?? defaultPinoutLayout(leftVirtualBlock.connectionPoints.length)}
             />
           </div>
 
@@ -546,7 +557,7 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
               wireStartPinId={wireStart?.side === 'right' ? wireStart.pinId : null}
               onPinClick={(pid, e) => handlePinClick('right', pid, e)}
               labelSide="left"
-              layoutOverride={layout.right.block.pinout ?? autoRectangleLayout(rightVirtualBlock.connectionPoints.length)}
+              layoutOverride={layout.right.block.pinout ?? defaultPinoutLayout(rightVirtualBlock.connectionPoints.length)}
             />
           </div>
 

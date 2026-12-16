@@ -28,6 +28,24 @@ function orderPins(points: ConnectionPoint[]): ConnectionPoint[] {
   });
 }
 
+/** A whole number of rows/columns, at least 1, whatever was stored or typed. */
+function gridSize(value: number | undefined, fallback: number): number {
+  const n = Math.floor(Number(value));
+  if (Number.isFinite(n) && n >= 1) return n;
+  return Math.max(1, Math.floor(fallback) || 1);
+}
+
+/**
+ * The layout used when a block has none stored: a single column up to 12
+ * pins, then as many columns as needed. The view and its controls both start
+ * from this, so what the controls say is what the view shows.
+ */
+export function defaultPinoutLayout(pinCount: number): PinoutLayout {
+  if (pinCount <= 0) return { shape: 'rectangle', rows: 1, cols: 1 };
+  const cols = pinCount <= 12 ? 1 : Math.ceil(pinCount / 12);
+  return { shape: 'rectangle', rows: Math.ceil(pinCount / cols), cols };
+}
+
 /**
  * Lay out pins in a rectangular grid. The first `rows*cols` pins from the
  * ordered list are placed; any extras stack into additional rows.
@@ -38,8 +56,8 @@ export function layoutRectangle(
   cols: number
 ): PinoutLayoutResult {
   const ordered = orderPins(points);
-  const effectiveCols = Math.max(1, cols);
-  const effectiveRows = Math.max(1, Math.max(rows, Math.ceil(ordered.length / effectiveCols)));
+  const effectiveCols = gridSize(cols, 1);
+  const effectiveRows = Math.max(gridSize(rows, 1), Math.ceil(ordered.length / effectiveCols));
   const width = PADDING * 2 + (effectiveCols - 1) * PIN_SPACING;
   const height = PADDING * 2 + (effectiveRows - 1) * PIN_SPACING;
   const positions: PinPosition[] = ordered.map((pin, i) => {
@@ -94,6 +112,12 @@ export function layoutAuto(points: ConnectionPoint[]): PinoutLayoutResult {
   const minY = Math.min(...ys);
   const maxX = Math.max(...xs);
   const maxY = Math.max(...ys);
+  // Pins that share coordinates (a generator that parks hidden pins on their
+  // port) would draw on top of each other: use the default grid instead.
+  if (new Set(points.map((p) => `${p.x},${p.y}`)).size < points.length) {
+    const fallback = defaultPinoutLayout(points.length);
+    return layoutRectangle(points, fallback.rows!, fallback.cols!);
+  }
   const positions: PinPosition[] = points.map((pin) => ({
     pinId: pin.id,
     x: pin.x - minX + PADDING,
@@ -116,8 +140,8 @@ export function layoutPinout(
 ): PinoutLayoutResult {
   if (!pinout || pinout.shape === 'auto') return layoutAuto(points);
   if (pinout.shape === 'rectangle') {
-    const cols = pinout.cols ?? Math.ceil(Math.sqrt(points.length));
-    const rows = pinout.rows ?? Math.ceil(points.length / cols);
+    const cols = gridSize(pinout.cols, Math.ceil(Math.sqrt(points.length)));
+    const rows = gridSize(pinout.rows, Math.ceil(points.length / cols));
     return layoutRectangle(points, rows, cols);
   }
   if (pinout.shape === 'circle') {
@@ -152,7 +176,7 @@ export function applyNumberingMode(
     return result;
   }
   // Grid-based modes need rows/cols. Fall back to sqrt heuristic if not set.
-  const cols = pinout?.cols ?? Math.ceil(Math.sqrt(ordered.length));
+  const cols = gridSize(pinout?.cols, Math.ceil(Math.sqrt(ordered.length)));
   ordered.forEach((p, i) => {
     const r = Math.floor(i / cols) + 1;
     const c = (i % cols) + 1;

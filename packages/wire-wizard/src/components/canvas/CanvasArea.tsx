@@ -276,6 +276,9 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         selectedWireId, selectedWireIds, selectedWireLabelId,
         blocks, wires, setBlocks, setWires, saveToHistory, undo, redo,
         onEscape: handleEscapeKey, clearSelection,
+        // The pinout dialog has its own Delete/Escape handling; without this,
+        // Delete there would also delete the cable selected on the canvas.
+        suspended: pinoutWireId !== null && pinoutWireId !== undefined,
     });
 
     // Wheel Zoom

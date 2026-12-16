@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type { ComponentDefinition } from '../../lib/component-library';
 import { generateComponent, normalizeConfig } from '../../lib/component-library';
 import { ConfigFormField, type ConfigFieldValue } from './ConfigFormField';
 import type { ConnectionPoint } from '../../lib/core/types';
+import { reconcilePoints } from '../../lib/components/reconcilePoints';
 
 interface ComponentConfigModalProps {
   component: ComponentDefinition | null;
@@ -65,6 +66,17 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
     setName(initialName ?? component.metadata.name);
   }, [component, initialConfig, initialName]);
 
+  // What the generator produced for the block's saved config. Comparing the
+  // block's current points against it shows which pin fields the user edited.
+  const baselinePoints = useMemo(() => {
+    if (!component || !initialConfig || !existingConnectionPoints) return [];
+    try {
+      return generateComponent(component.metadata.id, initialConfig).connectionPoints;
+    } catch {
+      return [];
+    }
+  }, [component, initialConfig, existingConnectionPoints]);
+
   // Regenerate preview SVG, dimensions, and connection points when config changes
   useEffect(() => {
     if (!component) return;
@@ -73,26 +85,9 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
       setPreviewSVG(result.svg);
       setDimensions(result.dimensions);
 
-      // Map library connection points to internal ConnectionPoint, preserving
-      // existing IDs by label so wires don't get orphaned when editing.
-      const points: ConnectionPoint[] = result.connectionPoints.map((cp) => {
-        const existingMatch = existingConnectionPoints?.find((ep) => ep.label === cp.label);
-        return {
-          id: existingMatch?.id ?? cp.id,
-          x: cp.x,
-          y: cp.y,
-          label: cp.label,
-          color: cp.color ?? '#9aa0a6',
-          shape: cp.shape,
-          radius: cp.radius,
-          voltage: cp.voltage,
-          currentRating: cp.currentRating,
-          description: cp.description,
-          labelOffsetX: cp.labelOffsetX,
-          labelOffsetY: cp.labelOffsetY,
-          isGenerated: true,
-        };
-      });
+      // Pair generated points with the block's existing ones so wires stay
+      // attached and pin edits are kept (see reconcilePoints).
+      const points = reconcilePoints(result.connectionPoints, existingConnectionPoints, baselinePoints);
       setGeneratedPoints(points);
       setGenerationError(null);
     } catch (err) {
@@ -102,7 +97,7 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
       setGeneratedPoints([]);
       setDimensions(null);
     }
-  }, [component, config, existingConnectionPoints]);
+  }, [component, config, existingConnectionPoints, baselinePoints]);
 
   // Validate config
   useEffect(() => {

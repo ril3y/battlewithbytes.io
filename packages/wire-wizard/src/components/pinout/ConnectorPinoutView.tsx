@@ -184,7 +184,7 @@ export function getPinCenterInContainer(
   container: HTMLElement,
   pinId: string
 ): { x: number; y: number } | null {
-  const el = container.querySelector(`[data-pin-id="${pinId}"] circle:nth-of-type(2)`) as SVGCircleElement | null;
+  const el = container.querySelector(`[data-pin-id="${CSS.escape(pinId)}"] circle:nth-of-type(2)`) as SVGCircleElement | null;
   if (!el) return null;
   const rect = el.getBoundingClientRect();
   const cRect = container.getBoundingClientRect();

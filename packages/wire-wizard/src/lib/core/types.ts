@@ -71,6 +71,7 @@ export interface ConnectionPoint {
   shape?: ConnectionPointShape; // Shape of the connection point (default: 'circle')
   radius?: number; // Custom radius for the connection point (default: 6)
   isGenerated?: boolean; // Flag if point was auto-generated from config
+  generatorId?: string; // The generator's own id for this point; survives duplication and relabelling
   pinNumber?: number; // 1-based pin index for connector/pinout view
   signalType?: PinSignalType; // Semantic role used by the pinout view
   hidden?: boolean; // Pin exists in data + pinout view but is not rendered on the canvas

@@ -25,6 +25,9 @@ interface KeyboardShortcutsConfig {
   // Cancel/close actions
   onEscape: () => void;
   clearSelection: () => void;
+
+  /** True while a dialog owns the keyboard: no canvas shortcut runs. */
+  suspended?: boolean;
 }
 
 /**
@@ -53,10 +56,14 @@ export function useKeyboardShortcuts({
   redo,
   onEscape,
   clearSelection,
+  suspended = false,
 }: KeyboardShortcutsConfig): void {
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // ESC to close/cancel
+    // A dialog that owns the keyboard (the pinout view) is open.
+    if (suspended) return;
+
     if (e.key === 'Escape') {
       onEscape();
       return;
@@ -198,6 +205,7 @@ export function useKeyboardShortcuts({
     redo,
     onEscape,
     clearSelection,
+    suspended,
   ]);
 
   useEffect(() => {

@@ -59,6 +59,10 @@ export interface ConnectionPointDefinition {
   isBusPort?: boolean;
   /** For bus ports: IDs of internal (typically hidden) pins this aggregates */
   internalPinIds?: string[];
+  /** Ids this point had in earlier versions of the generator (keeps old diagrams' wires attached) */
+  legacyIds?: string[];
+  /** Labels this point had in earlier versions of the generator */
+  legacyLabels?: string[];
 }
 
 /**

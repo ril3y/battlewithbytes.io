@@ -1,6 +1,36 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Conductor, ConnectionPoint, WireGauge } from '../../lib/core/types';
 import { getAvailableGauges } from '../../lib/wires/wireGaugeUtils';
+
+/**
+ * Net name box. Renaming a net rewrites every wire and conductor on it, so
+ * the text stays a local draft until blur or Enter: typing "AB" must not pass
+ * through "A" and merge with an unrelated net of that name.
+ */
+const NetNameInput: React.FC<{ value: string; onCommit: (netName: string) => void }> = ({ value, onCommit }) => {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const commit = () => {
+    const next = draft.trim();
+    if (next !== value) onCommit(next);
+    else setDraft(value);
+  };
+  return (
+    <input
+      type="text"
+      placeholder="net name (Enter to apply to the whole net)"
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+        if (e.key === 'Escape') { e.stopPropagation(); setDraft(value); }
+      }}
+      onClick={(e) => e.stopPropagation()}
+      style={INPUT_STYLE}
+    />
+  );
+};
 
 interface ConductorListProps {
   conductors: Conductor[];
@@ -177,13 +207,9 @@ export const ConductorList: React.FC<ConductorListProps> = ({
                 {focused && (
                   <div style={NET_ROW_STYLE}>
                     <span style={{ fontSize: 9, color: '#666', textAlign: 'right' }}>net</span>
-                    <input
-                      type="text"
-                      placeholder="net name (cascades)"
+                    <NetNameInput
                       value={c.netName ?? ''}
-                      onChange={(e) => onUpdate(c.id, { netName: e.target.value || undefined })}
-                      onClick={(e) => e.stopPropagation()}
-                      style={INPUT_STYLE}
+                      onCommit={(netName) => onUpdate(c.id, { netName: netName || undefined })}
                     />
                   </div>
                 )}

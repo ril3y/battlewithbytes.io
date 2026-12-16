@@ -1,5 +1,6 @@
 import React from 'react';
 import type { PinNumberingMode, PinoutLayout } from '../../lib/core/types';
+import { defaultPinoutLayout } from '../../lib/pinout/pinoutLayout';
 
 interface LayoutControlsProps {
   pinCount: number;
@@ -47,19 +48,22 @@ export const LayoutControls: React.FC<LayoutControlsProps> = ({
   pinout,
   onChange,
 }) => {
-  const shape: PinoutLayout['shape'] = pinout?.shape ?? 'auto';
-  const mode: PinNumberingMode = pinout?.numberingMode ?? 'manual';
-  const cols = pinout?.cols ?? Math.ceil(Math.sqrt(pinCount));
-  const rows = pinout?.rows ?? Math.ceil(pinCount / Math.max(cols, 1));
+  // With nothing stored, start from the same default the view draws, so
+  // changing one control (numbering, say) does not silently change the shape.
+  const base = pinout ?? defaultPinoutLayout(pinCount);
+  const fallback = defaultPinoutLayout(pinCount);
+  const shape: PinoutLayout['shape'] = base.shape;
+  const mode: PinNumberingMode = base.numberingMode ?? 'manual';
+  const cols = Math.max(1, Math.floor(base.cols ?? fallback.cols ?? 1) || 1);
+  const rows = Math.max(1, Math.floor(base.rows ?? fallback.rows ?? 1) || 1);
 
   const emit = (patch: Partial<PinoutLayout>) => {
     onChange({
+      ...base,
       shape,
       rows,
       cols,
-      ringRadius: pinout?.ringRadius,
       numberingMode: mode,
-      ...pinout,
       ...patch,
     });
   };
@@ -98,7 +102,7 @@ export const LayoutControls: React.FC<LayoutControlsProps> = ({
             min={1}
             max={20}
             value={rows}
-            onChange={(e) => emit({ rows: Math.max(1, Math.min(20, parseInt(e.target.value || '1', 10))) })}
+            onChange={(e) => emit({ rows: Math.max(1, Math.min(20, (parseInt(e.target.value, 10) || 1))) })}
             title="Rows"
             style={NUMINPUT}
           />
@@ -108,7 +112,7 @@ export const LayoutControls: React.FC<LayoutControlsProps> = ({
             min={1}
             max={20}
             value={cols}
-            onChange={(e) => emit({ cols: Math.max(1, Math.min(20, parseInt(e.target.value || '1', 10))) })}
+            onChange={(e) => emit({ cols: Math.max(1, Math.min(20, (parseInt(e.target.value, 10) || 1))) })}
             title="Columns"
             style={NUMINPUT}
           />
@@ -122,7 +126,7 @@ export const LayoutControls: React.FC<LayoutControlsProps> = ({
           max={300}
           step={10}
           value={pinout?.ringRadius ?? Math.max(60, pinCount * 8)}
-          onChange={(e) => emit({ ringRadius: Math.max(20, Math.min(300, parseInt(e.target.value || '60', 10))) })}
+          onChange={(e) => emit({ ringRadius: Math.max(20, Math.min(300, (parseInt(e.target.value, 10) || 60))) })}
           title="Ring radius"
           style={{ ...NUMINPUT, width: 50 }}
         />

@@ -3,6 +3,7 @@ export {
   layoutCircle,
   layoutAuto,
   layoutPinout,
+  defaultPinoutLayout,
   applyNumberingMode,
 } from './pinoutLayout';
 export type { PinPosition, PinoutLayoutResult } from './pinoutLayout';

@@ -269,6 +269,8 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
     // Three bus ports — one per visible white connector rectangle on the SVG body.
     {
       id: 'hall-bus',
+      legacyIds: ['harness-1'],
+      legacyLabels: ['Harness 1'],
       label: 'Hall',
       x: connectorStartX + 2,
       y: connectorY,
@@ -281,6 +283,8 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
     },
     {
       id: 'brake-bus',
+      legacyIds: ['harness-2'],
+      legacyLabels: ['Harness 2'],
       label: 'Brake',
       x: connectorStartX + connectorSpacing + 2,
       y: connectorY,
@@ -293,6 +297,8 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
     },
     {
       id: 'speed-bus',
+      legacyIds: ['harness-3'],
+      legacyLabels: ['Harness 3'],
       label: 'Speed',
       x: connectorStartX + connectorSpacing * 2 + 2,
       y: connectorY,

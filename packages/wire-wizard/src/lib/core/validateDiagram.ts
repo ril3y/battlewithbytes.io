@@ -129,6 +129,7 @@ function connectionPoint(value: unknown, path: string): void {
   str(cp, 'label', path);
   color(cp, 'color', path);
   str(cp, 'description', path, true);
+  str(cp, 'generatorId', path, true);
   for (const key of ['voltage', 'currentRating', 'labelOffsetX', 'labelOffsetY', 'labelRotation', 'radius']) {
     num(cp, key, path, true);
   }

@@ -15,7 +15,8 @@ import type { Conductor, ConnectionPoint, Wire } from '../core/types';
  */
 
 export interface NetPropagationUpdates {
-  netName?: string;
+  /** New net name for the whole net. `null` takes only the seed off its net. */
+  netName?: string | null;
   color?: string;
 }
 
@@ -41,13 +42,14 @@ export function findConductorsInNet(
 }
 
 /**
- * Apply a net-level update across all wires + conductors sharing the seed's
- * netName. Returns a new `wires` array.
+ * Apply a net-level update starting from one wire or conductor (the seed).
+ * Returns a new `wires` array, or the same array if the seed does not exist.
  *
- * Behavior:
- *   - If `seed.netName` is set, finds peer wires/conductors and applies
- *     `updates.color` (and forces them to share `updates.netName ?? seed.netName`).
- *   - If the seed has no net, no propagation happens — the change stays local.
+ *   - A new `netName` renames the seed's whole net: every wire and every
+ *     conductor that shared the seed's previous name. A seed that had no net
+ *     simply joins the named one.
+ *   - `netName: null` takes only the seed off its net; its peers keep theirs.
+ *   - `color` applies to the seed and to everything on the net it ends up on.
  */
 export function propagateAcrossNet(
   wires: Wire[],
@@ -58,52 +60,41 @@ export function propagateAcrossNet(
   if (!seedWire) return wires;
   const seedConductor = seed.conductorId
     ? (seedWire.conductors ?? []).find((c) => c.id === seed.conductorId)
-    : null;
-  const sourceNet = seedConductor ? seedConductor.netName : seedWire.netName;
-  const targetNet = updates.netName ?? sourceNet;
-  if (!sourceNet && !updates.netName) {
-    // Nothing to propagate against.
-    return applyLocal(wires, seed, updates);
-  }
-  return wires.map((w) => {
-    let updatedConductors = w.conductors;
-    if (updatedConductors) {
-      updatedConductors = updatedConductors.map((c) => {
-        const matchesSeed = w.id === seed.wireId && c.id === seed.conductorId;
-        const matchesNet = !!sourceNet && c.netName === sourceNet;
-        if (!matchesSeed && !matchesNet) return c;
-        return {
-          ...c,
-          ...(updates.netName !== undefined ? { netName: targetNet } : {}),
-          ...(updates.color !== undefined ? { color: updates.color } : {}),
-        };
-      });
-    }
-    const wireIsSeed = w.id === seed.wireId && !seed.conductorId;
-    const wireIsInNet = !seed.conductorId && !!sourceNet && w.netName === sourceNet;
-    if (wireIsSeed || wireIsInNet) {
-      return {
-        ...w,
-        ...(updates.netName !== undefined ? { netName: targetNet } : {}),
-        ...(updates.color !== undefined ? { color: updates.color } : {}),
-        conductors: updatedConductors,
-      };
-    }
-    return updatedConductors === w.conductors ? w : { ...w, conductors: updatedConductors };
-  });
-}
+    : undefined;
+  // A conductor id that matches nothing is a stale reference, not "the wire".
+  if (seed.conductorId && !seedConductor) return wires;
 
-/** Apply the update only to the seed itself — no net cascade. */
-function applyLocal(wires: Wire[], seed: { wireId: string; conductorId?: string }, updates: NetPropagationUpdates): Wire[] {
+  const sourceNet = (seedConductor ? seedConductor.netName : seedWire.netName) || undefined;
+  const clearing = updates.netName === null;
+  const renaming = typeof updates.netName === 'string' && updates.netName !== '';
+  const targetNet = renaming ? (updates.netName as string) : clearing ? undefined : sourceNet;
+  // Peers are whoever shared the seed's net; a cleared seed leaves them alone.
+  const peerNet = clearing ? undefined : sourceNet;
+
+  const change = <T extends { netName?: string; color?: string }>(item: T, isSeed: boolean): T => {
+    const next = { ...item };
+    if (renaming || (clearing && isSeed)) next.netName = targetNet;
+    if (updates.color !== undefined && !(clearing && !isSeed)) next.color = updates.color;
+    return next;
+  };
+
   return wires.map((w) => {
-    if (w.id !== seed.wireId) return w;
-    if (seed.conductorId) {
-      const nextConductors = (w.conductors ?? []).map((c) =>
-        c.id === seed.conductorId ? { ...c, ...updates } : c
-      );
-      return { ...w, conductors: nextConductors };
+    let conductors = w.conductors;
+    if (conductors) {
+      let touched = false;
+      const mapped = conductors.map((c) => {
+        const isSeed = w.id === seed.wireId && c.id === seed.conductorId;
+        const isPeer = !!peerNet && c.netName === peerNet;
+        if (!isSeed && !isPeer) return c;
+        touched = true;
+        return change(c, isSeed);
+      });
+      if (touched) conductors = mapped;
     }
-    return { ...w, ...updates };
+    const isSeedWire = w.id === seed.wireId && !seed.conductorId;
+    const isPeerWire = !!peerNet && w.netName === peerNet;
+    if (isSeedWire || isPeerWire) return { ...change(w, isSeedWire), conductors };
+    return conductors === w.conductors ? w : { ...w, conductors };
   });
 }
 
