@@ -3,17 +3,23 @@
  *
  * Central registry for all modular components.
  * Components are organized in self-contained folders with:
- * - config.yaml: Component metadata and configuration schema
+ * - metadata.ts: Component metadata and configuration schema
  * - generator.ts: SVG generation logic using shared utilities
  *
  * To add a new component:
  * 1. Create a folder in /components/{component-id}/
- * 2. Add config.yaml with metadata and config schema
+ * 2. Add metadata.ts exporting its ComponentMetadata (id = folder name)
  * 3. Add generator.ts implementing the GeneratorResult interface
- * 4. Import and register in the COMPONENT_REGISTRY below
+ * 4. Import both and register them in RAW_REGISTRY below
+ *
+ * Generator output is sanitized centrally (see withFrameworkFields); still
+ * escape free text with escapeXml so labels like "R&D" render.
  */
 
-import type { ComponentDefinition, ComponentMetadata, ConfigField, ConnectionPointDefinition, GeneratorResult } from './types';
+import type { ComponentDefinition, ConfigField, ConnectionPointDefinition, GeneratorResult } from './types';
+import { sanitizeSvg } from './utils/sanitizeSvg';
+import { normalizeConfig } from './normalizeConfig';
+export { normalizeConfig, maxArrayItems } from './normalizeConfig';
 
 // Import component generators - Power Distribution
 import { generate as generateBusBar, getDimensions as getBusBarDimensions } from './components/bus-bar/generator';
@@ -72,1069 +78,43 @@ import { generate as generateWireJunction, getDimensions as getWireJunctionDimen
 // directly from its module further down (see the `export { ... } from
 // './components/custom-svg/generator'` block).
 
-// ============================================================================
-// Component Metadata
-// ============================================================================
+// Component metadata (one file per component, next to its generator)
+import { BUS_BAR_METADATA } from './components/bus-bar/metadata';
+import { POWER_BUS_BAR_METADATA } from './components/power-bus-bar/metadata';
+import { CURRENT_SHUNT_METADATA } from './components/current-shunt/metadata';
+import { FUSE_BLOCK_METADATA } from './components/fuse-block/metadata';
+import { INLINE_FUSE_METADATA } from './components/inline-fuse/metadata';
+import { HEAVY_DUTY_FUSE_METADATA } from './components/heavy-duty-fuse/metadata';
+import { DC_DC_CONVERTER_METADATA } from './components/dc-dc-converter/metadata';
+import { DALY_BMS_METADATA } from './components/daly-bms/metadata';
+import { PRECHARGE_RESISTOR_METADATA } from './components/precharge-resistor/metadata';
+import { FLYBACK_DIODE_METADATA } from './components/flyback-diode/metadata';
+import { RELAY_METADATA } from './components/relay/metadata';
+import { TOGGLE_SWITCH_METADATA } from './components/toggle-switch/metadata';
+import { IGNITION_KEY_SWITCH_METADATA } from './components/ignition-key-switch/metadata';
+import { DC_CONTACTOR_METADATA } from './components/dc-contactor/metadata';
+import { LED_HEADLIGHT_METADATA } from './components/led-headlight/metadata';
+import { RENOGY_MPPT_METADATA } from './components/renogy-mppt/metadata';
+import { SOLAR_PANEL_METADATA } from './components/solar-panel/metadata';
+import { KELLY_KLS_METADATA } from './components/kelly-kls/metadata';
+import { HUB_MOTOR_METADATA } from './components/hub-motor/metadata';
+import { SHCA_1600_4_METADATA } from './components/shca-1600-4/metadata';
+import { ESP32_DEVKIT_METADATA } from './components/esp32-devkit/metadata';
+import { BATTERY_DISCONNECT_METADATA } from './components/battery-disconnect/metadata';
+import { PUSHBUTTON_METADATA } from './components/pushbutton/metadata';
+import { SPST_SWITCH_METADATA } from './components/spst-switch/metadata';
+import { KILL_SWITCH_METADATA } from './components/kill-switch/metadata';
+import { BATTERY_SYMBOL_METADATA } from './components/battery-symbol/metadata';
+import { DIODE_METADATA } from './components/diode/metadata';
+import { GROUND_SYMBOL_METADATA } from './components/ground-symbol/metadata';
+import { CIRCUIT_BREAKER_METADATA } from './components/circuit-breaker/metadata';
+import { LED_INDICATOR_METADATA } from './components/led-indicator/metadata';
+import { ANDERSON_CONNECTOR_METADATA } from './components/anderson-connector/metadata';
+import { TERMINAL_BLOCK_METADATA } from './components/terminal-block/metadata';
+import { XT_CONNECTOR_METADATA } from './components/xt-connector/metadata';
+import { RING_TERMINAL_METADATA } from './components/ring-terminal/metadata';
+import { WIRE_JUNCTION_METADATA } from './components/wire-junction/metadata';
 
-const BUS_BAR_METADATA: ComponentMetadata = {
-  id: 'bus-bar',
-  name: 'Bus Bar',
-  category: 'distribution',
-  description: 'Power distribution bus bar with screw terminal lugs',
-  tags: ['power', 'distribution', 'bus', 'rail', 'configurable'],
-  isCommonBus: true,
-  config: {
-    numberOfLugs: {
-      type: 'number',
-      label: 'Number of Lugs',
-      default: 4,
-      min: 2,
-      max: 12,
-      step: 1,
-      description: 'Number of connection points on the bus bar',
-    },
-    screwsPerLug: {
-      type: 'select',
-      label: 'Screws per Lug',
-      default: 2,
-      options: [
-        { value: 1, label: 'Single' },
-        { value: 2, label: 'Double' },
-        { value: 3, label: 'Triple' },
-      ],
-      description: 'Number of screws for each lug position',
-    },
-    barColor: {
-      type: 'select',
-      label: 'Bar Material',
-      default: '#c0c0c0',
-      options: [
-        { value: '#c0c0c0', label: 'Silver/Aluminum' },
-        { value: '#d4a574', label: 'Copper/Brass' },
-      ],
-      description: 'Material color of the bus bar',
-    },
-    lugSpacing: {
-      type: 'number',
-      label: 'Lug Spacing',
-      default: 45,
-      min: 30,
-      max: 60,
-      step: 5,
-      description: 'Space between lugs in pixels',
-    },
-  },
-};
-
-const POWER_BUS_BAR_METADATA: ComponentMetadata = {
-  id: 'power-bus-bar',
-  name: 'Power Bus Bar',
-  category: 'distribution',
-  description: 'Heavy-duty hex-stud bus bar for high-current battery / DC power distribution',
-  tags: ['bus', 'bar', 'power', 'distribution', 'stud', 'battery', 'marine', 'high-current'],
-  isCommonBus: true,
-  config: {
-    numberOfStuds: {
-      type: 'number',
-      label: 'Number of Studs',
-      default: 6,
-      min: 2,
-      max: 10,
-      step: 1,
-    },
-    studSize: {
-      type: 'select',
-      label: 'Stud Size',
-      default: 'M8',
-      options: [
-        { value: 'M6', label: 'M6' },
-        { value: 'M8', label: 'M8' },
-        { value: 'M10', label: 'M10' },
-      ],
-    },
-    baseColor: {
-      type: 'color',
-      label: 'Base Color',
-      default: '#1a1a1a',
-      description: 'Insulating base color (#cc0000 = positive, #1a1a1a = negative)',
-    },
-    currentRating: {
-      type: 'select',
-      label: 'Current Rating',
-      default: 250,
-      options: [
-        { value: 100, label: '100A' },
-        { value: 150, label: '150A' },
-        { value: 250, label: '250A' },
-        { value: 500, label: '500A' },
-        { value: 800, label: '800A' },
-      ],
-    },
-    showCover: {
-      type: 'boolean',
-      label: 'Show Clear Cover',
-      default: false,
-      description: 'Render a translucent plastic cover over the studs',
-    },
-    showLabel: {
-      type: 'boolean',
-      label: 'Show Rating Label',
-      default: true,
-    },
-  },
-};
-
-const CURRENT_SHUNT_METADATA: ComponentMetadata = {
-  id: 'current-shunt',
-  name: 'Current Shunt',
-  category: 'measurement',
-  description: 'Precision current shunt resistor for high-current measurement',
-  tags: ['current', 'measurement', 'shunt', 'resistor'],
-  config: {
-    resistance: {
-      type: 'select',
-      label: 'Resistance/Drop',
-      default: 75,
-      options: [
-        { value: 50, label: '50mV' },
-        { value: 75, label: '75mV' },
-        { value: 100, label: '100mV' },
-      ],
-      description: 'Voltage drop at rated current',
-    },
-    currentRating: {
-      type: 'select',
-      label: 'Current Rating',
-      default: 100,
-      options: [
-        { value: 50, label: '50A' },
-        { value: 100, label: '100A' },
-        { value: 200, label: '200A' },
-        { value: 500, label: '500A' },
-      ],
-      description: 'Maximum rated current',
-    },
-    blockColor: {
-      type: 'color',
-      label: 'Terminal Color',
-      default: '#d4a574',
-      description: 'Color of the terminal blocks (brass/copper)',
-    },
-    baseColor: {
-      type: 'color',
-      label: 'Base Color',
-      default: '#1a1a1a',
-      description: 'Color of the insulating base',
-    },
-    showLabels: {
-      type: 'boolean',
-      label: 'Show Labels',
-      default: true,
-      description: 'Display current/voltage labels on the base',
-    },
-  },
-};
-
-const FUSE_BLOCK_METADATA: ComponentMetadata = {
-  id: 'fuse-block',
-  name: 'Fuse Block',
-  category: 'protection',
-  description: 'Multi-position automotive fuse block with configurable ratings',
-  tags: ['fuse', 'power', 'distribution', 'automotive', 'configurable'],
-  config: {
-    numberOfFuses: {
-      type: 'number',
-      label: 'Number of Fuses',
-      default: 6,
-      min: 2,
-      max: 12,
-      step: 1,
-      description: 'Total number of fuse positions',
-    },
-    layout: {
-      type: 'select',
-      label: 'Layout',
-      default: 'single-row',
-      options: [
-        { value: 'single-row', label: 'Single Row' },
-        { value: 'double-row', label: 'Double Row (2 columns)' },
-      ],
-      description: 'Arrangement of fuse positions',
-    },
-    fuseRatings: {
-      type: 'array',
-      label: 'Fuse Ratings',
-      default: [10, 10, 15, 15, 20, 20],
-      items: {
-        type: 'number',
-        label: 'Rating (A)',
-        default: 10,
-        min: 1,
-        max: 120,
-      },
-      description: 'Amperage rating for each fuse position',
-    },
-    showRatings: {
-      type: 'boolean',
-      label: 'Show Ratings',
-      default: true,
-      description: 'Display amperage labels below each fuse',
-    },
-  },
-};
-
-const INLINE_FUSE_METADATA: ComponentMetadata = {
-  id: 'inline-fuse',
-  name: 'Inline Fuse',
-  category: 'protection',
-  description: 'Inline fuse holder with customizable amperage rating',
-  tags: ['fuse', 'protection', 'inline'],
-  config: {
-    amperage: {
-      type: 'select',
-      label: 'Amperage',
-      default: 10,
-      options: [
-        { value: 5, label: '5A (Tan)' },
-        { value: 10, label: '10A (Red)' },
-        { value: 15, label: '15A (Blue)' },
-        { value: 20, label: '20A (Yellow)' },
-        { value: 25, label: '25A (Clear)' },
-        { value: 30, label: '30A (Green)' },
-        { value: 35, label: '35A (Purple)' },
-        { value: 40, label: '40A (Orange)' },
-      ],
-      description: 'Amperage rating of the fuse',
-    },
-    wireColor: {
-      type: 'color',
-      label: 'Wire Color',
-      default: '#e74c3c',
-      description: 'Color of the wire leads',
-    },
-  },
-};
-
-const HEAVY_DUTY_FUSE_METADATA: ComponentMetadata = {
-  id: 'heavy-duty-fuse',
-  name: 'High Current Fuse',
-  category: 'protection',
-  description: 'High amperage ANL-style fuse for main battery/inverter protection',
-  tags: ['fuse', 'anl', 'high-current', 'protection', 'inverter', 'battery'],
-  config: {
-    amperage: {
-      type: 'select',
-      label: 'Amperage',
-      default: 300,
-      options: [
-        { value: 80, label: '80A' },
-        { value: 100, label: '100A' },
-        { value: 150, label: '150A' },
-        { value: 200, label: '200A' },
-        { value: 250, label: '250A' },
-        { value: 300, label: '300A' },
-        { value: 400, label: '400A' },
-        { value: 500, label: '500A' },
-        { value: 600, label: '600A' },
-        { value: 800, label: '800A' },
-        { value: 1000, label: '1000A' }
-      ],
-      description: 'Fuse rating',
-    },
-  },
-};
-
-const DC_DC_CONVERTER_METADATA: ComponentMetadata = {
-  id: 'dc-dc-converter',
-  name: 'DC-DC Converter',
-  category: 'distribution',
-  description: 'Step-down DC-DC converter with heat sink',
-  tags: ['converter', 'dc-dc', 'step-down', 'voltage', 'regulator'],
-  config: {
-    inputVoltage: {
-      type: 'select',
-      label: 'Input Voltage',
-      default: 48,
-      options: [
-        { value: 24, label: '24V' },
-        { value: 36, label: '36V' },
-        { value: 48, label: '48V' },
-        { value: 72, label: '72V' },
-      ],
-      description: 'Input voltage rating',
-    },
-    outputVoltage: {
-      type: 'select',
-      label: 'Output Voltage',
-      default: 12,
-      options: [
-        { value: 5, label: '5V' },
-        { value: 12, label: '12V' },
-        { value: 24, label: '24V' },
-      ],
-      description: 'Output voltage rating',
-    },
-  },
-};
-
-const DALY_BMS_METADATA: ComponentMetadata = {
-  id: 'daly-bms',
-  name: 'Daly Smart BMS',
-  category: 'distribution',
-  description: 'Daly Smart BMS with communication ports',
-  tags: ['bms', 'battery', 'management', 'daly', 'smart', 'lithium'],
-  config: {
-    cellCount: {
-      type: 'select',
-      label: 'Cell Count',
-      default: 4,
-      options: [
-        { value: 3, label: '3S' },
-        { value: 4, label: '4S' },
-        { value: 7, label: '7S' },
-        { value: 8, label: '8S' },
-        { value: 13, label: '13S' },
-        { value: 16, label: '16S' },
-      ],
-      description: 'Number of battery cells in series',
-    },
-    currentRating: {
-      type: 'select',
-      label: 'Current Rating',
-      default: 100,
-      options: [
-        { value: 50, label: '50A' },
-        { value: 100, label: '100A' },
-        { value: 150, label: '150A' },
-        { value: 200, label: '200A' },
-      ],
-      description: 'Maximum current rating',
-    },
-  },
-};
-
-const PRECHARGE_RESISTOR_METADATA: ComponentMetadata = {
-  id: 'precharge-resistor',
-  name: 'Precharge Resistor',
-  category: 'protection',
-  description: 'Inline ring-terminal power resistor for precharging motor controller capacitance',
-  tags: ['precharge', 'resistor', 'inline', 'ring-terminal', 'contactor', 'ev'],
-  config: {
-    resistance: {
-      type: 'number',
-      label: 'Resistance (Ω)',
-      default: 100,
-      min: 1,
-      max: 10000,
-      step: 1,
-      description: 'Resistance in ohms',
-    },
-    wattage: {
-      type: 'select',
-      label: 'Wattage',
-      default: 25,
-      options: [
-        { value: 5, label: '5W' },
-        { value: 10, label: '10W' },
-        { value: 25, label: '25W' },
-        { value: 50, label: '50W' },
-      ],
-      description: 'Power dissipation rating',
-    },
-    bodyColor: {
-      type: 'color',
-      label: 'Body Color',
-      default: '#5fa8c0',
-      description: 'Color of the resistor body',
-    },
-    terminalColor: {
-      type: 'color',
-      label: 'Heat Shrink Color',
-      default: '#cc0000',
-      description: 'Color of the heat shrink covering the leads',
-    },
-    studSize: {
-      type: 'select',
-      label: 'Stud Size',
-      default: 'M8',
-      options: [
-        { value: 'M6', label: 'M6' },
-        { value: 'M8', label: 'M8' },
-        { value: 'M10', label: 'M10' },
-      ],
-      description: 'Ring terminal stud size',
-    },
-    showValue: {
-      type: 'boolean',
-      label: 'Show Value',
-      default: true,
-      description: 'Display the resistance/wattage label',
-    },
-  },
-};
-
-const FLYBACK_DIODE_METADATA: ComponentMetadata = {
-  id: 'flyback-diode',
-  name: 'Flyback Diode',
-  category: 'protection',
-  description: 'Inline ring-terminal diode assembly for suppressing contactor coil flyback spikes',
-  tags: ['flyback', 'diode', 'inline', 'ring-terminal', 'contactor', 'snubber', 'coil'],
-  config: {
-    voltage: {
-      type: 'select',
-      label: 'Reverse Voltage',
-      default: 600,
-      options: [
-        { value: 50, label: '50V' },
-        { value: 100, label: '100V' },
-        { value: 200, label: '200V' },
-        { value: 400, label: '400V' },
-        { value: 600, label: '600V' },
-        { value: 1000, label: '1000V' },
-      ],
-      description: 'Maximum reverse voltage rating (PIV)',
-    },
-    current: {
-      type: 'select',
-      label: 'Forward Current',
-      default: 6,
-      options: [
-        { value: 1, label: '1A' },
-        { value: 3, label: '3A' },
-        { value: 6, label: '6A' },
-        { value: 10, label: '10A' },
-      ],
-      description: 'Continuous forward current rating',
-    },
-    cathodeOnRight: {
-      type: 'boolean',
-      label: 'Cathode on Right',
-      default: true,
-      description: 'Orientation of the diode (cathode side has the band)',
-    },
-    diodeBodyColor: {
-      type: 'color',
-      label: 'Diode Body Color',
-      default: '#1a1a1a',
-      description: 'Color of the diode body',
-    },
-    terminalColor: {
-      type: 'color',
-      label: 'Heat Shrink Color',
-      default: '#cc0000',
-      description: 'Color of the heat shrink covering the leads',
-    },
-    studSize: {
-      type: 'select',
-      label: 'Stud Size',
-      default: 'M8',
-      options: [
-        { value: 'M6', label: 'M6' },
-        { value: 'M8', label: 'M8' },
-        { value: 'M10', label: 'M10' },
-      ],
-      description: 'Ring terminal stud size',
-    },
-    showValue: {
-      type: 'boolean',
-      label: 'Show Value',
-      default: true,
-      description: 'Display the diode rating label',
-    },
-  },
-};
-
-const RELAY_METADATA: ComponentMetadata = {
-  id: 'relay',
-  name: 'Automotive Relay',
-  category: 'relays',
-  description: 'Configurable automotive relay (4-pin/5-pin)',
-  tags: ['relay', 'switch', 'automotive', 'spst', 'spdt'],
-  config: {
-    type: {
-      type: 'select',
-      label: 'Type',
-      default: '5-pin',
-      options: [
-        { value: '4-pin', label: '4-Pin (SPST)' },
-        { value: '5-pin', label: '5-Pin (SPDT)' },
-      ],
-      description: 'Relay configuration',
-    },
-    label: {
-      type: 'string',
-      label: 'Label',
-      default: 'RELAY',
-      description: 'Label printed on the relay',
-    },
-    voltage: {
-      type: 'select',
-      label: 'Voltage',
-      default: 12,
-      options: [
-        { value: 12, label: '12V' },
-        { value: 24, label: '24V' },
-        { value: 48, label: '48V' },
-      ],
-      description: 'Rated coil voltage',
-    },
-    amperage: {
-      type: 'select',
-      label: 'Amperage',
-      default: 40,
-      options: [
-        { value: 20, label: '20A' },
-        { value: 30, label: '30A' },
-        { value: 40, label: '40A' },
-        { value: 60, label: '60A' },
-        { value: 80, label: '80A' },
-      ],
-      description: 'Rated contact current',
-    },
-    bodyColor: {
-      type: 'color',
-      label: 'Body Color',
-      default: '#1a1a1a',
-      description: 'Color of relay housing',
-    },
-    showSchematic: {
-      type: 'boolean',
-      label: 'Show Schematic',
-      default: true,
-      description: 'Display circuit schematic on top',
-    }
-  },
-};
-
-const TOGGLE_SWITCH_METADATA: ComponentMetadata = {
-  id: 'toggle-switch',
-  name: 'Toggle Switch',
-  category: 'relays',
-  description: 'Simple toggle switch',
-  tags: ['switch', 'toggle', 'manual'],
-  config: {
-    leverColor: {
-      type: 'color',
-      label: 'Lever Color',
-      default: '#d32f2f',
-      description: 'Color of the toggle lever',
-    },
-  },
-};
-
-const IGNITION_KEY_SWITCH_METADATA: ComponentMetadata = {
-  id: 'ignition-key-switch',
-  name: 'Ignition Key Switch',
-  category: 'relays',
-  description: 'Automotive ignition key switch with 4 positions',
-  tags: ['ignition', 'key', 'switch', 'automotive', 'starter'],
-  config: {
-    position: {
-      type: 'select',
-      label: 'Key Position',
-      default: 'off',
-      options: [
-        { value: 'off', label: 'OFF' },
-        { value: 'acc', label: 'ACC' },
-        { value: 'ign', label: 'IGN' },
-        { value: 'start', label: 'START' },
-      ],
-      description: 'Current key position',
-    },
-  },
-};
-
-const DC_CONTACTOR_METADATA: ComponentMetadata = {
-  id: 'dc-contactor',
-  name: 'DC Contactor',
-  category: 'relays',
-  description: 'High current DC Contactor (e.g., for battery disconnect)',
-  tags: ['contactor', 'relay', 'high-current', 'battery', 'disconnect', 'mzj'],
-  config: {
-    modelLabel: {
-      type: 'string',
-      label: 'Model Label',
-      default: 'MZJ-600A',
-      description: 'Text printed on the front face of the contactor',
-    },
-    amperage: {
-      type: 'select',
-      label: 'Amperage',
-      default: 200,
-      options: [
-        { value: 100, label: '100A' },
-        { value: 200, label: '200A' },
-        { value: 300, label: '300A' },
-        { value: 400, label: '400A' },
-        { value: 500, label: '500A' },
-      ],
-      description: 'Rated continuous current',
-    },
-    voltage: {
-      type: 'select',
-      label: 'Voltage',
-      default: 48,
-      options: [
-        { value: 12, label: '12V' },
-        { value: 24, label: '24V' },
-        { value: 48, label: '48V' },
-        { value: 72, label: '72V' },
-      ],
-      description: 'Rated coil voltage',
-    },
-    bodyColor: {
-      type: 'color',
-      label: 'Body Color',
-      default: '#34495e',
-      description: 'Color of contactor housing',
-    },
-    flipHorizontal: {
-      type: 'boolean',
-      label: 'Flip Horizontal',
-      default: false,
-      description: 'Mirror the contactor left↔right (also swaps MAIN 1/MAIN 2 and A1/A2 labels)',
-    },
-  },
-};
-
-const LED_HEADLIGHT_METADATA: ComponentMetadata = {
-  id: 'led-headlight',
-  name: 'LED Headlight',
-  category: 'lighting',
-  description: 'LED headlight with halo ring (4-wire)',
-  tags: ['light', 'led', 'headlight', 'automotive', 'halo', 'drl'],
-  config: {
-    haloColor: {
-      type: 'color',
-      label: 'Halo Color',
-      default: '#ff7700',
-      description: 'Color of the LED halo ring',
-    },
-    ledCount: {
-      type: 'number',
-      label: 'LED Modules',
-      default: 5,
-      min: 3,
-      max: 7,
-      step: 1,
-      description: 'Number of LED modules',
-    },
-  },
-};
-
-const RENOGY_MPPT_METADATA: ComponentMetadata = {
-  id: 'renogy-mppt',
-  name: 'Renogy Rover MPPT',
-  category: 'solar',
-  description: 'Renogy Rover MPPT Solar Charge Controller',
-  tags: ['solar', 'mppt', 'charger', 'renogy', 'rover'],
-  config: {
-    amperage: {
-      type: 'select',
-      label: 'Amperage',
-      default: 10,
-      options: [
-        { value: 10, label: '10A' },
-        { value: 20, label: '20A' },
-        { value: 30, label: '30A' },
-        { value: 40, label: '40A' },
-      ],
-      description: 'Maximum charge current',
-    },
-  },
-};
-
-const SOLAR_PANEL_METADATA: ComponentMetadata = {
-  id: 'solar-panel',
-  name: 'Solar Panel',
-  category: 'solar',
-  description: 'Photovoltaic solar module',
-  tags: ['solar', 'pv', 'panel', 'module', 'renewable', 'charging'],
-  config: {
-    power: {
-      type: 'number',
-      label: 'Power (Watts)',
-      default: 100,
-      min: 10,
-      max: 600,
-      step: 10,
-      description: 'Maximum power rating in Watts',
-    },
-    voltage: {
-      type: 'number',
-      label: 'Voltage (V)',
-      default: 18,
-      min: 12,
-      max: 60,
-      description: 'Operating voltage (Vmpp)',
-    },
-  },
-};
-
-const KELLY_KLS_METADATA: ComponentMetadata = {
-  id: 'kelly-kls',
-  name: 'Kelly KLS Controller',
-  category: 'motor-control',
-  description: 'Kelly KLS motor controller with signal connectors',
-  tags: ['motor', 'controller', 'kelly', 'kls', 'ev'],
-  config: {
-    voltage: {
-      type: 'select',
-      label: 'Voltage',
-      default: 48,
-      options: [
-        { value: 24, label: '24V' },
-        { value: 36, label: '36V' },
-        { value: 48, label: '48V' },
-        { value: 72, label: '72V' },
-        { value: 96, label: '96V' },
-      ],
-      description: 'System voltage',
-    },
-    currentRating: {
-      type: 'select',
-      label: 'Current Rating',
-      default: 200,
-      options: [
-        { value: 100, label: '100A' },
-        { value: 150, label: '150A' },
-        { value: 200, label: '200A' },
-        { value: 350, label: '350A' },
-        { value: 500, label: '500A' },
-      ],
-      description: 'Peak current rating',
-    },
-  },
-};
-
-const HUB_MOTOR_METADATA: ComponentMetadata = {
-  id: 'hub-motor',
-  name: 'Brushless Hub Motor',
-  category: 'motor-control',
-  description: 'Brushless hub motor with 3-phase wires and harness connectors',
-  tags: ['motor', 'hub', 'brushless', 'bldc', 'ev', 'electric', 'wheel'],
-  config: {
-    hubDiameter: {
-      type: 'number',
-      label: 'Hub Diameter',
-      default: 120,
-      min: 80,
-      max: 200,
-      step: 10,
-      description: 'Diameter of the motor hub in pixels',
-    },
-    voltage: {
-      type: 'select',
-      label: 'Voltage',
-      default: 48,
-      options: [
-        { value: 24, label: '24V' },
-        { value: 36, label: '36V' },
-        { value: 48, label: '48V' },
-        { value: 60, label: '60V' },
-        { value: 72, label: '72V' },
-        { value: 84, label: '84V' },
-        { value: 96, label: '96V' },
-      ],
-      description: 'Motor voltage rating',
-    },
-    powerRating: {
-      type: 'select',
-      label: 'Power Rating',
-      default: 3000,
-      options: [
-        { value: 500, label: '500W' },
-        { value: 1000, label: '1000W' },
-        { value: 1500, label: '1500W' },
-        { value: 2000, label: '2000W' },
-        { value: 3000, label: '3000W' },
-        { value: 5000, label: '5000W' },
-        { value: 8000, label: '8000W' },
-      ],
-      description: 'Motor power rating',
-    },
-    cableColor: {
-      type: 'color',
-      label: 'Cable Color',
-      default: '#ff6600',
-      description: 'Color of the phase cable bundle',
-    },
-    boltCount: {
-      type: 'select',
-      label: 'Mounting Bolts',
-      default: 6,
-      options: [
-        { value: 4, label: '4 bolts' },
-        { value: 6, label: '6 bolts' },
-        { value: 8, label: '8 bolts' },
-      ],
-      description: 'Number of visible mounting bolts',
-    },
-    showBolts: {
-      type: 'boolean',
-      label: 'Show Bolts',
-      default: true,
-      description: 'Display mounting bolts on the hub',
-    },
-  },
-};
-
-const SHCA_1600_4_METADATA: ComponentMetadata = {
-  id: 'shca-1600-4',
-  name: 'Sky High 1600.4',
-  category: 'power',
-  description: 'Sky High Car Audio SHCA-1600.4 4-channel amplifier (1600W RMS)',
-  tags: ['amplifier', 'amp', 'sky-high', 'shca', '1600', '4-channel', 'car-audio'],
-  config: {
-    modelLabel: {
-      type: 'string',
-      label: 'Model Label',
-      default: 'SHCA-1600.4',
-    },
-    showLogo: {
-      type: 'boolean',
-      label: 'Show Cross Logo',
-      default: true,
-    },
-    showFanConnectors: {
-      type: 'boolean',
-      label: 'Show Fan Connectors',
-      default: true,
-    },
-  },
-};
-
-const ESP32_DEVKIT_METADATA: ComponentMetadata = {
-  id: 'esp32-devkit',
-  name: 'ESP32 DevKit V1',
-  category: 'microcontrollers',
-  description: 'ESP32-WROOM-32 development board with 30 GPIO pins',
-  tags: ['esp32', 'microcontroller', 'wifi', 'bluetooth', 'devkit', 'iot'],
-  config: {
-    boardColor: {
-      type: 'color',
-      label: 'Board Color',
-      default: '#1a1a1a',
-      description: 'PCB color',
-    },
-    showPinLabels: {
-      type: 'boolean',
-      label: 'Show Pin Labels',
-      default: true,
-      description: 'Display GPIO labels on the board',
-    },
-  },
-};
-
-// ============================================================================
-// Generic Switches & Controls Metadata
-// ============================================================================
-
-const BATTERY_DISCONNECT_METADATA: ComponentMetadata = {
-  id: 'battery-disconnect',
-  name: 'Battery Disconnect Switch',
-  category: 'relays',
-  description: 'Rotary battery disconnect/isolator switch',
-  tags: ['battery', 'disconnect', 'isolator', 'switch', 'kill'],
-  config: {
-    position: { type: 'select', label: 'Position', default: 'off', options: [{ value: 'on', label: 'ON' }, { value: 'off', label: 'OFF' }] },
-    amperage: { type: 'select', label: 'Amperage', default: 200, options: [{ value: 100, label: '100A' }, { value: 200, label: '200A' }, { value: 300, label: '300A' }, { value: 400, label: '400A' }] },
-    handleColor: { type: 'color', label: 'Handle Color', default: '#e74c3c' },
-  },
-};
-
-const PUSHBUTTON_METADATA: ComponentMetadata = {
-  id: 'pushbutton',
-  name: 'Pushbutton Switch',
-  category: 'relays',
-  description: 'Momentary pushbutton switch (NO/NC)',
-  tags: ['pushbutton', 'momentary', 'switch', 'button'],
-  config: {
-    type: { type: 'select', label: 'Type', default: 'NO', options: [{ value: 'NO', label: 'Normally Open' }, { value: 'NC', label: 'Normally Closed' }] },
-    buttonColor: { type: 'color', label: 'Button Color', default: '#3498db' },
-    label: { type: 'string', label: 'Label', default: '' },
-    showLabel: { type: 'boolean', label: 'Show Label', default: false },
-  },
-};
-
-const SPST_SWITCH_METADATA: ComponentMetadata = {
-  id: 'spst-switch',
-  name: 'SPST Switch',
-  category: 'relays',
-  description: 'Generic single pole single throw switch',
-  tags: ['switch', 'spst', 'toggle', 'single-pole'],
-  config: {
-    state: { type: 'select', label: 'State', default: 'open', options: [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }] },
-    leverColor: { type: 'color', label: 'Lever Color', default: '#888888' },
-  },
-};
-
-const KILL_SWITCH_METADATA: ComponentMetadata = {
-  id: 'kill-switch',
-  name: 'Kill Switch / E-Stop',
-  category: 'relays',
-  description: 'Emergency stop mushroom button',
-  tags: ['kill', 'estop', 'emergency', 'stop', 'mushroom', 'safety'],
-  config: {
-    type: { type: 'select', label: 'Type', default: 'NC', options: [{ value: 'NO', label: 'Normally Open' }, { value: 'NC', label: 'Normally Closed' }] },
-    isEngaged: { type: 'boolean', label: 'Engaged', default: false },
-    buttonColor: { type: 'color', label: 'Button Color', default: '#e74c3c' },
-  },
-};
-
-// ============================================================================
-// Generic Passive Components Metadata
-// ============================================================================
-
-const BATTERY_SYMBOL_METADATA: ComponentMetadata = {
-  id: 'battery-symbol',
-  name: 'Battery Symbol',
-  category: 'power',
-  description: 'Generic battery cell symbol',
-  tags: ['battery', 'power', 'cell', 'symbol', 'schematic'],
-  config: {
-    cellCount: { type: 'number', label: 'Cell Count', default: 1, min: 1, max: 16, step: 1 },
-    voltage: { type: 'number', label: 'Voltage', default: 12, min: 1, max: 120 },
-    showVoltageLabel: { type: 'boolean', label: 'Show Voltage', default: true },
-  },
-};
-
-const DIODE_METADATA: ComponentMetadata = {
-  id: 'diode',
-  name: 'Diode',
-  category: 'protection',
-  description: 'Diode symbol (standard, LED, Zener, Schottky)',
-  tags: ['diode', 'protection', 'led', 'zener', 'schottky', 'rectifier'],
-  config: {
-    diodeType: { type: 'select', label: 'Type', default: 'standard', options: [{ value: 'standard', label: 'Standard' }, { value: 'led', label: 'LED' }, { value: 'zener', label: 'Zener' }, { value: 'schottky', label: 'Schottky' }] },
-    ledColor: { type: 'color', label: 'LED Color', default: '#ff0000' },
-    showLabels: { type: 'boolean', label: 'Show Labels', default: true },
-  },
-};
-
-const GROUND_SYMBOL_METADATA: ComponentMetadata = {
-  id: 'ground-symbol',
-  name: 'Ground Symbol',
-  category: 'distribution',
-  description: 'Electrical ground reference symbol',
-  tags: ['ground', 'earth', 'gnd', 'symbol', 'chassis'],
-  config: {
-    variant: { type: 'select', label: 'Variant', default: 'earth', options: [{ value: 'earth', label: 'Earth Ground' }, { value: 'chassis', label: 'Chassis Ground' }, { value: 'signal', label: 'Signal Ground' }] },
-    showLabel: { type: 'boolean', label: 'Show Label', default: false },
-  },
-};
-
-const CIRCUIT_BREAKER_METADATA: ComponentMetadata = {
-  id: 'circuit-breaker',
-  name: 'Circuit Breaker',
-  category: 'protection',
-  description: 'Resettable circuit breaker',
-  tags: ['breaker', 'circuit', 'protection', 'overcurrent', 'reset'],
-  config: {
-    rating: { type: 'select', label: 'Rating', default: 20, options: [{ value: 5, label: '5A' }, { value: 10, label: '10A' }, { value: 15, label: '15A' }, { value: 20, label: '20A' }, { value: 30, label: '30A' }, { value: 40, label: '40A' }, { value: 50, label: '50A' }] },
-    state: { type: 'select', label: 'State', default: 'on', options: [{ value: 'on', label: 'ON' }, { value: 'off', label: 'OFF' }, { value: 'tripped', label: 'Tripped' }] },
-  },
-};
-
-const LED_INDICATOR_METADATA: ComponentMetadata = {
-  id: 'led-indicator',
-  name: 'LED Indicator',
-  category: 'lighting',
-  description: 'Panel mount LED indicator light',
-  tags: ['led', 'indicator', 'light', 'panel', 'status'],
-  config: {
-    color: { type: 'color', label: 'LED Color', default: '#2ecc71' },
-    state: { type: 'select', label: 'State', default: 'off', options: [{ value: 'on', label: 'ON' }, { value: 'off', label: 'OFF' }] },
-    size: { type: 'select', label: 'Size', default: 'medium', options: [{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }] },
-    shape: { type: 'select', label: 'Shape', default: 'round', options: [{ value: 'round', label: 'Round' }, { value: 'square', label: 'Square' }] },
-  },
-};
-
-// ============================================================================
-// Generic Connectors & Terminals Metadata
-// ============================================================================
-
-const ANDERSON_CONNECTOR_METADATA: ComponentMetadata = {
-  id: 'anderson-connector',
-  name: 'Anderson Connector',
-  category: 'connector',
-  description: 'Anderson SB-series power connector',
-  tags: ['anderson', 'connector', 'power', 'sb50', 'sb175', 'sb350'],
-  config: {
-    size: { type: 'select', label: 'Size', default: 'SB175', options: [{ value: 'SB50', label: 'SB50 (50A)' }, { value: 'SB175', label: 'SB175 (175A)' }, { value: 'SB350', label: 'SB350 (350A)' }] },
-    voltage: { type: 'select', label: 'Voltage', default: 48, options: [{ value: 12, label: '12V (Red)' }, { value: 24, label: '24V (Gray)' }, { value: 36, label: '36V (Yellow)' }, { value: 48, label: '48V (Blue)' }] },
-    gender: { type: 'select', label: 'Gender', default: 'plug', options: [{ value: 'plug', label: 'Plug' }, { value: 'receptacle', label: 'Receptacle' }] },
-  },
-};
-
-const TERMINAL_BLOCK_METADATA: ComponentMetadata = {
-  id: 'terminal-block',
-  name: 'Terminal Block (Barrier Strip)',
-  category: 'connector',
-  description: 'Multi-position barrier-style terminal block with Phillips screws',
-  tags: ['terminal', 'block', 'screw', 'barrier', 'strip', 'distribution', 'wire'],
-  config: {
-    positions: { type: 'number', label: 'Positions', default: 4, min: 2, max: 16, step: 1 },
-    rows: {
-      type: 'select',
-      label: 'Rows',
-      default: 2,
-      options: [{ value: 1, label: '1 (single row)' }, { value: 2, label: '2 (dual row)' }],
-      description: 'Single row or dual-row barrier block',
-    },
-    bodyColor: {
-      type: 'color',
-      label: 'Body Color',
-      default: '#1a1a1a',
-      description: 'Plastic body color',
-    },
-    screwColor: {
-      type: 'color',
-      label: 'Screw Color',
-      default: '#cfd2d6',
-      description: 'Screw / hardware color (silver, brass, etc.)',
-    },
-    showPositionNumbers: { type: 'boolean', label: 'Show Numbers', default: true },
-  },
-};
-
-const XT_CONNECTOR_METADATA: ComponentMetadata = {
-  id: 'xt-connector',
-  name: 'XT60/XT90 Connector',
-  category: 'connector',
-  description: 'XT-series power connector',
-  tags: ['xt60', 'xt90', 'connector', 'power', 'lipo', 'battery'],
-  config: {
-    size: { type: 'select', label: 'Size', default: 'XT60', options: [{ value: 'XT60', label: 'XT60 (60A)' }, { value: 'XT90', label: 'XT90 (90A)' }] },
-    gender: { type: 'select', label: 'Gender', default: 'male', options: [{ value: 'male', label: 'Male' }, { value: 'female', label: 'Female' }] },
-  },
-};
-
-const RING_TERMINAL_METADATA: ComponentMetadata = {
-  id: 'ring-terminal',
-  name: 'Ring Terminal',
-  category: 'connector',
-  description: 'Crimp ring terminal / lug',
-  tags: ['ring', 'terminal', 'crimp', 'lug', 'connector'],
-  config: {
-    wireGauge: { type: 'select', label: 'Wire Gauge', default: 10, options: [{ value: 4, label: '4 AWG' }, { value: 6, label: '6 AWG' }, { value: 8, label: '8 AWG' }, { value: 10, label: '10 AWG' }, { value: 12, label: '12 AWG' }] },
-    studSize: { type: 'select', label: 'Stud Size', default: 8, options: [{ value: 6, label: 'M6' }, { value: 8, label: 'M8' }, { value: 10, label: 'M10' }] },
-    insulation: { type: 'select', label: 'Insulation', default: 'vinyl', options: [{ value: 'bare', label: 'Bare' }, { value: 'vinyl', label: 'Vinyl' }, { value: 'heat-shrink', label: 'Heat Shrink' }, { value: 'nylon', label: 'Nylon' }] },
-    insulationColor: { type: 'color', label: 'Insulation Color', default: '#3498db' },
-  },
-};
-
-const WIRE_JUNCTION_METADATA: ComponentMetadata = {
-  id: 'wire-junction',
-  name: 'Wire Junction',
-  category: 'distribution',
-  description: 'Wire splice / junction point',
-  tags: ['junction', 'splice', 'wire', 'connection', 'tap'],
-  config: {
-    type: { type: 'select', label: 'Type', default: 'T', options: [{ value: 'T', label: 'T-Junction' }, { value: 'Y', label: 'Y-Junction' }, { value: 'inline', label: 'Inline' }, { value: 'tap', label: 'Tap' }] },
-    showSolder: { type: 'boolean', label: 'Show Solder', default: true },
-  },
-};
 
 // ============================================================================
 // Component Registry — framework field wrappers
@@ -1261,6 +241,27 @@ function applyScaleToResult(result: GeneratorResult, scale: number): GeneratorRe
 }
 
 /**
+ * Generators also read optional keys the schema does not declare (spacing,
+ * styling), which normalizeConfig passes through; a bad one can still yield
+ * NaN geometry. Refuse it here rather than let NaN reach the diagram, where
+ * autosave and the loader reject it.
+ */
+function assertFiniteDimensions(id: string, d: { width: number; height: number }): void {
+  if (!Number.isFinite(d.width) || !Number.isFinite(d.height) || d.width < 0 || d.height < 0) {
+    throw new Error(`Component ${id} produced invalid dimensions (${d.width} x ${d.height})`);
+  }
+}
+
+function assertFiniteResult(id: string, result: GeneratorResult): void {
+  assertFiniteDimensions(id, result.dimensions);
+  for (const cp of result.connectionPoints) {
+    if (!Number.isFinite(cp.x) || !Number.isFinite(cp.y)) {
+      throw new Error(`Component ${id} produced connection point ${cp.id} at (${cp.x}, ${cp.y})`);
+    }
+  }
+}
+
+/**
  * Wrap a raw component definition with framework-level config fields. Auto-
  * injects `scale` (size) and `wiresOnTop` (rendering layer) into the config
  * schema, scales the generator's output uniformly, and strips framework keys
@@ -1278,14 +279,22 @@ function withFrameworkFields(def: ComponentDefinition): ComponentDefinition {
     },
     generate: (config) => {
       const scale = clampScale(config?.scale ?? 1);
-      const native = def.generate(stripFrameworkKeys(config));
-      return applyDefaultPointColors(applyScaleToResult(native, scale));
+      // Bound counts and coerce types first: config comes from diagram JSON
+      // and generators loop on it.
+      const native = def.generate(normalizeConfig(def.metadata.config, stripFrameworkKeys(config)));
+      const result = applyDefaultPointColors(applyScaleToResult(native, scale));
+      assertFiniteResult(def.metadata.id, result);
+      // Generators interpolate user-supplied config into markup that is later
+      // inserted as HTML; sanitize at the single exit point.
+      return { ...result, svg: sanitizeSvg(result.svg) };
     },
     getDimensions: def.getDimensions
       ? (config) => {
           const scale = clampScale(config?.scale ?? 1);
-          const d = def.getDimensions!(stripFrameworkKeys(config));
-          return { width: d.width * scale, height: d.height * scale };
+          const d = def.getDimensions!(normalizeConfig(def.metadata.config, stripFrameworkKeys(config)));
+          const scaled = { width: d.width * scale, height: d.height * scale };
+          assertFiniteDimensions(def.metadata.id, scaled);
+          return scaled;
         }
       : undefined,
   };
@@ -1532,7 +541,13 @@ export function getComponent(id: string): ComponentDefinition | undefined {
 }
 
 /**
- * Generate SVG for a component with given config
+ * Generate SVG for a component with given config.
+ *
+ * Browser-only: the returned SVG is sanitized with DOMParser/XMLSerializer, so
+ * this throws UnsafeSvgError where no DOM exists (plain Node, React server
+ * rendering). Call it from effects or event handlers, as the editor does; for
+ * tests use a DOM environment such as jsdom. getComponentDimensions does not
+ * need a DOM.
  */
 export function generateComponent(id: string, config: Record<string, unknown> = {}): GeneratorResult {
   const component = COMPONENT_REGISTRY[id];

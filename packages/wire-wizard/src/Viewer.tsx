@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { WireWizardProvider } from './lib/core/contexts';
 import { CanvasArea } from './components/canvas/CanvasArea';
 import type { DiagramData } from './lib/core/types';
+import { parseDiagram } from './lib/core/validateDiagram';
 
 export interface WireWizardViewerProps {
   /** Diagram to render. Required. */
@@ -33,6 +34,16 @@ export function WireWizardViewer({
   height = 400,
   className,
 }: WireWizardViewerProps) {
+  // Viewer input can come straight from a URL (the embed route), so check it
+  // before the canvas does arithmetic on it.
+  const result = useMemo(() => {
+    try {
+      return { diagram: parseDiagram(diagram), error: null };
+    } catch (e) {
+      return { diagram: null, error: e instanceof Error ? e.message : String(e) };
+    }
+  }, [diagram]);
+
   return (
     <div
       className={`wire-wizard-root${className ? ' ' + className : ''}`}
@@ -45,9 +56,15 @@ export function WireWizardViewer({
         display: 'flex',
       }}
     >
-      <WireWizardProvider initialData={diagram} storageKey={null}>
-        <CanvasArea readOnly />
-      </WireWizardProvider>
+      {result.diagram ? (
+        <WireWizardProvider initialData={result.diagram} storageKey={null}>
+          <CanvasArea readOnly />
+        </WireWizardProvider>
+      ) : (
+        <div role="alert" style={{ padding: 16, color: '#ff6b6b', fontFamily: 'monospace' }}>
+          Invalid Wire Wizard diagram: {result.error}
+        </div>
+      )}
     </div>
   );
 }

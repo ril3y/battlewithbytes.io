@@ -11,6 +11,9 @@ export type { WireWizardEditorProps } from './Editor';
 export { WireWizardViewer } from './Viewer';
 export type { WireWizardViewerProps } from './Viewer';
 
+// Validation for diagram data from untrusted sources (files, URLs, storage).
+export { parseDiagram, parseDiagramJson, DiagramValidationError } from './lib/core/validateDiagram';
+
 // Diagram data shape — useful for typing JSON imports in MDX pages.
 export type {
   DiagramData,

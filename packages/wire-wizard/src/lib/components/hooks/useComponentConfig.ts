@@ -166,6 +166,16 @@ export function useComponentConfig({
   ) => {
     if (!componentToConfig) return;
 
+    // No dimensions means the component failed to generate for this config.
+    // Applying it would replace the block's connection points with an empty
+    // list and delete its wires, so leave the diagram untouched.
+    if (!dimensions) {
+      console.error(`Not applying ${componentToConfig.metadata.id} config: component failed to generate`);
+      setComponentToConfig(null);
+      setBlockIdToEdit(null);
+      return;
+    }
+
     if (blockIdToEdit) {
       const block = blocks.find(b => b.id === blockIdToEdit);
       if (block) {

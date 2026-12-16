@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { ComponentDefinition } from '../../lib/component-library';
-import { generateComponent } from '../../lib/component-library';
+import { generateComponent, normalizeConfig } from '../../lib/component-library';
 import { ConfigFormField, type ConfigFieldValue } from './ConfigFormField';
 import type { ConnectionPoint } from '../../lib/core/types';
 
@@ -42,12 +42,17 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   const [generatedPoints, setGeneratedPoints] = useState<ConnectionPoint[]>([]);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
   const [isValid, setIsValid] = useState(false);
+  // Set when the current config cannot be rendered. Confirming then would hand
+  // back an empty connection-point list and delete every wire on the block.
+  const [generationError, setGenerationError] = useState<string | null>(null);
 
   // Initialize config with default values or existing config when component changes
   useEffect(() => {
     if (!component) return;
     if (initialConfig) {
-      setConfig(initialConfig);
+      // Stored config may be out of range (hand-edited or imported); start the
+      // form from the same bounded values the generator will use.
+      setConfig(normalizeConfig(component.metadata.config, initialConfig));
     } else {
       const defaults: Record<string, unknown> = {};
       Object.entries(component.metadata.config).forEach(([fieldName, fieldSchema]) => {
@@ -89,8 +94,10 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
         };
       });
       setGeneratedPoints(points);
+      setGenerationError(null);
     } catch (err) {
       console.error(`Error generating ${component.metadata.id}:`, err);
+      setGenerationError(err instanceof Error ? err.message : String(err));
       setPreviewSVG('');
       setGeneratedPoints([]);
       setDimensions(null);
@@ -126,8 +133,10 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
     setConfig({ ...config, [fieldName]: value });
   };
 
+  const canConfirm = isValid && generationError === null && dimensions !== null;
+
   const handleConfirm = () => {
-    if (isValid) {
+    if (canConfirm) {
       onConfirm(config, generatedPoints, dimensions ?? undefined, previewSVG, name);
       onClose();
     }
@@ -255,6 +264,11 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
                 dangerouslySetInnerHTML={{ __html: previewSVG }}
               />
             </div>
+            {generationError && (
+              <div role="alert" style={{ marginTop: '16px', color: '#ff6b6b', fontSize: '12px', fontFamily: 'monospace' }}>
+                Cannot render this configuration: {generationError}
+              </div>
+            )}
             {generatedPoints.length > 0 && (
               <div style={{ marginTop: '16px', color: '#888', fontSize: '12px', fontFamily: 'monospace' }}>
                 Connection Points: <span style={{ color: '#00ffa0' }}>{generatedPoints.length}</span>
@@ -282,14 +296,14 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
           </button>
           <button
             onClick={handleConfirm}
-            disabled={!isValid}
+            disabled={!canConfirm}
             style={{
               padding: '10px 24px',
-              background: isValid ? '#00ffa0' : '#2a4d3a',
-              color: isValid ? '#000' : '#666',
+              background: canConfirm ? '#00ffa0' : '#2a4d3a',
+              color: canConfirm ? '#000' : '#666',
               border: 'none',
               borderRadius: '5px',
-              cursor: isValid ? 'pointer' : 'not-allowed',
+              cursor: canConfirm ? 'pointer' : 'not-allowed',
               fontSize: '14px',
               fontWeight: 'bold',
               fontFamily: 'monospace',
