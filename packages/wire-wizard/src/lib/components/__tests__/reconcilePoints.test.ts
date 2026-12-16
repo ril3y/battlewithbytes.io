@@ -134,8 +134,30 @@ describe('user edits versus generator changes', () => {
     ];
     const g = gen('kelly-kls');
     const points = reconcilePoints(g, old, g);
-    expect(points.find((p) => p.id === 'hall-a')).toMatchObject({ label: 'my signal', overrides: expect.arrayContaining(['label']) });
+    expect(points.find((p) => p.id === 'hall-a')).toMatchObject({ label: 'my signal', overrides: ['label'] });
     expect(points.find((p) => p.id === 'j1-1')!.label).toBe('White FWD');
+  });
+
+  it('an explicit edit on an old pin does not hide its custom label', () => {
+    const g = gen('kelly-kls');
+    const pin: ConnectionPoint = { id: 'hall-a', label: 'my hall', x: 0, y: 0, color: '#fff', isGenerated: true };
+    const recolored = { ...pin, color: '#123456', ...recordOverrides(pin, { color: '#123456' }) };
+    const updated = reconcilePoints(g, [recolored], g).find((p) => p.id === 'hall-a')!;
+    expect(updated).toMatchObject({ label: 'my hall', color: '#123456' });
+    expect([...updated.overrides!].sort()).toEqual(['color', 'label']);
+  });
+
+  it('historical defaults on old pins are not treated as edits', () => {
+    for (const id of ['kelly-kls', 'hub-motor']) {
+      const g = gen(id);
+      // An old block: old labels, one old default color everywhere, old descriptions.
+      const old: ConnectionPoint[] = g
+        .filter((cp) => !((cp.isBusPort || cp.hidden) && !cp.legacyIds?.length && !cp.legacyLabels?.length))
+        .map((cp, i) => ({ id: `r${i}`, x: 0, y: 0, color: '#4aa3ff', description: 'old text', isGenerated: true, label: cp.legacyLabels?.[0] ?? cp.label }));
+      const points = reconcilePoints(g, old, g);
+      expect(points.filter((p) => p.overrides).length).toBe(0);
+      expect(points.find((p) => p.id === 'r0')!.color).not.toBe('#4aa3ff');
+    }
   });
 });
 
@@ -152,6 +174,22 @@ describe('old duplicated blocks (random ids, old labels)', () => {
     const old = oldPoints();
     const points = reconcilePoints(g, old);
     expect(old.every((ep) => points.some((p) => p.id === ep.id))).toBe(true);
+  });
+
+  it.each(['Spare', 'Black GND', 'Hall B', 'J1-1'])('a terminal renamed to another pin\'s name (%s) still pairs with its own pin', (label) => {
+    const index = g.filter((cp) => !cp.isBusPort).findIndex((cp) => cp.id === 'hall-a');
+    const points = reconcilePoints(g, oldPoints({ index, label }), g);
+    expect(points.find((p) => p.id === `random${index}`)).toMatchObject({ generatorId: 'hall-a', label });
+    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: `random${index}`, toBlockId: 'x', toPointId: 'p' }];
+    const result = reattachWires(wires, 'k', points);
+    expect(result.wires[0]).toMatchObject({ fromPointId: points.find((p) => p.generatorId === 'hall-bus')!.id, fromInternalPinId: `random${index}` });
+  });
+
+  it('does not guess when the old layout is not recognised', () => {
+    const old = oldPoints().slice(0, 5).map((p, i) => (i === 0 ? { ...p, label: 'renamed' } : p));
+    const points = reconcilePoints(g, old, g);
+    expect(points.some((p) => p.id === 'random0')).toBe(false); // unpaired: caller asks before removing its wires
+    expect(points.some((p) => p.id === 'random1')).toBe(true);
   });
 
   it('still pairs a terminal the user renamed, and keeps the name and its wire', () => {

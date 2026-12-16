@@ -54,25 +54,20 @@ function convert(cp: LibraryPoint): ConnectionPoint {
  *  1. by generator identity (`generatorId`, or a `legacyIds` alias of it),
  *     which survives duplicating a block and relabelling a pin.
  *
- * Points saved before `generatorId` existed are then paired:
- *
- *  2. by id;
- *  3. by the generator's declared `legacyIds`, then by label in order (so
- *     repeated labels pair off one to one), then by `legacyLabels`;
- *  4. by position: what is still unpaired on both sides is in generator
- *     order, so if the counts agree they are the same points with edited
- *     labels (a duplicated old block whose pin the user renamed).
+ * Points saved before `generatorId` existed are then paired by position if
+ * the block still has the generator's known earlier layout (see below), and
+ * otherwise by id, declared `legacyIds`, `legacyLabels`, then label, each
+ * existing point used once so repeated labels pair off one to one. Anything
+ * left unpaired is reported by the caller before its wires are removed.
  *
  * A paired point keeps its existing id. `internalPinIds` on bus ports are
  * rewritten to the final ids.
  *
- * User edits are kept. Points list the fields the user changed in
- * `overrides` (see recordOverrides) and exactly those are carried over, so a
- * generator that later changes a default is not mistaken for an edit. Points
- * saved before that list existed fall back to a comparison with `baseline`
- * (the points generated from the block's previous config): a field that
- * differs from it, other than a label the generator itself used to produce,
- * is treated as an edit and recorded.
+ * User edits are kept: points list the fields the user changed in `overrides`
+ * (see recordOverrides) and exactly those are carried over, so a generator
+ * that later changes a default is not mistaken for an edit. `baseline` (the
+ * points generated from the block's previous config) is used only to spot a
+ * custom label on a point saved before edits were recorded.
  */
 export function reconcilePoints(
   generated: LibraryPoint[],
@@ -95,24 +90,46 @@ export function reconcilePoints(
 
   pass((cp, ep) => ep.generatorId === cp.id);
   pass((cp, ep) => ep.generatorId !== undefined && !!cp.legacyIds?.includes(ep.generatorId));
-  // The remaining passes are for points that predate generatorId.
-  const old = (ep: ConnectionPoint) => ep.generatorId === undefined;
-  pass((cp, ep) => old(ep) && ep.id === cp.id);
-  pass((cp, ep) => old(ep) && !!cp.legacyIds?.includes(ep.id));
-  pass((cp, ep) => old(ep) && ep.label === cp.label);
-  pass((cp, ep) => old(ep) && !!cp.legacyLabels?.includes(ep.label));
 
-  // Positional pass. Points a generator added later (ports or hidden pins
-  // with no declared history) cannot be what an old point was.
+  // Everything below is for points saved before generatorId existed.
+  const old = (ep: ConnectionPoint) => ep.generatorId === undefined;
+  const oldPoints = existing.filter((ep) => !used.has(ep) && old(ep));
+
+  // A generator that declares history (legacyIds / legacyLabels) had a known
+  // earlier layout: its current points minus the ports and hidden pins it has
+  // added since, in the same order. Blocks keep generator order, including
+  // through duplication, so when an untouched old block has exactly that many
+  // points, position identifies each one. Labels are not consulted, so a pin
+  // the user renamed (even to another pin's name) cannot be mispaired.
+  const hasHistory = generated.some((cp) => cp.legacyIds?.length || cp.legacyLabels?.length);
   const couldBeOld = (cp: LibraryPoint) =>
     !((cp.isBusPort || cp.hidden) && !cp.legacyIds?.length && !cp.legacyLabels?.length);
-  const leftGenerated = generated.map((cp, i) => i).filter((i) => !match[i] && couldBeOld(generated[i]));
-  const leftExisting = existing.filter((ep) => !used.has(ep) && old(ep));
-  if (leftExisting.length > 0 && leftExisting.length === leftGenerated.length) {
-    leftGenerated.forEach((gi, n) => {
-      match[gi] = leftExisting[n];
-      used.add(leftExisting[n]);
+  const oldLayout = generated.map((_cp, i) => i).filter((i) => couldBeOld(generated[i]));
+  const knownIds = new Set(generated.flatMap((cp) => [cp.id, ...(cp.legacyIds ?? [])]));
+  const positional =
+    hasHistory &&
+    used.size === 0 &&
+    oldPoints.length === existing.length &&
+    oldPoints.length === oldLayout.length &&
+    // Where an old point still has a generator id, it must agree with its slot.
+    oldPoints.every((ep, n) => {
+      if (!knownIds.has(ep.id)) return true;
+      const cp = generated[oldLayout[n]];
+      return ep.id === cp.id || !!cp.legacyIds?.includes(ep.id);
     });
+
+  if (positional) {
+    oldLayout.forEach((gi, n) => {
+      match[gi] = oldPoints[n];
+      used.add(oldPoints[n]);
+    });
+  } else {
+    pass((cp, ep) => old(ep) && ep.id === cp.id);
+    pass((cp, ep) => old(ep) && !!cp.legacyIds?.includes(ep.id));
+    // A label the old generator produced identifies a point better than a
+    // current label that an old point merely happens to share.
+    pass((cp, ep) => old(ep) && !!cp.legacyLabels?.includes(ep.label));
+    pass((cp, ep) => old(ep) && ep.label === cp.label);
   }
 
   // Decide final ids: paired points keep theirs, new points take the
@@ -140,23 +157,23 @@ export function reconcilePoints(
     const prior = match[i];
     if (!prior) return point;
 
-    let kept: string[];
-    if (prior.overrides || prior.generatorId !== undefined) {
-      // Tracked point: exactly the recorded edits, nothing inferred.
-      kept = (prior.overrides ?? []).filter((f) => (USER_EDITABLE as readonly string[]).includes(f));
-    } else {
-      // Untracked point: infer edits once, then they are tracked.
+    // Recorded edits are always kept. A point saved before edits were
+    // recorded may also carry a custom label; that is the one edit inferred,
+    // because other fields (colors, descriptions) changed between generator
+    // versions and cannot be told apart from edits.
+    const kept = new Set<string>(
+      (prior.overrides ?? []).filter((f) => (USER_EDITABLE as readonly string[]).includes(f)),
+    );
+    if (prior.generatorId === undefined) {
       const before = baselineById.get(cp.id) ?? point;
-      kept = USER_EDITABLE.filter((field) => {
-        if (prior[field] === undefined || prior[field] === before[field]) return false;
-        if (field === 'label' && cp.legacyLabels?.includes(prior.label)) return false;
-        return true;
-      });
+      if (prior.label !== before.label && prior.label !== point.label && !cp.legacyLabels?.includes(prior.label)) {
+        kept.add('label');
+      }
     }
     const target = point as unknown as Record<string, unknown>;
     const source = prior as unknown as Record<string, unknown>;
     for (const field of kept) target[field] = source[field];
-    if (kept.length > 0) point.overrides = kept;
+    if (kept.size > 0) point.overrides = [...kept];
     return point;
   });
 }
