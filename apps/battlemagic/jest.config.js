@@ -15,8 +15,6 @@ const customJestConfig = {
     testMatch: ['**/*.test.ts', '**/*.test.tsx'],
     moduleNameMapper: {
         // WASM-backed modules cannot load in Jest's Node environment
-        '^@alexaltea/capstone-js(/.*)?$':
-            '<rootDir>/src/__tests__/__mocks__/@alexaltea/capstone-js.ts',
         '^battlemagic-analyzer/pkg/(.*)$':
             '<rootDir>/src/__tests__/mocks/MockAnalyzer.ts',
     },

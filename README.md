@@ -33,7 +33,6 @@ A modern, cyber-hacker themed personal website focused on cybersecurity, embedde
 │   └── lib/utils/seo.ts  # SEO utilities
 ├── scripts/              # Content management scripts
 │   ├── blog-manager.js
-│   ├── create-blog-post.js
 │   ├── project-manager.js
 │   └── ...
 ├── package.json
@@ -54,10 +53,10 @@ pnpm install
 ### 2. **Run the Development Server**
 
 ```sh
-pnpm dev
+pnpm dev:app web
 ```
 
-- Open [http://localhost:3000](http://localhost:3000) to view your site.
+- Open [http://localhost:5555](http://localhost:5555) to view the site. `pnpm dev:app --list` shows the other apps and their ports; `pnpm dev:all` starts everything.
 
 ### 3. **Build for Production**
 
@@ -65,17 +64,11 @@ pnpm dev
 pnpm build
 ```
 
-### 4. **Export Static Site**
+- Every app is a static export; the output lands in `apps/<app>/out`.
 
-```sh
-pnpm export
-```
+### 4. **Deploy**
 
-### 5. **Deploy to GitHub Pages**
-
-```sh
-pnpm deploy
-```
+Deployment to GitHub Pages is done by GitHub Actions (`.github/workflows/deploy.yml`), not by a local command.
 
 ---
 
@@ -89,18 +82,12 @@ pnpm deploy
   ```
 
   - List, create, update, or delete blog posts interactively.
-- **Create Blog Post (Quick):**
-  ```sh
-  node scripts/create-blog-post.js
-  ```
-
-  - Guided prompts for title, slug, excerpt, tags, etc.
 
 ### **Project Management**
 
 - **Interactive Project Manager:**
   ```sh
-  pnpm project
+  pnpm --filter @battlewithbytes/web project
   ```
 
   - List, create, update, delete, enable, or disable projects interactively.
@@ -108,7 +95,6 @@ pnpm deploy
 ### **Other Scripts**
 
 - **generate-blog-data.js:** Generates blog data for static export.
-- **deploy-gh-pages.js:** Deploys the site to GitHub Pages.
 
 ---
 
@@ -160,14 +146,14 @@ pnpm deploy
 - **Languages:** TypeScript, JavaScript, MDX
 - **Styling:** Tailwind CSS, Custom CSS
 - **Content:** MDX, Markdown
-- **Deployment:** GitHub Pages, gh-pages
+- **Deployment:** GitHub Pages via GitHub Actions
 - **SEO:** OpenGraph, JSON-LD, sitemap.xml, robots.txt
 
 ---
 
 ## 🧑‍💻 Developer Notes
 
-- **Scripts:** All content management is handled via interactive scripts (`pnpm blog`, `pnpm project`).
+- **Scripts:** All content management is handled via interactive scripts (`pnpm blog`, `pnpm --filter @battlewithbytes/web project`).
 - **Image Optimization:** Optimize images manually or with VS Code extensions before placing in `public/images`.
 - **Testing:** Run `pnpm test` to ensure all tests pass before deploying.
 - **Customization:** Update theme colors, accent variables, and fonts in `src/app/globals.css`.
