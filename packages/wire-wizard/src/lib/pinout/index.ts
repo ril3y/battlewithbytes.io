@@ -13,3 +13,4 @@ export {
   findConductorsInNet,
 } from './netPropagation';
 export type { NetPropagationUpdates } from './netPropagation';
+export { canOpenPinout } from './pinoutTarget';

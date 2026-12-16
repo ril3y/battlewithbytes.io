@@ -138,6 +138,7 @@ function connectionPoint(value: unknown, path: string): void {
   atLeast(cp, 'pinNumber', 0, path);
   oneOf(cp, 'signalType', SIGNAL_TYPES, path, true);
   stringArray(cp, 'internalPinIds', path);
+  stringArray(cp, 'overrides', path);
 }
 
 function block(value: unknown, path: string): void {

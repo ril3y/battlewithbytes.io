@@ -15,7 +15,7 @@ interface ComponentConfigModalProps {
     dimensions?: { width: number; height: number },
     svgContent?: string,
     blockName?: string,
-  ) => void;
+  ) => boolean | void; // false: not applied, keep the dialog open
   initialConfig?: Record<string, unknown>;
   initialName?: string;
   existingConnectionPoints?: ConnectionPoint[];
@@ -132,8 +132,8 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
 
   const handleConfirm = () => {
     if (canConfirm) {
-      onConfirm(config, generatedPoints, dimensions ?? undefined, previewSVG, name);
-      onClose();
+      const applied = onConfirm(config, generatedPoints, dimensions ?? undefined, previewSVG, name);
+      if (applied !== false) onClose();
     }
   };
 

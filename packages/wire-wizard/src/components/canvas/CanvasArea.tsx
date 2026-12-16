@@ -35,6 +35,7 @@ import { BusNameModal } from '../ui/BusNameModal';
 import { ComponentPicker } from '../ui/ComponentPicker';
 import { ComponentConfigModal } from '../ui/ComponentConfigModal';
 import { BusPinoutModal } from '../pinout/BusPinoutModal';
+import { canOpenPinout } from '../../lib/pinout/pinoutTarget';
 
 interface CanvasAreaProps {
     /**
@@ -271,6 +272,13 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         closeContextMenu, setAddingToBusWireId, stopEditingBusName,
     ]);
 
+    // One answer for "is the pinout dialog on screen", shared by the menu
+    // entry, the keyboard suspension and the dialog render below.
+    const pinoutOpen = useMemo(
+        () => !!pinoutWireId && canOpenPinout(wires.find((w) => w.id === pinoutWireId), blocks),
+        [pinoutWireId, wires, blocks],
+    );
+
     useKeyboardShortcuts({
         selectedBlockId, selectedBlockIds, selectedPointId, selectedBlockLabelId,
         selectedWireId, selectedWireIds, selectedWireLabelId,
@@ -278,8 +286,14 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         onEscape: handleEscapeKey, clearSelection,
         // The pinout dialog has its own Delete/Escape handling; without this,
         // Delete there would also delete the cable selected on the canvas.
-        suspended: pinoutWireId !== null && pinoutWireId !== undefined,
+        suspended: pinoutOpen,
     });
+
+    // The wire was deleted or detached (undo, another edit) while its pinout
+    // was open: forget it, or the canvas would stay keyboard-dead.
+    useEffect(() => {
+        if (pinoutWireId && !pinoutOpen) closePinout();
+    }, [pinoutWireId, pinoutOpen, closePinout]);
 
     // Wheel Zoom
     useEffect(() => {
@@ -326,16 +340,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
       () => (contextMenu?.wireId ? wires.find(w => w.id === contextMenu.wireId) : undefined),
       [contextMenu?.wireId, wires],
     );
-    const ctxWireIsBusPort = useMemo(() => {
-      if (!ctxCurrentWire) return false;
-      const checkEnd = (blockId?: string, pointId?: string) => {
-        if (!blockId || !pointId) return false;
-        const block = blocks.find(b => b.id === blockId);
-        return !!block?.connectionPoints.find(p => p.id === pointId && p.isBusPort);
-      };
-      return checkEnd(ctxCurrentWire.fromBlockId, ctxCurrentWire.fromPointId)
-          || checkEnd(ctxCurrentWire.toBlockId, ctxCurrentWire.toPointId);
-    }, [ctxCurrentWire, blocks]);
+    const ctxWireIsBusPort = useMemo(() => canOpenPinout(ctxCurrentWire, blocks), [ctxCurrentWire, blocks]);
     const ctxNets = useMemo(() => getNetsFromWires(wires), [wires]);
     const ctxAvailableGauges = useMemo(() => getAvailableGauges(), []);
 
@@ -645,7 +650,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
                 existingConnectionPoints={getBlockForEdit?.connectionPoints}
             />
             {(() => {
-                if (!pinoutWireId) return null;
+                if (!pinoutOpen) return null;
                 const wire = wires.find((w) => w.id === pinoutWireId);
                 if (!wire) return null;
                 const findBusPortEnd = (w: Wire): { blockId: string; pointId: string } | null => {

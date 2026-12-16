@@ -41,4 +41,27 @@ describe('useComponentConfig.handleConfigConfirm', () => {
     expect(props.setBlocks).toHaveBeenCalledTimes(1);
     expect(props.setWires).not.toHaveBeenCalled(); // p30 still exists, wire kept
   });
+
+  it('asks before removing wires, and changes nothing if the user declines', () => {
+    const { props, result } = setup();
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
+    const points = [{ id: 'other', x: 1, y: 1, label: '87', color: '#f00' }];
+    let applied: boolean | void;
+    act(() => { applied = result.current.handleConfigConfirm({}, points, { width: 120, height: 80 }); });
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm.mock.calls[0][0]).toMatch(/remove 1 wire /);
+    expect(applied!).toBe(false);
+    expect(props.setBlocks).not.toHaveBeenCalled();
+    expect(props.setWires).not.toHaveBeenCalled();
+    expect(result.current.componentToConfig).not.toBeNull(); // dialog stays open
+  });
+
+  it('removes the wires when the user agrees', () => {
+    const { props, result } = setup();
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
+    const points = [{ id: 'other', x: 1, y: 1, label: '87', color: '#f00' }];
+    act(() => { result.current.handleConfigConfirm({}, points, { width: 120, height: 80 }); });
+    expect(props.setWires).toHaveBeenCalledWith([]);
+    expect(props.setBlocks).toHaveBeenCalledTimes(1);
+  });
 });
