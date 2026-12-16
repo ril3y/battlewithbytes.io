@@ -1,12 +1,13 @@
 name: Deploy to GitHub Pages
 
-# Deploys only after the CI workflow succeeds on master (or on manual dispatch),
-# so a red build/test/lint run can no longer ship to production.
+# Deploys only when a version tag (v*) is pushed, or on manual dispatch.
+# Merging to master no longer ships anything. To release:
+#   git tag v1.2.3 <commit on master> && git push origin v1.2.3
+# The tagged commit must be on master and must have a green CI run, so a red
+# build/test/lint run still cannot ship to production.
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
-    branches: ["master"]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       app:
@@ -26,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -34,15 +36,58 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Gate for tag releases. Manual dispatch skips the checks (steps are
+  # conditioned, the job itself always succeeds) so it stays an escape hatch.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        if: github.event_name == 'push'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tagged commit must be on master
+        if: github.event_name == 'push'
+        run: |
+          git fetch origin master
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on master; refusing to deploy."
+            exit 1
+          fi
+
+      - name: CI must have passed for the tagged commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # CI may still be running if the tag is pushed right after a merge:
+          # wait up to 30 minutes for it to finish.
+          for attempt in $(seq 1 60); do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+              --json status,conclusion --jq '[.[] | {status, conclusion}]')
+            if echo "$runs" | jq -e 'any(.[]; .conclusion == "success")' > /dev/null; then
+              echo "CI passed for $GITHUB_SHA"
+              exit 0
+            fi
+            if echo "$runs" | jq -e 'length > 0 and all(.[]; .status == "completed")' > /dev/null; then
+              echo "::error::CI did not pass for $GITHUB_SHA; refusing to deploy."
+              exit 1
+            fi
+            echo "CI not finished for $GITHUB_SHA (attempt $attempt/60); waiting 30s"
+            sleep 30
+          done
+          echo "::error::No successful CI run found for $GITHUB_SHA after 30 minutes."
+          exit 1
+
   build:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    needs: verify
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
