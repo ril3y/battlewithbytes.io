@@ -1,5 +1,5 @@
 import { getBlogPostsMetadata } from "@/lib/blog";
-import { format } from "date-fns";
+import { formatPostDate } from "@/lib/formatPostDate";
 import BlogCard from "@/components/BlogCard";
 
 export const metadata = {
@@ -28,15 +28,7 @@ export default function BlogPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {posts && posts.length > 0 ? (
             posts.map((post) => {
-              let formattedDate = "No date";
-              try {
-                formattedDate = format(
-                  new Date(post.date || new Date()),
-                  "MMMM d, yyyy",
-                );
-              } catch (e) {
-                console.error("Error formatting date:", e);
-              }
+              const formattedDate = formatPostDate(post.date);
               return (
                 <BlogCard
                   key={post.slug}

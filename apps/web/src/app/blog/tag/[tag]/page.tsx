@@ -2,7 +2,7 @@ import { buttonClasses } from "@battlewithbytes/ui";
 import { getBlogPostsByTag, getAllTags } from "@/lib/blog";
 import Link from "next/link";
 import Image from "next/image";
-import { format } from "date-fns";
+import { formatPostDate } from "@/lib/formatPostDate";
 import { Metadata } from "next";
 
 // Define the params type
@@ -77,7 +77,7 @@ export default async function TagPage({ params }: PageProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {posts.map((post) => {
-            const formattedDate = format(new Date(post.date), "MMMM d, yyyy");
+            const formattedDate = formatPostDate(post.date);
 
             return (
               <article

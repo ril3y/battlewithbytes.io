@@ -3,6 +3,7 @@
  * This prevents UI freezing during CPU-intensive WASM analysis
  */
 
+import { withBasePath } from "@battlewithbytes/utils/basePath";
 import type { AnalysisResults, VectorTableEntry } from "../lib/wasmAnalyzer";
 
 // Message types
@@ -43,11 +44,12 @@ async function initWasm() {
   if (!wasmInitialized) {
     try {
       // Import the glue code from battlemagic-analyzer package
-      const glueModule = await import("battlemagic-analyzer/pkg/battlemagic_analyzer_bg.js");
+      const glueModule =
+        await import("battlemagic-analyzer/pkg/battlemagic_analyzer_bg.js");
 
       // Fetch WASM from public directory
       const response = await fetch(
-        "/tools/battleforge/wasm/battlemagic_analyzer_bg.wasm",
+        withBasePath("/wasm/battlemagic_analyzer_bg.wasm"),
       );
       if (!response.ok) {
         throw new Error(`Failed to fetch WASM: ${response.statusText}`);

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { format } from "date-fns";
+import { formatPostDate } from "@/lib/formatPostDate";
 import GiscusComments from "./GiscusComments";
 
 // Prism theme for the build-time-highlighted markup emitted by
@@ -23,7 +23,7 @@ interface BlogPostProps {
 }
 
 export default function BlogPost({ children, metadata }: BlogPostProps) {
-  const formattedDate = format(new Date(metadata.date), "MMMM d, yyyy");
+  const formattedDate = formatPostDate(metadata.date);
 
   return (
     <article className="max-w-4xl mx-auto px-4 py-8">

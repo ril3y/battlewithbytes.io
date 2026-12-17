@@ -1,42 +1,22 @@
 "use client";
 
+import { withBasePath } from "@battlewithbytes/utils/basePath";
+
 /**
- * Lazy load WASM module with chunk isolation
+ * Load the disassembler core (packages/battlemagic-core, built for the web
+ * target). The package's own JavaScript is bundled; the binary is fetched from
+ * <basePath>/wasm/, where scripts/copy-wasm.js puts it.
  */
 export async function loadBattleMagicCore() {
   try {
-    // Import the glue code from local copy
-    const glueModule = await import(
-      /* webpackChunkName: "battlemagic-core-glue" */
-      /* webpackMode: "lazy" */
-      "./battlemagic_core_bg.js"
+    const core = await import(
+      /* webpackChunkName: "battlemagic-core" */
+      "@battlewithbytes/battlemagic-core"
     );
-
-    // Fetch WASM from public directory
-    const response = await fetch("/wasm/battlemagic_core_bg.wasm");
-    if (!response.ok) {
-      throw new Error(`Failed to fetch WASM: ${response.statusText}`);
-    }
-    const wasmBytes = await response.arrayBuffer();
-
-    // Instantiate WASM with the glue code as imports
-    const result = await WebAssembly.instantiate(wasmBytes, {
-      "./battlemagic_core_bg.js": glueModule,
-      wbg: glueModule,
+    await core.default({
+      module_or_path: withBasePath("/wasm/battlemagic_core_bg.wasm"),
     });
-
-    // Set the WASM instance
-    if (glueModule.__wbg_set_wasm) {
-      glueModule.__wbg_set_wasm(result.instance.exports);
-    }
-
-    // Start the module
-    const startFn = result.instance.exports.__wbindgen_start;
-    if (typeof startFn === "function") {
-      startFn();
-    }
-
-    return glueModule;
+    return core;
   } catch (error) {
     console.error("Failed to load BattleMagic WASM core:", error);
     throw new Error(

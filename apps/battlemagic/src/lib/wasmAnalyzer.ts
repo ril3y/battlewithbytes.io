@@ -10,6 +10,8 @@
  *   const results = instance.analyze_from_bytes(firmwareBytes);
  */
 
+import { withBasePath } from "@battlewithbytes/utils/basePath";
+
 export interface XrefResult {
   from_addr: number;
   to_addr: number;
@@ -138,10 +140,17 @@ let wasmModule: WasmAnalyzerModule | null = null;
 let initPromise: Promise<WasmAnalyzerModule> | null = null;
 
 /**
+ * Where the analyzer binary is served. The app lives under /tools/battlemagic
+ * in production, so the path has to carry the base path.
+ */
+export const ANALYZER_WASM_URL = () =>
+  withBasePath("/wasm/battlemagic_analyzer_bg.wasm");
+
+/**
  * Load and initialize the WASM analyzer module
  *
  * This function handles:
- * - Loading the WASM file from /wasm/battlemagic_analyzer_bg.wasm
+ * - Loading the WASM file from <basePath>/wasm/ (copied there by scripts/copy-wasm.js)
  * - Initializing the module
  * - Caching the result for subsequent calls
  *
@@ -162,10 +171,6 @@ export async function loadWasmAnalyzer(): Promise<WasmAnalyzerModule> {
   // Start new initialization
   initPromise = (async () => {
     try {
-      console.log(
-        "[WasmAnalyzer] Loading WASM module from /wasm/battlemagic_analyzer_bg.wasm",
-      );
-
       // Import the glue code from battlemagic-analyzer package
       const glueModule = await import(
         /* webpackChunkName: "battlemagic-analyzer-glue" */
@@ -174,9 +179,7 @@ export async function loadWasmAnalyzer(): Promise<WasmAnalyzerModule> {
       );
 
       // Fetch WASM from public directory
-      const response = await fetch(
-        "/wasm/battlemagic_analyzer_bg.wasm",
-      );
+      const response = await fetch(ANALYZER_WASM_URL());
       if (!response.ok) {
         throw new Error(`Failed to fetch WASM: ${response.statusText}`);
       }

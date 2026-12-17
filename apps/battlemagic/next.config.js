@@ -23,6 +23,15 @@ const nextConfig = {
       layers: true,
     };
 
+    // The core's web-target loader carries a default
+    // `new URL('…_bg.wasm', import.meta.url)`. The app always passes its own
+    // URL (public/wasm, see scripts/copy-wasm.js), so stop webpack from
+    // following that reference and trying to compile the binary.
+    config.module.rules.push({
+      test: /battlemagic_core\.js$/,
+      parser: { url: false },
+    });
+
     // Handle .wasm files
     config.module.rules.push({
       test: /\.wasm$/,
