@@ -1,0 +1,59 @@
+---
+title: "Cart Dash"
+date: "2026-12-17"
+tags: ["flutter", "android", "golf cart", "electric vehicle", "bluetooth le", "hardware"]
+author: "ril3y"
+description: "Cart Dash is a Flutter launcher and dashboard for a golf cart's Android head unit. It replaces the head unit's home screen with a driver display: speed and charge over the cart, live motor-controller and charger data, trips, charging history, lighting, themes and drop-in mini apps."
+github: "https://github.com/ril3y/cart-dash"
+coverImage: "/images/projects/cart-dash/cover.webp"
+useThemeOverlay: false
+---
+
+A Flutter launcher and dashboard for the Android head unit in my golf cart. It replaces the head unit's home screen with a driver display and reads the cart's own electronics live: the motor controller over a serial cable, the charger over Bluetooth LE, and a relay box for the lights.
+
+The story of building it, including how the head unit was taken over and how the controller is kept read-only, is on the blog: [Hacking a head unit into a golf cart dash](/blog/flutter-golf-cart-dashboard-android-head-unit).
+
+![Cart Dash home screen on the head unit: 100 percent charge over the cart, with media and tide widgets](/images/projects/cart-dash/home.webp)
+
+## What it does
+
+- **Home.** Speed and charge on a lit arch over the cart, the odometer, and pages of widgets beside it.
+- **Controller.** Live motor-controller readings: pack voltage, current, power, motor speed, throttle and temperatures.
+- **Charging.** The charger's stage, live readings, and the voltage and current of the last charge, with a history of past charges.
+- **Trips.** This drive, totals since the last charge, energy use per mile and the lowest voltage under load, per trip and as a trend. Each trip keeps its route, speed, volts and current.
+- **Map.** The cart's position and track on offline maps.
+- **Weather and tides.** Conditions and alerts for where the cart is, and the nearest tide station's curve, which works offline.
+- **Lighting.** The cart's lights through the relay box, with automatic rules.
+- **Themes.** A palette for day and night plus a scene behind the cart. Classic and Island are built in; Synthwave ships as a theme file.
+- **Mini apps.** Screens loaded at run time as data, which can read permitted values and cannot command anything.
+
+![Cart Dash while driving: 25 mph, 88 percent charge and 31 miles of range](/images/projects/cart-dash/driving-classic-night.webp)
+
+## Hardware
+
+| Part | What it is |
+|---|---|
+| Cart | 2023 Bintelli 6-seater, 48 V flooded lead-acid pack |
+| Head unit | [ROCO K706](https://www.ebay.com/itm/364588508619) Android head unit, 1280 × 720, on a 3D-printed dash mount |
+| Motor controller | EXCAR (Tercel) AC motor controller over an FTDI serial cable, read-only by default |
+| Charger | Lester charger over Bluetooth LE |
+| Relay box | [Waveshare ESP32-S3-Relay-6CH](https://www.waveshare.com/esp32-s3-relay-6ch.htm) six-relay board with a [Pico-LoRa-SX1262](https://www.waveshare.com/pico-lora-sx1262-868m.htm) hat, running BattleMesh 2, on USB for lights and the mesh radio |
+| Power | A sealed 48 V to 12 V reducer ([similar to this one](https://www.amazon.com/dp/B0B5KPXBGW)) on the pack keeps the head unit asleep, not off, with the key off |
+
+![The head unit mounted in the dash of the cart, beside the steering column](/images/projects/cart-dash/dash-in-cart.webp)
+
+Fitting the head unit was close to unplug and play, and the stock unit is easy to put back. The camera that came with the head unit replaced the stock one, and its full-screen backup view works.
+
+## How it is built
+
+The app is a set of Dart packages around one vehicle bus. Drivers talk to the hardware, sources turn their readings into named signals with units and a maximum age, and every screen reads those signals. One package owns the drivers and is the only writer to the bus. Commands go the other way through ports handed out once at start-up, so only the screen that needs to act can.
+
+The same code runs against simulated links, which is how the app is developed on a Mac and how its screens are covered by more than 200 golden image tests.
+
+## Safety
+
+The motor controller is read-only in the default build: only three read opcodes may be sent, and every frame is checked before it goes out. Charger commands are limited to Start and Stop, need a held press, and are refused while the cart is moving.
+
+## Status
+
+In daily use on one cart. It supports that cart's controller and charger today; another family needs a driver. If you want a device supported, such as a BMS, a battery monitor, a solar charge controller or another motor controller, [open an issue](https://github.com/ril3y/cart-dash/issues). The repository has a tour of every screen, the architecture and safety notes, and a setup guide for the head unit.

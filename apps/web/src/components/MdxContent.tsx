@@ -10,6 +10,8 @@ import RadixTabs from "./RadixTabs";
 import DropCap from "./DropCap";
 import CodeBlock from "./CodeBlock";
 import ImageWidget from "./ImageWidget";
+import ZoomableImage from "./ZoomableImage";
+import ImageGallery from "./ImageGallery";
 import HDMIPinout from "./interactive/HDMIPinout/HDMIPinout";
 import InteractiveCodeBlock from "./interactive/InteractiveCodeBlock";
 import TooltipText from "./TooltipText";
@@ -36,13 +38,13 @@ const mdxComponents = {
   ),
   h2: (props: ComponentProps) => (
     <h2
-      className="text-2xl md:text-3xl font-bold font-mono mt-8 mb-4 text-accent"
+      className="text-2xl md:text-3xl font-bold font-mono mt-8 mb-4 text-accent scroll-mt-24"
       {...props}
     />
   ),
   h3: (props: ComponentProps) => (
     <h3
-      className="text-xl md:text-2xl font-bold font-mono mt-6 mb-3"
+      className="text-xl md:text-2xl font-bold font-mono mt-6 mb-3 scroll-mt-24 text-ink"
       {...props}
     />
   ),
@@ -133,6 +135,9 @@ const mdxComponents = {
   TooltipText,
   I2CDetectOutput,
   ImageWidget,
+  ImageGallery,
+  // Plain markdown images open full size on a click.
+  img: ZoomableImage,
 };
 
 interface MdxContentProps {
