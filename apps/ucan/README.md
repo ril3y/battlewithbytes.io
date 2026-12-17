@@ -77,7 +77,7 @@ apps/ucan/
 ├── package.json
 ├── next.config.js
 ├── tsconfig.json
-└── tailwind.config.ts
+└── next.config.js
 ```
 
 ## Technology Stack

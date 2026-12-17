@@ -45,7 +45,7 @@ interface TerminalDisplayProps {
 }
 
 const TerminalDisplay = forwardRef<TerminalDisplayRef, TerminalDisplayProps>(
-  ({ options, onData, isConnected = false }, ref) => {
+  ({ options, onData }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const terminalRef = useRef<Terminal | null>(null);
     const fitAddonRef = useRef<FitAddon | null>(null);
@@ -113,7 +113,7 @@ const TerminalDisplay = forwardRef<TerminalDisplayRef, TerminalDisplayProps>(
           "                 \x1b[1;35m╚═╝    ╚══════╝ ╚═╝  ╚═╝ ╚═╝     ╚═╝\x1b[0m",
           "",
           "                    \x1b[1;33mBrowser-Based Serial Terminal\x1b[0m",
-          `                       \x1b[0;37mVersion ${VERSION} • 2025\x1b[0m`,
+          `                         \x1b[0;37mBattleTerm ${VERSION}\x1b[0m`,
           "                    \x1b[0;36mhttps://battlewithbytes.io\x1b[0m",
           "",
           "\x1b[1;36m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\x1b[0m",
@@ -193,18 +193,27 @@ const TerminalDisplay = forwardRef<TerminalDisplayRef, TerminalDisplayProps>(
           }
         }, 25);
 
-        // Handle window resize
-        const handleResize = () => {
-          if (fitAddonRef.current) {
-            fitAddonRef.current.fit();
-          }
+        // Refit whenever the terminal's box changes size. The window resizing
+        // is one cause; the bars above and below changing height is another
+        // (connecting adds controls, an error adds a row, a narrow window
+        // wraps them), and that happens with no window resize at all.
+        let fitFrame = 0;
+        const scheduleFit = () => {
+          cancelAnimationFrame(fitFrame);
+          fitFrame = requestAnimationFrame(() => fitAddonRef.current?.fit());
         };
-
-        window.addEventListener("resize", handleResize);
+        const resizeObserver =
+          typeof ResizeObserver === "undefined"
+            ? null
+            : new ResizeObserver(scheduleFit);
+        if (containerRef.current) resizeObserver?.observe(containerRef.current);
+        window.addEventListener("resize", scheduleFit);
 
         // Store cleanup function
         return () => {
-          window.removeEventListener("resize", handleResize);
+          window.removeEventListener("resize", scheduleFit);
+          resizeObserver?.disconnect();
+          cancelAnimationFrame(fitFrame);
           clearInterval(scrollInterval);
           const terminalWithAnim = terminal as TerminalWithAnimation;
           if (terminalWithAnim.__scrollInterval) {

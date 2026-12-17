@@ -11,7 +11,13 @@
  */
 
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import BoardInfoPanel from "../BoardInfoPanel";
 import { BoardCapabilities, ActionRule } from "../../types";
@@ -29,21 +35,6 @@ jest.mock("../../utils/deviceStorage", () => ({
 jest.mock("../../core/serialBridge", () => ({
   isSerialSupported: jest.fn(() => true),
   getAuthorizedPorts: jest.fn(() => Promise.resolve([])),
-}));
-
-jest.mock("@battlewithbytes/utils/Tooltip", () => ({
-  __esModule: true,
-  default: ({
-    children,
-    text,
-  }: {
-    children: React.ReactNode;
-    text: string;
-  }) => (
-    <div data-testid="tooltip" title={text}>
-      {children}
-    </div>
-  ),
 }));
 
 jest.mock("../CollapsiblePanel", () => ({
@@ -158,7 +149,7 @@ describe("BoardInfoPanel", () => {
       render(<BoardInfoPanel {...defaultProps} />);
 
       // Rules panel title shows the current count against the board maximum
-      expect(screen.getByText("Active Rules (1 / 8)")).toBeInTheDocument();
+      expect(screen.getByText("Active rules (1 / 8)")).toBeInTheDocument();
     });
 
     test('displays "?" placeholder when max_rules is undefined', () => {
@@ -175,7 +166,7 @@ describe("BoardInfoPanel", () => {
       );
 
       // Should fall back to "?" and never render the literal "undefined"
-      expect(screen.getByText("Active Rules (1 / ?)")).toBeInTheDocument();
+      expect(screen.getByText("Active rules (1 / ?)")).toBeInTheDocument();
       screen.getAllByTestId("panel-title").forEach((title) => {
         expect(title.textContent).not.toContain("undefined");
       });
@@ -189,7 +180,7 @@ describe("BoardInfoPanel", () => {
       );
 
       // max_rules of 0 is falsy, so the panel treats it as unknown ("?")
-      expect(screen.getByText("Active Rules (1 / ?)")).toBeInTheDocument();
+      expect(screen.getByText("Active rules (1 / ?)")).toBeInTheDocument();
     });
   });
 
@@ -308,7 +299,7 @@ describe("BoardInfoPanel", () => {
     test("displays active rules list", () => {
       render(<BoardInfoPanel {...defaultProps} />);
 
-      expect(screen.getByText(/Active Rules/)).toBeInTheDocument();
+      expect(screen.getByText(/Active rules/)).toBeInTheDocument();
       expect(screen.getByText("Test Rule 1")).toBeInTheDocument();
       expect(screen.getByText(/0x100/)).toBeInTheDocument();
     });
@@ -362,7 +353,7 @@ describe("BoardInfoPanel", () => {
         <BoardInfoPanel {...defaultProps} onClearAllRules={onClearAllRules} />,
       );
 
-      const clearButton = screen.getByText("Clear All");
+      const clearButton = screen.getByText("Clear all");
       await user.click(clearButton);
 
       expect(global.confirm).toHaveBeenCalledWith("Clear all 1 rules?");
@@ -383,7 +374,7 @@ describe("BoardInfoPanel", () => {
       await waitFor(() => {
         // The rule row container (class "group") should have the orange fire styling
         const ruleElement = screen.getByText("Test Rule 1").closest(".group");
-        expect(ruleElement).toHaveClass("bg-orange-600/20");
+        expect(ruleElement).toHaveClass("bg-warn/10");
       });
     });
   });
@@ -430,7 +421,7 @@ describe("BoardInfoPanel", () => {
       await user.type(maskInput, "0x700");
 
       // Click apply
-      const applyButton = screen.getByText("Apply Filter");
+      const applyButton = screen.getByText("Apply filter");
       await user.click(applyButton);
 
       expect(onSendCommand).toHaveBeenCalledWith("config:filter:0x500:0x700");
@@ -466,16 +457,25 @@ describe("BoardInfoPanel", () => {
     });
 
     test("tooltips provide additional context", () => {
-      render(<BoardInfoPanel {...defaultProps} />);
+      jest.useFakeTimers();
+      try {
+        render(<BoardInfoPanel {...defaultProps} />);
 
-      const tooltips = screen.getAllByTestId("tooltip");
-      expect(tooltips.length).toBeGreaterThan(0);
+        const anchor = screen
+          .getByText("CAN Controller")
+          .closest('[data-ui="tooltip-anchor"]');
+        expect(anchor).not.toBeNull();
+        fireEvent.mouseEnter(anchor as Element);
+        act(() => {
+          jest.runOnlyPendingTimers();
+        });
 
-      // Check that tooltip has descriptive text
-      const canTooltip = tooltips.find((t) =>
-        t.getAttribute("title")?.includes("CAN Controller Info"),
-      );
-      expect(canTooltip).toBeInTheDocument();
+        expect(screen.getByRole("tooltip")).toHaveTextContent(
+          "CAN Controller Info",
+        );
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 });

@@ -16,10 +16,10 @@ export default function BlogPage() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-12 text-center">
           <h1 className="text-4xl md:text-5xl font-bold font-mono mb-4 glow-text">
-            <span className="text-green-400">&lt;</span> Blog{" "}
-            <span className="text-green-400">/&gt;</span>
+            <span className="text-accent">&lt;</span> Blog{" "}
+            <span className="text-accent">/&gt;</span>
           </h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-ink-muted max-w-2xl mx-auto">
             Insights on cybersecurity, embedded hardware, and software
             engineering.
           </p>
@@ -47,8 +47,8 @@ export default function BlogPage() {
             })
           ) : (
             <div className="col-span-3 text-center py-12">
-              <p className="text-gray-400 text-lg">No blog posts found.</p>
-              <p className="text-gray-500 mt-2">
+              <p className="text-ink-muted text-lg">No blog posts found.</p>
+              <p className="text-ink-faint mt-2">
                 Check back soon for new content!
               </p>
             </div>

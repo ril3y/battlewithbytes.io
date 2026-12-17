@@ -37,10 +37,10 @@ const ProjectsPage = () => {
       }}
     >
       <div className="container mx-auto px-4">
-        <h1 className="text-4xl font-bold mb-8 text-center text-green-400 tracking-wider font-orbitron">
+        <h1 className="text-4xl font-bold mb-8 text-center text-accent tracking-wider font-orbitron">
           PROJECTS
         </h1>
-        <p className="text-center text-gray-400 mb-12 max-w-2xl mx-auto font-mono">
+        <p className="text-center text-ink-muted mb-12 max-w-2xl mx-auto font-mono">
           Exploring the intersections of hardware, software, and security. Here
           are some of the things I&apos;m currently working on or have built.
         </p>
@@ -52,7 +52,7 @@ const ProjectsPage = () => {
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-500 font-mono">
+          <p className="text-center text-ink-faint font-mono">
             No projects found.
           </p>
         )}

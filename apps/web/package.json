@@ -17,11 +17,13 @@
     "check:images": "node scripts/check-image-sizes.js"
   },
   "dependencies": {
+    "@battlewithbytes/ui": "workspace:^",
     "@battlewithbytes/wire-wizard": "workspace:^",
     "@giscus/react": "^3.1.0",
     "@radix-ui/react-tabs": "^1.1.4",
     "date-fns": "^3.3.1",
     "gray-matter": "^4.0.3",
+    "lucide-react": "^0.553.0",
     "next": "15.3.0",
     "next-mdx-remote": "^5.0.0",
     "prismjs": "^1.30.0",
@@ -35,7 +37,6 @@
   },
   "devDependencies": {
     "@battlewithbytes/eslint-config": "workspace:*",
-    "@battlewithbytes/tailwind-config": "workspace:*",
     "@battlewithbytes/tsconfig": "workspace:*",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.1.3",

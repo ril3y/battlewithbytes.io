@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { bwbFontClassName } from "@battlewithbytes/ui/fonts";
 import "./globals.css";
 import "../styles/dropcap.css";
 import "../styles/prism-theme.css";
@@ -7,16 +7,6 @@ import ClientQuakeTerminalWrapper from "@/components/ClientQuakeTerminalWrapper"
 import StandaloneWrapper from "@/components/StandaloneWrapper";
 import GoatCounter from "@/components/GoatCounter";
 import { SITE_URL } from "@/lib/utils/seo";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const SITE_TITLE =
   "Battle With Bytes | Cybersecurity, Embedded Hardware & Software Engineering";
@@ -60,10 +50,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
-      >
+    <html lang="en" className={bwbFontClassName}>
+      <body className="antialiased min-h-screen flex flex-col">
         <GoatCounter />
         <StandaloneWrapper>{children}</StandaloneWrapper>
         <ClientQuakeTerminalWrapper />

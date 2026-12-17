@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { Button, isEditableTarget, Kbd } from "@battlewithbytes/ui";
 import Console from "react-console-emulator";
 import { loadCommands } from "@/components/interactive/terminal/CommandRegistry";
 
@@ -47,6 +48,12 @@ export default function QuakeTerminal() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "~" || event.code === "Backquote") {
+        // Leave the key alone under an open dialog (the tour, the image
+        // viewer) and in any field other than the terminal's own prompt.
+        const target = event.target as HTMLInputElement | null;
+        const ownPrompt = target?.name === "react-console-emulator__input";
+        if (document.querySelector("dialog[open]")) return;
+        if (isEditableTarget(target) && !ownPrompt) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         setOpen((prev) => !prev);
@@ -117,22 +124,19 @@ export default function QuakeTerminal() {
     <div
       id="quake-terminal-root"
       className={`
-        fixed top-0 left-0 w-full bg-black/95 text-green-400 z-50 
-        shadow-[0_0_15px_rgba(0,255,157,0.3)] border-b border-green-400/30
+        fixed top-0 left-0 w-full bg-black/95 text-accent z-50 
+        shadow-[0_0_15px_rgba(0,255,157,0.3)] border-b border-accent/30
         transition-all duration-500 ease-in-out
         max-h-[40vh] overflow-hidden
         backdrop-blur-sm
         ${open ? "translate-y-0" : "-translate-y-full"}
       `}
     >
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-400/0 via-green-400 to-green-400/0"></div>
+      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-accent/0 via-accent to-accent/0"></div>
       <div className="absolute top-1 right-4 flex space-x-2 p-2">
-        <button
-          onClick={handleExit}
-          className="text-xs text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-700 rounded px-2 py-1 font-mono"
-        >
-          close [~]
-        </button>
+        <Button size="xs" onClick={handleExit}>
+          Close <Kbd>~</Kbd>
+        </Button>
       </div>
 
       {/* Add custom CSS for terminal styling */}

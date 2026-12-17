@@ -23,7 +23,7 @@ export function ArgumentAnnotation({
   const argsStr = annotation.args.map((arg) => arg[1]).join(", ");
 
   return (
-    <span className={`text-gray-500 text-xs ${className || ""}`}>
+    <span className={`text-ink-faint text-xs ${className || ""}`}>
       {compact ? argsStr : `${functionName || "func"}(${argsStr})`}
     </span>
   );

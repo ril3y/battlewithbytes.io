@@ -341,10 +341,10 @@ describe("ConnectionPanel", () => {
       const configButton = screen.getByRole("button", { name: /Config/i });
       await user.click(configButton);
 
-      expect(screen.getByText("Serial Configuration")).toBeInTheDocument();
+      expect(screen.getByText(/Serial configuration/i)).toBeInTheDocument();
       // Labels are not programmatically associated with the selects, so query
       // the label text and the select (by its displayed value) separately
-      expect(screen.getByText("Baud Rate")).toBeInTheDocument();
+      expect(screen.getByText(/Baud rate/i)).toBeInTheDocument();
       expect(screen.getByDisplayValue("115200 (Default)")).toBeInTheDocument();
     });
 

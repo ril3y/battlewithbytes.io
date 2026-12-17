@@ -1,43 +1,31 @@
+import { PageTitle, Panel } from "@battlewithbytes/ui";
 import MosfetCalculator from "@/components/MosfetCalculator";
 
 export default function Home() {
   return (
-    <main className="min-h-screen py-16 px-4">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold font-mono mb-8 glow-text">
-          <span className="text-green-400">&lt;</span> MOSFET Calculator{" "}
-          <span className="text-green-400">/&gt;</span>
-        </h1>
+    <main className="px-4 py-12">
+      <div className="mx-auto max-w-6xl">
+        <PageTitle lead="Work out whether an N-channel or P-channel MOSFET conducts for the voltages you apply, and what current and power follow.">
+          MOSFET Calculator
+        </PageTitle>
 
-        <p className="text-xl text-gray-300 mb-8 max-w-3xl">
-          An interactive tool for calculating MOSFET parameters, visualizing
-          configurations, and determining conduction states for both N-channel
-          and P-channel MOSFETs.
-        </p>
+        <MosfetCalculator />
 
-        <div className="bg-black/50 border border-gray-800 rounded-lg p-6 mb-8">
-          <MosfetCalculator />
-        </div>
-
-        <div className="bg-black/70 border border-gray-800 rounded-lg p-6 font-mono text-sm">
-          <h3 className="text-xl font-bold mb-4 text-green-400">
-            About This Tool
-          </h3>
-          <p className="mb-4 text-gray-300">
-            This MOSFET calculator helps engineers and hobbyists determine
-            whether a MOSFET is conducting based on the applied voltages and
-            component specifications.
-          </p>
-          <p className="mb-4 text-gray-300">
-            The tool supports both N-channel and P-channel MOSFETs, and provides
-            detailed calculations including gate-source voltage (Vgs), drain
-            current (Id), and power dissipation.
-          </p>
-          <p className="text-gray-300">
-            Use this calculator to design and troubleshoot MOSFET-based circuits
-            for switching applications, power control, and signal amplification.
-          </p>
-        </div>
+        <Panel title="About this tool" className="mt-6" bodyClassName="p-5">
+          <div className="max-w-[70ch] space-y-3 text-sm text-ink-muted">
+            <p>
+              Pick a part or enter your own threshold voltage and on resistance,
+              then the gate, source and supply voltages and the load. The
+              calculator reports gate-source voltage (Vgs), drain current (Id)
+              and the power the MOSFET dissipates.
+            </p>
+            <p>
+              It models the device as a switch: off below the threshold, a fixed
+              on resistance above it. Use it to check switching, power control
+              and level-shifting circuits before building them.
+            </p>
+          </div>
+        </Panel>
       </div>
     </main>
   );

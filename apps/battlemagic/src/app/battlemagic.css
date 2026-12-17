@@ -1,11 +1,5 @@
-/* BattleMagic specific styles to ensure full viewport height */
-.battlemagic-container {
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
+/* The container's size and layout are set with utilities where it is rendered
+   (BattleMagicMonitor). Only its scrollbars are styled here. */
 
 /* Ensure proper scrollbar styling */
 .battlemagic-container ::-webkit-scrollbar {

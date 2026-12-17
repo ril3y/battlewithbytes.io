@@ -8,6 +8,14 @@
 "use client";
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
+import { Minus, Plus } from "lucide-react";
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  Menu,
+  MenuItem,
+} from "@battlewithbytes/ui";
 import type { DisassembledInstruction } from "../lib/arch/arm/disasm";
 import {
   BasicBlockAnalyzer,
@@ -717,39 +725,30 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
       {/* Tooltip - displayed when hovering over a block */}
       {tooltipInfo && (
         <div
-          className="fixed z-[9999] p-3 text-xs font-mono bg-[#0a0a0a] text-[#ededed] rounded-md max-w-md backdrop-blur-sm pointer-events-none"
+          className="pointer-events-none fixed z-[9999] max-w-md rounded-panel border border-line-strong bg-surface p-3 font-mono text-xs text-ink shadow-[0_12px_32px_-8px_rgb(0_0_0/0.8)]"
           style={{
             left: `${tooltipInfo.x + 15}px`,
             top: `${tooltipInfo.y + 15}px`,
-            boxShadow:
-              "0 0 10px rgba(0, 136, 255, 0.4), 0 0 20px rgba(0, 255, 157, 0.2)",
-            border: "1px solid #0088ff",
-            borderLeft: "3px solid #00ff9d",
-            backgroundImage:
-              "linear-gradient(135deg, rgba(0, 136, 255, 0.05) 25%, transparent 25%, transparent 50%, rgba(0, 136, 255, 0.05) 50%, rgba(0, 136, 255, 0.05) 75%, transparent 75%, transparent)",
-            backgroundSize: "20px 20px",
           }}
         >
-          <div className="font-bold text-blue-400 mb-2">
-            {tooltipInfo.block.id}
-          </div>
-          <div className="text-gray-400 mb-1">
+          <div className="font-bold text-info mb-2">{tooltipInfo.block.id}</div>
+          <div className="text-ink-muted mb-1">
             Type:{" "}
             <span className="text-amber-400">
               {tooltipInfo.block.type.toUpperCase()}
             </span>
           </div>
-          <div className="text-gray-400 mb-1">
+          <div className="text-ink-muted mb-1">
             Range:{" "}
-            <span className="text-green-400">
+            <span className="text-accent">
               0x{tooltipInfo.block.startAddress.toString(16).toUpperCase()}
             </span>
             {" - "}
-            <span className="text-green-400">
+            <span className="text-accent">
               0x{tooltipInfo.block.endAddress.toString(16).toUpperCase()}
             </span>
           </div>
-          <div className="text-gray-400 mb-2">
+          <div className="text-ink-muted mb-2">
             Instructions:{" "}
             <span className="text-cyan-400">
               {tooltipInfo.block.instructions.length}
@@ -757,8 +756,8 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
           </div>
 
           {tooltipInfo.block.successors.length > 0 && (
-            <div className="text-gray-400 text-[10px] mt-2">
-              <div className="text-purple-400">Successors:</div>
+            <div className="text-ink-muted text-[10px] mt-2">
+              <div className="text-violet">Successors:</div>
               {tooltipInfo.block.successors.map((succ) => (
                 <div key={succ} className="ml-2">
                   → {succ}
@@ -768,7 +767,7 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
           )}
 
           {tooltipInfo.block.predecessors.length > 0 && (
-            <div className="text-gray-400 text-[10px] mt-1">
+            <div className="text-ink-muted text-[10px] mt-1">
               <div className="text-pink-400">Predecessors:</div>
               {tooltipInfo.block.predecessors.map((pred) => (
                 <div key={pred} className="ml-2">
@@ -777,56 +776,45 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
               ))}
             </div>
           )}
-
-          <div
-            className="absolute -bottom-1 -right-1 h-2 w-2 bg-[#00ff9d]"
-            style={{ clipPath: "polygon(100% 0, 0% 100%, 100% 100%)" }}
-          ></div>
         </div>
       )}
 
       {/* Analysis Status Banner */}
       {isAnalyzed() ? (
-        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-green-900/90 text-green-200 text-xs px-4 py-2 rounded border border-green-600 font-mono">
+        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 rounded-control border border-accent/40 bg-surface px-4 py-2 font-mono text-xs text-accent">
           Analysis data available - showing xref-enhanced graph
         </div>
       ) : (
-        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-yellow-900/90 text-yellow-200 text-xs px-4 py-2 rounded border border-yellow-600 font-mono">
+        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 rounded-control border border-warn/40 bg-surface px-4 py-2 font-mono text-xs text-warn">
           No analysis data - run &apos;Tools → Binary Analysis&apos; for
           enhanced features
         </div>
       )}
 
       {/* Controls overlay */}
-      <div className="absolute top-14 left-2 bg-slate-800/90 text-slate-200 text-xs px-3 py-2 rounded border border-slate-600 font-mono">
+      <div className="absolute top-14 left-2 rounded-control border border-line-strong bg-surface/90 px-3 py-2 font-mono text-xs text-ink">
         <div>Blocks: {cfg?.blocks.size || 0}</div>
         <div>Complexity: {cfg?.metadata.cyclomaticComplexity || 0}</div>
         <div>Loops: {cfg?.loops?.length || 0}</div>
         <div className="mt-2">
-          <label className="flex items-center gap-2 cursor-pointer hover:text-blue-400">
-            <input
-              type="checkbox"
-              checked={showOpcodes}
-              onChange={(e) => setShowOpcodes(e.target.checked)}
-              className="cursor-pointer"
-            />
-            <span>Show Opcodes</span>
-          </label>
+          <Checkbox
+            label="Show opcodes"
+            className="text-xs"
+            checked={showOpcodes}
+            onChange={(e) => setShowOpcodes(e.target.checked)}
+          />
         </div>
         {isAnalyzed() && (
           <div className="mt-2">
-            <label className="flex items-center gap-2 cursor-pointer hover:text-blue-400">
-              <input
-                type="checkbox"
-                checked={useXrefLayout}
-                onChange={(e) => setUseXrefLayout(e.target.checked)}
-                className="cursor-pointer"
-              />
-              <span>Xref Colors</span>
-            </label>
+            <Checkbox
+              label="Xref colors"
+              className="text-xs"
+              checked={useXrefLayout}
+              onChange={(e) => setUseXrefLayout(e.target.checked)}
+            />
           </div>
         )}
-        <div className="mt-2 text-slate-400">
+        <div className="mt-2 text-ink-faint">
           <div>Left Click: Select</div>
           <div>Right Click: Menu</div>
           <div>Right Drag: Pan</div>
@@ -836,38 +824,43 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
 
       {/* Zoom controls */}
       <div className="absolute top-2 right-2 flex flex-col gap-1">
-        <button
+        <IconButton
+          label="Zoom in"
+          variant="secondary"
+          size="sm"
           onClick={() =>
             setTransform((prev) => ({
               ...prev,
               scale: Math.min(3.0, prev.scale + 0.2),
             }))
           }
-          className="bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-600 text-sm"
         >
-          +
-        </button>
-        <button
+          <Plus aria-hidden="true" />
+        </IconButton>
+        <IconButton
+          label="Zoom out"
+          variant="secondary"
+          size="sm"
           onClick={() =>
             setTransform((prev) => ({
               ...prev,
               scale: Math.max(0.2, prev.scale - 0.2),
             }))
           }
-          className="bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-600 text-sm"
         >
-          −
-        </button>
-        <button
+          <Minus aria-hidden="true" />
+        </IconButton>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => setTransform({ offsetX: 50, offsetY: 50, scale: 1.0 })}
-          className="bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-600 text-xs"
         >
           Reset
-        </button>
+        </Button>
       </div>
 
       {/* Legend */}
-      <div className="absolute bottom-2 left-2 bg-slate-800/90 text-slate-200 text-xs px-3 py-2 rounded border border-slate-600 font-mono max-w-xs">
+      <div className="absolute bottom-2 left-2 max-w-xs rounded-control border border-line-strong bg-surface/90 px-3 py-2 font-mono text-xs text-ink">
         <div className="font-bold mb-2">Block Types:</div>
         <div className="grid grid-cols-2 gap-2 mb-3">
           <div className="flex items-center gap-2">
@@ -890,7 +883,7 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
 
         {isAnalyzed() && useXrefLayout && (
           <>
-            <div className="font-bold mb-2 mt-3 pt-2 border-t border-slate-600">
+            <div className="font-bold mb-2 mt-3 pt-2 border-t border-line">
               Edge Types:
             </div>
             <div className="space-y-1">
@@ -923,17 +916,18 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
 
       {/* Context Menu */}
       {contextMenu && cfg && (
-        <div
-          className="fixed z-[10000] bg-slate-800 text-slate-200 text-xs rounded border border-slate-600 shadow-lg overflow-hidden font-mono"
+        <Menu
+          className="fixed z-[10000]"
+          aria-label="Block actions"
           style={{
             left: `${contextMenu.x}px`,
             top: `${contextMenu.y}px`,
           }}
         >
-          <div className="px-3 py-2 bg-slate-700 font-bold border-b border-slate-600">
+          <div className="border-b border-line px-3 py-2 font-mono text-xs font-semibold text-ink">
             {contextMenu.blockId}
           </div>
-          <button
+          <MenuItem
             onClick={() => {
               const block = cfg.blocks.get(contextMenu.blockId);
               if (block) {
@@ -961,11 +955,10 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
               }
               setContextMenu(null);
             }}
-            className="w-full px-3 py-2 text-left hover:bg-slate-700 transition-colors"
           >
-            Show Callers
-          </button>
-          <button
+            Show callers
+          </MenuItem>
+          <MenuItem
             onClick={() => {
               const block = cfg.blocks.get(contextMenu.blockId);
               if (block) {
@@ -993,11 +986,10 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
               }
               setContextMenu(null);
             }}
-            className="w-full px-3 py-2 text-left hover:bg-slate-700 transition-colors"
           >
-            Show Callees
-          </button>
-          <button
+            Show callees
+          </MenuItem>
+          <MenuItem
             onClick={() => {
               const block = cfg.blocks.get(contextMenu.blockId);
               if (block && layout) {
@@ -1018,11 +1010,10 @@ export const ControlFlowGraphView: React.FC<ControlFlowGraphViewProps> = ({
               }
               setContextMenu(null);
             }}
-            className="w-full px-3 py-2 text-left hover:bg-slate-700 transition-colors border-t border-slate-600"
           >
-            Focus on Block
-          </button>
-        </div>
+            Focus on block
+          </MenuItem>
+        </Menu>
       )}
     </div>
   );

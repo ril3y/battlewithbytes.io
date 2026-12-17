@@ -13,6 +13,17 @@
 
 import React, { useState, useEffect } from "react";
 import {
+  ChartColumn,
+  ChevronDown,
+  ChevronRight,
+  Crosshair,
+  Microscope,
+  Plus,
+  Send,
+  Wrench,
+} from "lucide-react";
+import { Badge, Button, Field, Input, Select } from "@battlewithbytes/ui";
+import {
   ActionDefinition,
   ActionParameter,
   ActionRule,
@@ -163,9 +174,9 @@ export default function DynamicRuleBuilder({
 
   if (actionDefinitions.length === 0) {
     return (
-      <div className="text-center py-8">
-        <p className="text-gray-500">No action definitions available</p>
-        <p className="text-sm text-gray-600 mt-2">
+      <div className="py-8 text-center">
+        <p className="text-ink-faint">No action definitions available</p>
+        <p className="mt-2 text-sm text-ink-faint">
           Connect to a uCAN device to load actions
         </p>
       </div>
@@ -195,22 +206,21 @@ export default function DynamicRuleBuilder({
   const getCanIdLabel = () => {
     const trigType = selectedAction?.trig;
     if (trigType === "periodic" || trigType === "manual") {
-      return "CAN ID to Send";
+      return "CAN ID to send";
     }
-    return "CAN ID to Match";
+    return "CAN ID to match";
   };
+
+  const cardClass = "rounded-control border border-line bg-surface-2 p-3";
+  const cardTitle =
+    "mb-3 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted";
 
   return (
     <div className="space-y-4">
-      {/* Action Selection */}
-      <div>
-        <label className="block text-sm text-gray-400 mb-2">
-          Select Action
-        </label>
-        <select
+      <Field label="Select action">
+        <Select
           value={selectedAction?.i || ""}
           onChange={(e) => handleActionSelect(parseInt(e.target.value))}
-          className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded text-white focus:outline-none focus:border-purple-500"
         >
           <option value="">Choose an action...</option>
           {Object.entries(actionsByCategory).map(([category, actions]) => (
@@ -222,61 +232,52 @@ export default function DynamicRuleBuilder({
               ))}
             </optgroup>
           ))}
-        </select>
-      </div>
+        </Select>
+      </Field>
 
       {selectedAction && (
         <>
           {/* Trigger Configuration */}
-          <div className="bg-gray-950 border border-gray-800 rounded p-3">
-            <h4 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2">
-              🎯 Trigger Configuration
+          <div className={cardClass}>
+            <h4 className={cardTitle}>
+              <Crosshair aria-hidden="true" className="size-4" />
+              Trigger configuration
               {selectedAction.trig && (
-                <span className="text-xs bg-blue-600/20 text-blue-400 px-2 py-0.5 rounded">
-                  {selectedAction.trig}
-                </span>
+                <Badge tone="info">{selectedAction.trig}</Badge>
               )}
             </h4>
 
             <div className="space-y-3">
               {/* CAN ID field (label changes based on trigger type) */}
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  {getCanIdLabel()}
-                </label>
-                <input
+              <Field label={getCanIdLabel()}>
+                <Input
                   type="text"
                   value={canId}
                   onChange={(e) => setCanId(e.target.value)}
                   placeholder="0x100"
-                  className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
                 />
-              </div>
+              </Field>
 
               {/* CAN ID Mask (only for can_msg trigger) */}
               {selectedAction.trig === "can_msg" && (
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">
-                    CAN ID Mask
-                  </label>
-                  <input
+                <Field
+                  label="CAN ID mask"
+                  hint="Use 0xFFFFFFFF for exact match"
+                >
+                  <Input
                     type="text"
                     value={canMask}
                     onChange={(e) => setCanMask(e.target.value)}
                     placeholder="0xFFFFFFFF"
-                    className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
                   />
-                  <p className="text-xs text-gray-600 mt-1">
-                    Use 0xFFFFFFFF for exact match
-                  </p>
-                </div>
+                </Field>
               )}
 
               {/* Trigger-specific parameters */}
               {triggerParams.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-gray-700">
-                  <p className="text-xs text-gray-500 mb-2">
-                    Trigger Parameters:
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="mb-2 text-xs text-ink-faint">
+                    Trigger parameters:
                   </p>
                   {renderParameterInputs(
                     triggerParams,
@@ -291,42 +292,45 @@ export default function DynamicRuleBuilder({
 
           {/* Parameter Source Selection (only if action has parameters) */}
           {(actionParams.length > 0 || outputParams.length > 0) && (
-            <div className="bg-gray-950 border border-gray-800 rounded p-3">
-              <h4 className="text-sm font-semibold text-gray-300 mb-3">
-                📊 Parameter Source
+            <div className={cardClass}>
+              <h4 className={cardTitle}>
+                <ChartColumn aria-hidden="true" className="size-4" />
+                Parameter source
               </h4>
               <div className="space-y-2">
-                <label className="flex items-start gap-2 cursor-pointer">
+                <label className="flex cursor-pointer items-start gap-2">
                   <input
                     type="radio"
+                    data-ui="radio"
                     value="candata"
                     checked={paramSource === "candata"}
                     onChange={(e) =>
                       setParamSource(e.target.value as "candata")
                     }
-                    className="w-4 h-4 mt-0.5"
+                    className="mt-0.5 size-4 accent-accent"
                   />
                   <div>
-                    <div className="text-sm text-white">
-                      Extract from CAN Data
+                    <div className="text-sm text-ink">
+                      Extract from CAN data
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-ink-faint">
                       Parameters come from CAN message bytes (one rule, infinite
                       values)
                     </div>
                   </div>
                 </label>
-                <label className="flex items-start gap-2 cursor-pointer">
+                <label className="flex cursor-pointer items-start gap-2">
                   <input
                     type="radio"
+                    data-ui="radio"
                     value="fixed"
                     checked={paramSource === "fixed"}
                     onChange={(e) => setParamSource(e.target.value as "fixed")}
-                    className="w-4 h-4 mt-0.5"
+                    className="mt-0.5 size-4 accent-accent"
                   />
                   <div>
-                    <div className="text-sm text-white">Fixed Values</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-sm text-ink">Fixed values</div>
+                    <div className="text-xs text-ink-faint">
                       Hardcode parameter values (simple, predictable)
                     </div>
                   </div>
@@ -337,14 +341,15 @@ export default function DynamicRuleBuilder({
 
           {/* Action Parameters */}
           {actionParams.length > 0 && (
-            <div className="bg-gray-950 border border-gray-800 rounded p-3">
-              <h4 className="text-sm font-semibold text-gray-300 mb-3">
-                🔧 Action Parameters
+            <div className={cardClass}>
+              <h4 className={cardTitle}>
+                <Wrench aria-hidden="true" className="size-4" />
+                Action parameters
               </h4>
 
               {paramSource === "candata" ? (
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-400 mb-3">
+                  <p className="mb-3 text-sm text-ink-muted">
                     Parameters will be extracted from CAN message data bytes:
                   </p>
                   {renderParameterMapping(actionParams)}
@@ -364,14 +369,15 @@ export default function DynamicRuleBuilder({
 
           {/* Output Configuration */}
           {outputParams.length > 0 && (
-            <div className="bg-gray-950 border border-gray-800 rounded p-3">
-              <h4 className="text-sm font-semibold text-gray-300 mb-3">
-                📤 Output Configuration
+            <div className={cardClass}>
+              <h4 className={cardTitle}>
+                <Send aria-hidden="true" className="size-4" />
+                Output configuration
               </h4>
 
               {paramSource === "candata" ? (
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-400 mb-3">
+                  <p className="mb-3 text-sm text-ink-muted">
                     Output parameters will be extracted from CAN message data
                     bytes:
                   </p>
@@ -391,76 +397,80 @@ export default function DynamicRuleBuilder({
           )}
 
           {/* Advanced: Data Filtering (Protocol v2.0) */}
-          <div className="bg-gray-950 border border-gray-800 rounded p-3">
+          <div className={cardClass}>
             <button
+              type="button"
+              data-ui="button"
+              aria-expanded={showAdvanced}
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className="w-full flex items-center justify-between text-sm font-semibold text-gray-300 hover:text-white transition-colors"
+              className="flex w-full cursor-pointer items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink"
             >
-              <span>🔬 Advanced: Data Filtering</span>
-              <span className="text-xs text-gray-500">
-                {showAdvanced ? "▼" : "▶"}
+              <span className="flex items-center gap-2">
+                <Microscope aria-hidden="true" className="size-4" />
+                Advanced: data filtering
               </span>
+              {showAdvanced ? (
+                <ChevronDown aria-hidden="true" className="size-4" />
+              ) : (
+                <ChevronRight aria-hidden="true" className="size-4" />
+              )}
             </button>
 
             {showAdvanced && (
               <div className="mt-3 space-y-3">
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-ink-muted">
                   Filter CAN messages by data content before triggering the rule
                 </p>
 
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">
-                    Data Pattern
-                  </label>
-                  <input
+                <Field
+                  label="Data pattern"
+                  hint={
+                    <>
+                      Hex bytes to match (comma-separated, e.g.,
+                      &quot;FF,00&quot;)
+                    </>
+                  }
+                >
+                  <Input
                     type="text"
                     value={dataPattern}
                     onChange={(e) => setDataPattern(e.target.value)}
                     placeholder="FF,00 (empty = match any)"
-                    className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500 font-mono"
                   />
-                  <p className="text-xs text-gray-600 mt-1">
-                    Hex bytes to match (comma-separated, e.g.,
-                    &quot;FF,00&quot;)
-                  </p>
-                </div>
+                </Field>
 
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">
-                    Data Mask
-                  </label>
-                  <input
+                <Field
+                  label="Data mask"
+                  hint={
+                    <>
+                      FF = must match, 00 = don&apos;t care (e.g.,
+                      &quot;FF,FF&quot;)
+                    </>
+                  }
+                >
+                  <Input
                     type="text"
                     value={dataMask}
                     onChange={(e) => setDataMask(e.target.value)}
                     placeholder="FF,FF (empty = no masking)"
-                    className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500 font-mono"
                   />
-                  <p className="text-xs text-gray-600 mt-1">
-                    FF = must match, 00 = don&apos;t care (e.g.,
-                    &quot;FF,FF&quot;)
-                  </p>
-                </div>
+                </Field>
 
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">
-                    Required Data Length
-                  </label>
-                  <input
+                <Field
+                  label="Required data length"
+                  hint="0 = any length, 1-8 = exact length required"
+                >
+                  <Input
                     type="number"
                     min="0"
                     max="8"
                     value={dataLength}
                     onChange={(e) => setDataLength(e.target.value)}
-                    className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
                   />
-                  <p className="text-xs text-gray-600 mt-1">
-                    0 = any length, 1-8 = exact length required
-                  </p>
-                </div>
+                </Field>
 
-                <div className="bg-blue-600/10 border border-blue-500/30 rounded p-2">
-                  <p className="text-xs text-blue-400">
+                <div className="rounded-control border border-info/40 bg-info/10 p-2">
+                  <p className="text-xs text-info">
                     <strong>Example:</strong> Pattern &quot;FF&quot;, Mask
                     &quot;FF&quot;, Length &quot;4&quot; → Only trigger when
                     byte 0 is 0xFF and message is exactly 4 bytes long
@@ -470,14 +480,15 @@ export default function DynamicRuleBuilder({
             )}
           </div>
 
-          {/* Add Rule Button */}
-          <button
+          <Button
+            variant="primary"
+            block
+            icon={<Plus aria-hidden="true" />}
             onClick={handleAddRule}
             disabled={!isConnected || !canId}
-            className="w-full px-4 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-semibold rounded transition-colors"
           >
-            ➕ Add Rule
-          </button>
+            Add rule
+          </Button>
         </>
       )}
     </div>
@@ -494,13 +505,14 @@ function renderParameterInputs(
   setFixedParams: React.Dispatch<React.SetStateAction<Record<string, string>>>,
 ) {
   return params.map((param) => (
-    <div key={param.n}>
-      <label className="block text-xs text-gray-500 mb-1">
-        {/* Use label if available (v2.0+), otherwise fall back to n */}
-        {param.label || param.n}
-        {param.r && <span className="text-gray-600"> ({param.r})</span>}
-      </label>
-      <input
+    <Field
+      key={param.n}
+      /* Use label if available (v2.0+), otherwise fall back to n */
+      label={param.label || param.n}
+      aside={param.r ? `(${param.r})` : undefined}
+      hint={param.hint}
+    >
+      <Input
         type="text"
         value={fixedParams[param.n] || ""}
         onChange={(e) =>
@@ -510,13 +522,8 @@ function renderParameterInputs(
           })
         }
         placeholder={getParameterPlaceholder(param)}
-        className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
       />
-      {/* Show hint if available (v2.0+) */}
-      {param.hint && (
-        <p className="text-xs text-gray-600 mt-1">💡 {param.hint}</p>
-      )}
-    </div>
+    </Field>
   ));
 }
 
@@ -525,14 +532,14 @@ function renderParameterInputs(
  */
 function renderParameterMapping(params: ActionParameter[]) {
   return (
-    <div className="bg-black/30 rounded p-3 font-mono text-xs">
+    <div className="rounded-control bg-ground p-3 font-mono text-xs">
       {params.map((param, idx) => (
         <div key={idx} className="flex items-center justify-between py-1">
-          <span className="text-gray-400">
+          <span className="text-ink-muted">
             {/* Use label if available (v2.0+), otherwise fall back to n */}
             {param.label || param.n}:
           </span>
-          <span className="text-green-400">
+          <span className="text-accent">
             Byte {param.b}
             {param.o !== 0 && `, Bit ${param.o}`}
             {param.l !== 8 && `, ${param.l} bits`}

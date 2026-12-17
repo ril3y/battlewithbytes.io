@@ -8,13 +8,14 @@ import {
   useDisplay,
 } from './lib/core/contexts';
 import { HeaderBar } from './components/ui/HeaderBar';
+import { ChevronLeftIcon, ChevronRightIcon, IconButton } from './components/ui/primitives';
+import { theme, tint } from './components/ui/theme';
 import { Sidebar } from './components/ui/Sidebar';
 import { DisplaySettingsModal } from './components/ui/DisplaySettingsModal';
 import { CanvasArea } from './components/canvas/CanvasArea';
 import {
   exportToFile,
   importFromFile,
-  clearAllData,
 } from './lib/persistence/fileOperations';
 import type { DiagramData } from './lib/core/types';
 import { parseDiagram, DiagramValidationError } from './lib/core/validateDiagram';
@@ -33,17 +34,24 @@ export interface WireWizardEditorProps {
   /** When true (default), the editor fills 100vw x 100vh. */
   fullScreen?: boolean;
   /**
-   * Optional back-link rendered top-left in the editor header. Use to send
-   * users back to the host app's tool index, e.g. `{ href: '/tools', label: 'Tools' }`.
+   * Show the Wire Wizard logo and name in the toolbar (default). Turn it off
+   * when the host page draws its own title bar above the editor.
+   */
+  branding?: boolean;
+  /**
+   * Optional back-link shown with the branding. Use to send users back to the
+   * host app's tool index, e.g. `{ href: '/tools', label: 'Tools' }`.
    */
   backLink?: { href: string; label: string };
 }
 
 function WiringEditor({
   onChange,
+  branding,
   backLink,
 }: {
   onChange?: (d: DiagramData) => void;
+  branding?: boolean;
   backLink?: { href: string; label: string };
 }) {
   const {
@@ -112,15 +120,15 @@ function WiringEditor({
       setBusGroups(data.busGroups ?? {});
     });
 
-  const clearAll = () =>
-    clearAllData(() => {
-      setBlocks([]);
-      setWires([]);
-      setBusGroups({});
-    });
+  // The toolbar has already asked (its confirm dialog), so reset directly.
+  const clearAll = () => {
+    setBlocks([]);
+    setWires([]);
+    setBusGroups({});
+  };
 
   return (
-    <div style={{ width: '100%', height: '100%', background: '#1a1a1a', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ width: '100%', height: '100%', background: theme.ground, display: 'flex', flexDirection: 'column' }}>
       <HeaderBar
         onNew={clearAll}
         onExport={saveToFile}
@@ -133,6 +141,7 @@ function WiringEditor({
         onOpenComponentLibrary={openComponentPicker}
         onOpenComponentEditor={openBlockModal}
         onOpenSettings={openDisplaySettings}
+        branding={branding}
         backLink={backLink}
       />
 
@@ -140,11 +149,11 @@ function WiringEditor({
         <div
           role="alert"
           style={{
-            background: '#3a1d1d',
-            borderBottom: '1px solid #ff6b6b',
-            color: '#ffb4b4',
-            fontFamily: 'monospace',
-            fontSize: '12px',
+            background: tint(theme.danger, 12),
+            borderBottom: `1px solid ${theme.danger}`,
+            color: theme.ink,
+            fontFamily: theme.fontMono,
+            fontSize: 12,
             padding: '6px 12px',
           }}
         >
@@ -154,27 +163,30 @@ function WiringEditor({
         </div>
       )}
 
-      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-        <button
+      {/* position: relative so the sidebar handle sits below the toolbar,
+          whatever height that is. */}
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
+        <IconButton
+          label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+          variant="secondary"
+          aria-expanded={sidebarOpen}
           onClick={() => setSidebarOpen(!sidebarOpen)}
           style={{
             position: 'absolute',
-            left: sidebarOpen ? '350px' : '0',
-            top: '90px',
-            background: '#00ffa0',
-            color: '#000',
-            border: 'none',
-            padding: '10px 8px',
-            borderRadius: '0 5px 5px 0',
-            cursor: 'pointer',
-            fontWeight: 'bold',
-            fontSize: '16px',
+            left: sidebarOpen ? 350 : 0,
+            top: 12,
+            height: 36,
+            minWidth: 24,
+            width: 24,
+            // Attached to the sidebar's edge, so only the outer corners round.
+            borderRadius: `0 ${theme.radiusControl} ${theme.radiusControl} 0`,
+            borderLeft: 'none',
             zIndex: 1001,
-            transition: 'left 0.3s',
+            transition: 'left 0.3s, background-color 0.15s, border-color 0.15s, color 0.15s',
           }}
         >
-          {sidebarOpen ? '◀' : '▶'}
-        </button>
+          {sidebarOpen ? <ChevronLeftIcon size={16} /> : <ChevronRightIcon size={16} />}
+        </IconButton>
 
         <Sidebar editingPoint={editingPoint} setEditingPoint={setEditingPoint} />
 
@@ -200,6 +212,7 @@ export function WireWizardEditor({
   storageKey = 'wire-wizard-diagram',
   onChange,
   fullScreen = true,
+  branding = true,
   backLink,
 }: WireWizardEditorProps) {
   // initialDiagram may be partial; validate the parts that are present and
@@ -229,7 +242,7 @@ export function WireWizardEditor({
       {/* Keyed so switching storageKey remounts: the provider reads and writes
           only the key it was mounted with. */}
       <WireWizardProvider key={storageKey ?? '\u0000no-storage'} initialData={safeInitialDiagram} storageKey={storageKey}>
-        <WiringEditor onChange={onChange} backLink={backLink} />
+        <WiringEditor onChange={onChange} branding={branding} backLink={backLink} />
       </WireWizardProvider>
     </div>
   );

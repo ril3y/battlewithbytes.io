@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { Button } from "@battlewithbytes/ui";
 
 interface TerminalPanelProps {
   output: Array<{
@@ -72,13 +73,14 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
       <div className="terminal-header">
         <span className="terminal-title">Output</span>
         <div className="terminal-actions">
-          <button
-            className="terminal-btn"
+          <Button
+            size="xs"
+            variant="ghost"
             onClick={handleCopy}
             title="Copy output to clipboard"
           >
             {copied ? "Copied!" : "Copy"}
-          </button>
+          </Button>
           <span className="terminal-count">{output.length} lines</span>
         </div>
       </div>
@@ -104,8 +106,8 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
           height: 100%;
           display: flex;
           flex-direction: column;
-          background: #0a0a0a;
-          border-top: 1px solid #333;
+          background: var(--color-ground);
+          border-top: 1px solid var(--color-line);
         }
 
         .terminal-header {
@@ -113,16 +115,16 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
           justify-content: space-between;
           align-items: center;
           padding: 8px 12px;
-          background: #111;
-          border-bottom: 1px solid #333;
+          background: var(--color-surface);
+          border-bottom: 1px solid var(--color-line);
           flex-shrink: 0;
         }
 
         .terminal-title {
-          font-family: "JetBrains Mono", monospace;
+          font-family: var(--font-mono);
           font-size: 0.85rem;
           font-weight: 600;
-          color: #ededed;
+          color: var(--color-ink);
         }
 
         .terminal-actions {
@@ -131,27 +133,10 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
           gap: 12px;
         }
 
-        .terminal-btn {
-          font-family: "JetBrains Mono", monospace;
-          font-size: 0.7rem;
-          padding: 4px 10px;
-          background: rgba(0, 255, 157, 0.1);
-          border: 1px solid rgba(0, 255, 157, 0.3);
-          color: #00ff9d;
-          border-radius: 4px;
-          cursor: pointer;
-          transition: all 0.15s ease;
-        }
-
-        .terminal-btn:hover {
-          background: rgba(0, 255, 157, 0.2);
-          border-color: rgba(0, 255, 157, 0.5);
-        }
-
         .terminal-count {
-          font-family: "JetBrains Mono", monospace;
+          font-family: var(--font-mono);
           font-size: 0.75rem;
-          color: #666;
+          color: var(--color-ink-faint);
         }
 
         .terminal-output {
@@ -159,7 +144,7 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
           overflow-y: auto;
           overflow-x: auto;
           padding: 8px 0;
-          font-family: "JetBrains Mono", "Fira Code", monospace;
+          font-family: var(--font-mono);
           font-size: 12px;
           line-height: 1.5;
         }
@@ -170,16 +155,16 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
         }
 
         .terminal-output::-webkit-scrollbar-track {
-          background: #111;
+          background: var(--color-surface);
         }
 
         .terminal-output::-webkit-scrollbar-thumb {
-          background: #333;
+          background: var(--color-line-strong);
           border-radius: 4px;
         }
 
         .terminal-output::-webkit-scrollbar-thumb:hover {
-          background: #00ff9d;
+          background: var(--color-ink-faint);
         }
 
         .terminal-line {
@@ -190,11 +175,11 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
         }
 
         .terminal-line:hover {
-          background: rgba(255, 255, 255, 0.03);
+          background: var(--color-surface-2);
         }
 
         .line-number {
-          color: #444;
+          color: var(--color-ink-faint);
           min-width: 3ch;
           text-align: right;
           user-select: none;
@@ -206,43 +191,43 @@ export function TerminalPanel({ output }: TerminalPanelProps) {
         }
 
         .line-prefix.info {
-          color: #0088ff;
+          color: var(--color-info);
         }
 
         .line-prefix.success {
-          color: #10b981;
+          color: var(--color-accent);
         }
 
         .line-prefix.error {
-          color: #ef4444;
+          color: var(--color-danger);
         }
 
         .line-prefix.warning {
-          color: #f59e0b;
+          color: var(--color-warn);
         }
 
         .line-timestamp {
-          color: #555;
+          color: var(--color-ink-faint);
         }
 
         .line-message {
-          color: #ccc;
+          color: var(--color-ink-muted);
         }
 
         .terminal-line.success .line-message {
-          color: #10b981;
+          color: var(--color-accent);
         }
 
         .terminal-line.error .line-message {
-          color: #ef4444;
+          color: var(--color-danger);
         }
 
         .terminal-line.warning .line-message {
-          color: #f59e0b;
+          color: var(--color-warn);
         }
 
         .terminal-line.info .line-message {
-          color: #ccc;
+          color: var(--color-ink-muted);
         }
       `}</style>
     </div>

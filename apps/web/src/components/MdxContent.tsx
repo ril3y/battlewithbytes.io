@@ -30,13 +30,13 @@ type ComponentProps = {
 const mdxComponents = {
   h1: (props: ComponentProps) => (
     <h1
-      className="text-3xl md:text-4xl font-bold font-mono mb-6 text-white glow-text"
+      className="text-3xl md:text-4xl font-bold font-mono mb-6 text-ink glow-text"
       {...props}
     />
   ),
   h2: (props: ComponentProps) => (
     <h2
-      className="text-2xl md:text-3xl font-bold font-mono mt-8 mb-4 text-green-400"
+      className="text-2xl md:text-3xl font-bold font-mono mt-8 mb-4 text-accent"
       {...props}
     />
   ),
@@ -50,7 +50,7 @@ const mdxComponents = {
     <p className="my-4 leading-relaxed" {...props} />
   ),
   a: (props: ComponentProps) => (
-    <a className="text-green-400 hover:text-green-300 underline" {...props} />
+    <a className="text-accent hover:text-accent-hover underline" {...props} />
   ),
   ul: (props: ComponentProps) => (
     <ul className="list-disc list-inside my-4 space-y-2" {...props} />
@@ -61,7 +61,7 @@ const mdxComponents = {
   li: (props: ComponentProps) => <li className="ml-4" {...props} />,
   blockquote: (props: ComponentProps) => (
     <blockquote
-      className="border-l-4 border-green-400 pl-4 my-4 italic bg-black/30 p-3"
+      className="border-l-4 border-accent pl-4 my-4 italic bg-black/30 p-3"
       {...props}
     />
   ),
@@ -71,7 +71,7 @@ const mdxComponents = {
     if (!className) {
       return (
         <code
-          className="bg-gray-800 text-green-300 px-1 py-0.5 rounded font-mono text-sm"
+          className="bg-surface-3 text-accent-hover px-1 py-0.5 rounded font-mono text-sm"
           {...rest}
         >
           {children}
@@ -95,7 +95,7 @@ const mdxComponents = {
 
     return (
       <pre
-        className={`prism-code language-${language} bg-gray-900 p-4 rounded-md my-6 overflow-x-auto font-mono text-sm`}
+        className={`prism-code language-${language} bg-surface p-4 rounded-md my-6 overflow-x-auto font-mono text-sm`}
       >
         {props.children}
       </pre>
@@ -104,19 +104,19 @@ const mdxComponents = {
   table: (props: ComponentProps) => (
     <div className="overflow-x-auto my-6">
       <table
-        className="min-w-full bg-black/30 border border-gray-700 rounded-md"
+        className="min-w-full bg-black/30 border border-line-strong rounded-md"
         {...props}
       />
     </div>
   ),
   th: (props: ComponentProps) => (
     <th
-      className="border border-gray-700 px-4 py-2 text-left font-mono text-green-400 bg-black/50"
+      className="border border-line-strong px-4 py-2 text-left font-mono text-accent bg-black/50"
       {...props}
     />
   ),
   td: (props: ComponentProps) => (
-    <td className="border border-gray-700 px-4 py-2" {...props} />
+    <td className="border border-line-strong px-4 py-2" {...props} />
   ),
   // Custom components available inside MDX content
   Image,

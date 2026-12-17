@@ -6,11 +6,13 @@
  * Reusable panel with expand/collapse functionality
  */
 
-import React, { useState, ReactNode } from "react";
+import React, { useId, useState, ReactNode } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { Panel } from "@battlewithbytes/ui";
 
 interface CollapsiblePanelProps {
   title: string;
-  icon?: string;
+  icon?: ReactNode;
   children: ReactNode;
   defaultCollapsed?: boolean;
   headerActions?: ReactNode;
@@ -24,30 +26,35 @@ export default function CollapsiblePanel({
   headerActions,
 }: CollapsiblePanelProps) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+  const bodyId = useId();
+  const Chevron = isCollapsed ? ChevronRight : ChevronDown;
 
   return (
-    <div className="bg-gray-900 border border-gray-700 rounded-lg overflow-hidden">
-      <div
-        className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-800/50 transition-colors group"
-        onClick={() => setIsCollapsed(!isCollapsed)}
-      >
-        <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-          {icon && <span>{icon}</span>}
-          <span>{title}</span>
-        </h3>
-
-        <div className="flex items-center gap-3">
-          {!isCollapsed && headerActions && (
-            <div onClick={(e) => e.stopPropagation()}>{headerActions}</div>
-          )}
-          <div
-            className={`w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[8px] border-l-green-400 group-hover:border-l-green-300 transition-all ${isCollapsed ? "-rotate-90" : "rotate-90"}`}
-            style={{ transformOrigin: "center" }}
+    <Panel flush className="overflow-hidden">
+      <div className="flex min-h-10 items-center gap-2 px-3">
+        <button
+          type="button"
+          data-ui="button"
+          aria-expanded={!isCollapsed}
+          aria-controls={bodyId}
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-2 text-left font-mono text-sm font-semibold text-ink hover:text-accent"
+        >
+          <Chevron
+            aria-hidden="true"
+            className="size-4 shrink-0 text-ink-faint"
           />
-        </div>
+          {icon}
+          <span className="truncate">{title}</span>
+        </button>
+        {!isCollapsed && headerActions}
       </div>
 
-      {!isCollapsed && <div className="px-4 pb-4">{children}</div>}
-    </div>
+      {!isCollapsed && (
+        <div id={bodyId} className="px-4 pb-4">
+          {children}
+        </div>
+      )}
+    </Panel>
   );
 }

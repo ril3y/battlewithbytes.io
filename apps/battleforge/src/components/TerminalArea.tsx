@@ -28,7 +28,7 @@ export function TerminalArea({
       <style jsx>{`
         .terminal-area {
           grid-area: terminal;
-          background: #111;
+          background: var(--color-surface);
           overflow: hidden;
           position: relative;
           display: flex;
@@ -44,7 +44,6 @@ export function TerminalArea({
           background: transparent;
           cursor: ns-resize;
           z-index: 10;
-          transition: background 0.15s ease;
         }
 
         .resize-handle::after {
@@ -55,28 +54,28 @@ export function TerminalArea({
           transform: translate(-50%, -50%);
           width: 40px;
           height: 3px;
-          background: #444;
+          background: var(--color-line-strong);
           border-radius: 2px;
           opacity: 0;
           transition: opacity 0.15s ease;
         }
 
         .resize-handle:hover {
-          background: rgba(0, 136, 255, 0.2);
+          background: var(--color-surface-2);
         }
 
         .resize-handle:hover::after {
           opacity: 1;
-          background: #00ff9d;
+          background: var(--color-accent);
         }
 
         .resize-handle.resizing {
-          background: rgba(0, 255, 157, 0.2);
+          background: var(--color-surface-3);
         }
 
         .resize-handle.resizing::after {
           opacity: 1;
-          background: #00ff9d;
+          background: var(--color-accent);
         }
       `}</style>
     </div>

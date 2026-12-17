@@ -91,11 +91,11 @@ export default function ToolsPage() {
     <main className="min-h-screen py-16 px-4">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-bold font-mono mb-8 glow-text">
-          <span className="text-green-400">&lt;</span> Interactive Tools{" "}
-          <span className="text-green-400">/&gt;</span>
+          <span className="text-accent">&lt;</span> Interactive Tools{" "}
+          <span className="text-accent">/&gt;</span>
         </h1>
 
-        <p className="text-xl text-gray-300 mb-12 max-w-3xl">
+        <p className="text-xl text-ink-muted mb-12 max-w-3xl">
           Explore a collection of interactive engineering tools designed to
           simplify calculations and provide insights for hardware and software
           projects.
@@ -106,11 +106,11 @@ export default function ToolsPage() {
             <Link
               key={tool.id}
               href={tool.href}
-              className="bg-black/50 border border-gray-800 rounded-lg overflow-hidden hover:border-green-400/50 transition-all duration-300 transform hover:-translate-y-1 block !no-underline hover:!no-underline"
+              className="bg-black/50 border border-line rounded-lg overflow-hidden hover:border-accent/50 transition-all duration-300 transform hover:-translate-y-1 block !no-underline hover:!no-underline"
             >
               <div className="p-6">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="text-green-400 font-mono text-sm">
+                  <div className="text-accent font-mono text-sm">
                     {tool.id} {"//"} {tool.category}
                   </div>
                   {tool.logo && (
@@ -124,8 +124,8 @@ export default function ToolsPage() {
                   )}
                 </div>
                 <h3 className="text-xl font-bold mb-3">{tool.name}</h3>
-                <p className="text-gray-400 mb-4">{tool.description}</p>
-                <span className="text-green-400 font-mono text-sm">
+                <p className="text-ink-muted mb-4">{tool.description}</p>
+                <span className="text-accent font-mono text-sm">
                   Open tool →
                 </span>
               </div>
@@ -133,13 +133,13 @@ export default function ToolsPage() {
           ))}
 
           {/* Coming Soon Card */}
-          <div className="bg-black/50 border border-gray-800 rounded-lg overflow-hidden hover:border-green-400/50 transition-all duration-300 transform hover:-translate-y-1">
+          <div className="bg-black/50 border border-line rounded-lg overflow-hidden hover:border-accent/50 transition-all duration-300 transform hover:-translate-y-1">
             <div className="p-6">
-              <div className="text-green-400 font-mono text-sm mb-4">
+              <div className="text-accent font-mono text-sm mb-4">
                 COMING SOON
               </div>
               <h3 className="text-xl font-bold mb-3">More Tools</h3>
-              <p className="text-gray-400 mb-4">
+              <p className="text-ink-muted mb-4">
                 Additional engineering and cybersecurity tools are in
                 development.
               </p>

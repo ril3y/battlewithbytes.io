@@ -32,7 +32,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, language, className }) => {
 
   return (
     <pre
-      className={`prism-code language-${language} bg-gray-900 p-4 rounded-md my-6 overflow-x-auto font-mono text-sm`}
+      className={`prism-code language-${language} bg-surface p-4 rounded-md my-6 overflow-x-auto font-mono text-sm`}
     >
       <code
         ref={ref}

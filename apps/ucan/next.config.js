@@ -1,3 +1,5 @@
+const { withBattleUi } = require('@battlewithbytes/ui/next-config');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'export',
@@ -7,7 +9,6 @@ const nextConfig = {
   images: {
     unoptimized: true, // Required for static export compatibility
   },
-  transpilePackages: ["@battlewithbytes/tailwind-config"],
 };
 
-module.exports = nextConfig;
+module.exports = withBattleUi(nextConfig);

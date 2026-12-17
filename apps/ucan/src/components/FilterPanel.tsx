@@ -7,6 +7,8 @@
  */
 
 import React, { useState } from "react";
+import { Search, X } from "lucide-react";
+import { Button, Checkbox, Input } from "@battlewithbytes/ui";
 import { MessageFilter, MessageDirection } from "../types";
 import CollapsiblePanel from "./CollapsiblePanel";
 
@@ -93,25 +95,22 @@ export default function FilterPanel({
   };
 
   const clearAllButton = (
-    <button
-      onClick={handleClearAllFilters}
-      className="px-3 py-1.5 text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 rounded border border-gray-600 transition-colors"
-    >
-      Clear All
-    </button>
+    <Button size="xs" onClick={handleClearAllFilters}>
+      Clear all
+    </Button>
   );
 
   return (
     <CollapsiblePanel
       title="Filters"
-      icon="🔍"
+      icon={<Search aria-hidden="true" className="size-4 text-ink-muted" />}
       defaultCollapsed={false}
       headerActions={clearAllButton}
     >
       <div className="space-y-4">
         {/* Filter Summary */}
-        <div className="p-3 bg-blue-600/10 border border-blue-500/30 rounded text-sm">
-          <p className="text-blue-300">
+        <div className="p-3 bg-info/10 border border-info/30 rounded-control text-sm">
+          <p className="text-info">
             Showing <span className="font-bold">{filteredMessages}</span> of{" "}
             <span className="font-bold">{totalMessages}</span> messages
           </p>
@@ -119,26 +118,20 @@ export default function FilterPanel({
 
         {/* CAN ID Filter */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 mb-2">
-            CAN ID Filter
-          </h3>
+          <h3 className="text-sm font-semibold text-ink mb-2">CAN ID filter</h3>
 
           {/* Add CAN ID */}
           <div className="flex gap-2 mb-2">
-            <input
+            <Input
               type="text"
+              aria-label="CAN ID"
               value={canIdInput}
               onChange={(e) => setCanIdInput(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleAddCANId()}
               placeholder="0x123 or 123"
-              className="flex-1 px-3 py-2 bg-gray-950 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
+              className="flex-1"
             />
-            <button
-              onClick={handleAddCANId}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium transition-colors"
-            >
-              Add
-            </button>
+            <Button onClick={handleAddCANId}>Add</Button>
           </div>
 
           {/* Active CAN ID filters */}
@@ -147,14 +140,17 @@ export default function FilterPanel({
               {Array.from(filter.canIds).map((id) => (
                 <span
                   key={id}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-green-600/20 border border-green-500/30 rounded text-green-300 text-xs"
+                  className="inline-flex items-center gap-1 px-2 py-1 bg-accent/10 border border-accent/30 rounded-control text-accent text-xs"
                 >
                   0x{id.toString(16).toUpperCase().padStart(3, "0")}
                   <button
+                    type="button"
+                    data-ui="button"
+                    aria-label={`Remove 0x${id.toString(16).toUpperCase().padStart(3, "0")}`}
                     onClick={() => handleRemoveCANId(id)}
-                    className="hover:text-red-400 transition-colors"
+                    className="cursor-pointer hover:text-danger"
                   >
-                    ×
+                    <X aria-hidden="true" className="size-3" />
                   </button>
                 </span>
               ))}
@@ -164,23 +160,23 @@ export default function FilterPanel({
           {/* Quick select from seen IDs */}
           {allCANIds.length > 0 && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-gray-400 hover:text-gray-300 mb-2">
-                Quick Select ({allCANIds.length} IDs seen)
+              <summary className="cursor-pointer text-ink-muted hover:text-ink mb-2">
+                Quick select ({allCANIds.length} IDs seen)
               </summary>
-              <div className="max-h-32 overflow-y-auto flex flex-wrap gap-1 p-2 bg-gray-950 rounded border border-gray-700">
+              <div className="max-h-32 overflow-y-auto flex flex-wrap gap-1 p-2 bg-ground rounded-control border border-line">
                 {allCANIds.slice(0, 20).map((id) => (
-                  <button
+                  <Button
                     key={id}
+                    size="xs"
                     onClick={() => {
                       const newIds = new Set(filter.canIds);
                       newIds.add(id);
                       onFilterChange({ canIds: newIds });
                     }}
                     disabled={filter.canIds.has(id)}
-                    className="px-2 py-1 text-xs bg-gray-800 hover:bg-gray-700 disabled:bg-gray-900 disabled:text-gray-600 text-gray-300 rounded border border-gray-600 transition-colors"
                   >
                     0x{id.toString(16).toUpperCase().padStart(3, "0")}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </details>
@@ -189,45 +185,41 @@ export default function FilterPanel({
 
         {/* CAN ID Range Filter */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 mb-2">
-            CAN ID Range
-          </h3>
+          <h3 className="text-sm font-semibold text-ink mb-2">CAN ID range</h3>
           <div className="space-y-2">
             <div className="flex gap-2 items-center">
-              <input
+              <Input
                 type="text"
+                aria-label="Range start"
+                controlSize="sm"
                 value={rangeMin}
                 onChange={(e) => setRangeMin(e.target.value)}
                 placeholder="0x100"
-                className="w-20 px-2 py-1 bg-gray-950 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
+                className="w-20"
               />
-              <span className="text-gray-500 text-sm">to</span>
-              <input
+              <span className="text-ink-faint text-sm">to</span>
+              <Input
                 type="text"
+                aria-label="Range end"
+                controlSize="sm"
                 value={rangeMax}
                 onChange={(e) => setRangeMax(e.target.value)}
                 placeholder="0x1FF"
-                className="w-20 px-2 py-1 bg-gray-950 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
+                className="w-20"
               />
             </div>
             <div className="flex gap-2">
-              <button
-                onClick={handleSetRange}
-                className="flex-1 px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm transition-colors"
-              >
-                Set Range
-              </button>
+              <Button size="sm" className="flex-1" onClick={handleSetRange}>
+                Set range
+              </Button>
               {filter.canIdRange && (
-                <button
-                  onClick={handleClearRange}
-                  className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-sm transition-colors"
-                >
+                <Button size="sm" variant="danger" onClick={handleClearRange}>
                   Clear
-                </button>
+                </Button>
               )}
             </div>
             {filter.canIdRange && (
-              <p className="text-xs text-green-400">
+              <p className="text-xs text-accent">
                 Active: 0x{filter.canIdRange.min.toString(16).toUpperCase()} -
                 0x
                 {filter.canIdRange.max.toString(16).toUpperCase()}
@@ -238,20 +230,18 @@ export default function FilterPanel({
 
         {/* Data Pattern Search */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 mb-2">
-            Data Pattern
-          </h3>
-          <input
+          <h3 className="text-sm font-semibold text-ink mb-2">Data pattern</h3>
+          <Input
             type="text"
+            aria-label="Data pattern"
             value={filter.dataPattern || ""}
             onChange={(e) =>
               onFilterChange({ dataPattern: e.target.value || undefined })
             }
             placeholder="Hex pattern (e.g., DEAD, DE AD)"
-            className="w-full px-3 py-2 bg-gray-950 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
           />
           {filter.dataPattern && (
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Searching for: {filter.dataPattern.toUpperCase()}
             </p>
           )}
@@ -259,31 +249,25 @@ export default function FilterPanel({
 
         {/* Text Search */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 mb-2">
-            Text Search
-          </h3>
-          <input
+          <h3 className="text-sm font-semibold text-ink mb-2">Text search</h3>
+          <Input
             type="text"
+            aria-label="Text search"
             value={filter.searchText || ""}
             onChange={(e) =>
               onFilterChange({ searchText: e.target.value || undefined })
             }
             placeholder="Search in messages..."
-            className="w-full px-3 py-2 bg-gray-950 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
           />
         </div>
 
         {/* Errors Only */}
         <div>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={filter.errorsOnly}
-              onChange={(e) => onFilterChange({ errorsOnly: e.target.checked })}
-              className="w-4 h-4 bg-gray-950 border-gray-600 rounded focus:ring-2 focus:ring-green-500"
-            />
-            <span className="text-sm text-gray-300">Show errors only</span>
-          </label>
+          <Checkbox
+            label="Show errors only"
+            checked={filter.errorsOnly}
+            onChange={(e) => onFilterChange({ errorsOnly: e.target.checked })}
+          />
         </div>
       </div>
     </CollapsiblePanel>

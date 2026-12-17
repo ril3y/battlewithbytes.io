@@ -101,12 +101,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold mb-6 text-green-400 tracking-wider font-orbitron">
+        <h1 className="text-4xl font-bold mb-6 text-accent tracking-wider font-orbitron">
           {metadata.title}
         </h1>
 
         {metadata.coverImage && (
-          <div className="relative mb-8 aspect-video w-full max-h-[400px] overflow-hidden rounded-lg border border-green-500/30 bg-gray-900/50">
+          <div className="relative mb-8 aspect-video w-full max-h-[400px] overflow-hidden rounded-lg border border-accent/30 bg-surface/50">
             <Image
               src={metadata.coverImage}
               alt={`${metadata.title} cover image`}
@@ -116,11 +116,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
         )}
 
-        <div className="mt-8 bg-gray-900/30 backdrop-blur-sm border border-green-500/30 rounded-lg shadow-lg p-6">
+        <div className="mt-8 bg-surface/30 backdrop-blur-sm border border-accent/30 rounded-lg shadow-lg p-6">
           {content ? (
             <ProjectContent content={content} />
           ) : (
-            <p className="text-gray-400 italic">Content coming soon...</p>
+            <p className="text-ink-muted italic">Content coming soon...</p>
           )}
         </div>
       </div>

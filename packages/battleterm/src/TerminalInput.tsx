@@ -132,33 +132,32 @@ const TerminalInput = forwardRef<TerminalInputRef, TerminalInputProps>(({
 
   return (
     <div
-      className="terminal-input-container bg-gray-800/90 border-t border-green-500/30 px-4 py-3 flex items-center gap-3 shadow-[0_-2px_10px_rgba(34,197,94,0.1)]"
+      className="terminal-input-container flex items-center gap-2.5 border-t border-line bg-surface px-3 py-2.5 transition-colors duration-150 focus-within:border-accent/70"
       onClick={handleFocus}
     >
       {/* Prompt indicator */}
-      <div className="flex-shrink-0">
-        <span className="text-green-400 font-bold text-lg select-none">
-          &gt;
-        </span>
-      </div>
+      <span
+        aria-hidden="true"
+        className="shrink-0 select-none font-mono text-sm font-bold text-accent"
+      >
+        &gt;
+      </span>
 
-      {/* Input field */}
+      {/* Input field. No box of its own: the bar is the field, and its top
+          edge lights up while the input has focus. */}
       <input
         ref={inputRef}
         type="text"
+        data-ui="input"
+        aria-label="Command to send"
         value={input}
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
         disabled={!isConnected}
         placeholder={
-          isConnected ? placeholder : "Connect to a serial port to begin..."
+          isConnected ? placeholder : "Connect to a serial port to begin…"
         }
-        className={`
-          flex-1 bg-transparent border-none outline-none text-white font-mono text-sm
-          placeholder:text-gray-500
-          disabled:cursor-not-allowed disabled:opacity-50
-          ${isConnected ? "cursor-text" : ""}
-        `}
+        className="min-w-0 flex-1 border-none bg-transparent font-mono text-sm text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed disabled:opacity-60"
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"

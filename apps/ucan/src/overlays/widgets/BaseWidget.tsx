@@ -8,6 +8,7 @@
  */
 
 import React from "react";
+import { TriangleAlert } from "lucide-react";
 
 export interface BaseWidgetProps {
   label?: string;
@@ -36,11 +37,14 @@ export const BaseWidget: React.FC<BaseWidgetProps> = ({
   return (
     <div className={`widget-container ${className}`} style={style}>
       {showLabel && label && (
-        <div className="widget-label text-xs text-gray-400 mb-1">{label}</div>
+        <div className="widget-label text-xs text-ink-muted mb-1">{label}</div>
       )}
       <div className="widget-content">
         {error ? (
-          <div className="widget-error text-red-500 text-sm">⚠️ {error}</div>
+          <div className="widget-error flex items-center gap-1 text-sm text-danger">
+            <TriangleAlert aria-hidden="true" className="size-4" />
+            {error}
+          </div>
         ) : (
           children
         )}

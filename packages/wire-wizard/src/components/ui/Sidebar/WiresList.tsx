@@ -12,6 +12,8 @@ import { useDiagram } from '../../../lib/core/contexts/DiagramContext';
 import { useSelection } from '../../../lib/core/contexts/SelectionContext';
 import { useInteraction } from '../../../lib/core/contexts/InteractionContext';
 import { useBusOperations } from '../../../lib/bus/hooks/useBusOperations';
+import { Button, TextInput } from '../primitives';
+import { theme } from '../theme';
 
 export const WiresList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -97,78 +99,56 @@ export const WiresList: React.FC = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-        <h4 style={{ margin: 0, fontSize: '13px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+        <h4 style={{ margin: 0, fontSize: 12, fontWeight: 600, color: theme.ink }}>
           Wires ({filteredWires.length}{selectedBlockId ? ' on block' : ''})
         </h4>
         {!isBusGroupMode ? (
-          <button
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => {
               setBusGroupMode(true);
               setSelectedWireIds([]);
             }}
-            style={{
-              background: '#00aaff',
-              color: '#fff',
-              border: 'none',
-              padding: '4px 8px',
-              borderRadius: '3px',
-              cursor: 'pointer',
-              fontSize: '9px',
-              fontWeight: 'bold'
-            }}
           >
-            Group Bus
-          </button>
+            Group bus
+          </Button>
         ) : (
-          <button
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => {
               setBusGroupMode(false);
               setSelectedWireIds([]);
             }}
-            style={{
-              background: '#FF8800',
-              color: '#fff',
-              border: 'none',
-              padding: '4px 8px',
-              borderRadius: '3px',
-              cursor: 'pointer',
-              fontSize: '9px',
-              fontWeight: 'bold'
-            }}
           >
             Cancel
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Search Bar */}
-      <div style={{ marginBottom: '10px' }}>
-        <input
+      <div style={{ marginBottom: 10 }}>
+        <TextInput
+          controlSize="sm"
           type="text"
+          aria-label="Search wires"
           placeholder="Search wires..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            width: '100%',
-            background: '#111',
-            border: '1px solid #333',
-            borderRadius: '3px',
-            padding: '6px',
-            color: '#fff',
-            fontSize: '11px'
-          }}
         />
       </div>
 
       {isBusGroupMode && (
         <div style={{
-          background: '#1a3a5a',
-          padding: '10px',
-          borderRadius: '5px',
-          marginBottom: '10px',
-          fontSize: '10px',
-          color: '#00aaff',
+          background: theme.surface,
+          padding: 10,
+          borderRadius: theme.radiusControl,
+          border: `1px solid ${theme.line}`,
+          marginBottom: 10,
+          fontSize: 11,
+          color: theme.inkMuted,
           textAlign: 'center'
         }}>
           {selectedWireIds.length === 0 ? (
@@ -176,22 +156,9 @@ export const WiresList: React.FC = () => {
           ) : selectedWireIds.length === 1 ? (
             'Select at least one more wire to create a bus'
           ) : (
-            <button
-              onClick={createBusGroup}
-              style={{
-                width: '100%',
-                background: '#00ffa0',
-                color: '#000',
-                border: 'none',
-                padding: '8px',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                fontSize: '10px',
-                fontWeight: 'bold'
-              }}
-            >
-              Create Bus ({selectedWireIds.length} wires)
-            </button>
+            <Button size="sm" variant="primary" style={{ width: '100%' }} onClick={createBusGroup}>
+              Create bus ({selectedWireIds.length} wires)
+            </Button>
           )}
         </div>
       )}

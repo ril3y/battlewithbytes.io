@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Badge, Panel } from "@battlewithbytes/ui";
 import type { OhmsLawResults } from "@/types/tools";
 // Import only the necessary utility
 import { formatValueWithSuffix } from "@battlewithbytes/utils/inputUtils";
@@ -10,18 +11,8 @@ interface DescriptionProps {
 }
 
 const Description: React.FC<DescriptionProps> = ({ results }) => {
-  // If no calculation has been performed yet, show placeholder or initial message
-  if (!results.calculatedProperty) {
-    return (
-      <div className="ohms-law-description p-6 bg-black/30 border border-gray-800 rounded-lg">
-        <h3 className="text-xl font-bold mb-4 text-[#00ff9d]">Results</h3>
-        <p className="text-gray-300 font-mono">
-          {results.description ||
-            "Enter values for two parameters and click 'Calculate' to see results."}
-        </p>
-      </div>
-    );
-  }
+  // Nothing to show until something has been calculated.
+  if (!results.calculatedProperty) return null;
 
   // --- Consistent Value Formatting ---
   // Parse the string results back to numbers for reliable formatting
@@ -63,101 +54,56 @@ const Description: React.FC<DescriptionProps> = ({ results }) => {
   const renderValue = (label: string, value: string, property: string) => {
     const calculated = isCalculated(property);
     return (
-      <div className="mb-4">
-        <div className="text-sm text-gray-400 mb-1">{label}</div>
+      <div>
+        <div className="mb-1 text-xs text-ink-muted">{label}</div>
         <div
-          className={`
-          font-mono text-lg p-2 rounded-md flex items-center
-          ${
+          className={`flex h-11 items-center gap-2 rounded-control border px-3 font-mono text-lg ${
             calculated
-              ? "bg-[#00ff9d]/10 border border-[#00ff9d]/30 text-[#00ff9d]"
-              : "bg-black/20 border border-gray-800 text-gray-300"
-          }
-        `}
+              ? "border-accent/50 bg-accent/10 text-accent"
+              : "border-line bg-surface-2 text-ink"
+          }`}
         >
-          {/* Render the correctly formatted display value */}
-          {value}
-          {calculated && (
-            <span className="ml-2 text-xs bg-[#00ff9d]/20 px-2 py-1 rounded-sm">
-              CALCULATED
-            </span>
-          )}
+          <span className="tabular">{value}</span>
+          {calculated && <Badge tone="accent">Calculated</Badge>}
         </div>
       </div>
     );
   };
 
+  const formula = (property: string) =>
+    results.calculatedProperty === property ? "text-accent" : undefined;
+
   // Main component structure
   return (
-    <div className="ohms-law-description p-6 bg-black/30 border border-gray-800 rounded-lg">
-      <h3 className="text-xl font-bold mb-4 text-[#00ff9d]">Results</h3>
-
-      {/* Grid for displaying the values */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <Panel title="Results" bodyClassName="p-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {renderValue("Voltage", voltageDisplay, "voltage")}
         {renderValue("Current", currentDisplay, "current")}
         {renderValue("Resistance", resistanceDisplay, "resistance")}
         {renderValue("Power", powerDisplay, "power")}
       </div>
 
-      {/* Section for calculation details and formulas */}
-      <div className="mt-6">
-        <h4 className="text-lg font-bold mb-2 text-[#00ff9d]">
-          Calculation Details
-        </h4>
-        <div className="bg-black/40 border border-gray-800 rounded-md p-4 font-mono text-sm text-gray-300">
-          {/* Display the description from the results */}
-          <p>{results.description}</p>
-
-          {/* Ohm's Law Formulas Section */}
-          <div className="mt-4 pt-4 border-t border-gray-800">
-            <h5 className="text-sm font-bold mb-2 text-[#00ff9d]">
-              Ohm&apos;s Law Formulas Used
-            </h5>
-            <ul className="list-disc list-inside space-y-1 text-gray-400">
-              <li
-                className={
-                  results.calculatedProperty === "voltage"
-                    ? "text-[#00ff9d]"
-                    : ""
-                }
-              >
-                Voltage (V) = Current (I) × Resistance (R)  |  V = P / I  |  V =
-                √(P × R)
-              </li>
-              <li
-                className={
-                  results.calculatedProperty === "current"
-                    ? "text-[#00ff9d]"
-                    : ""
-                }
-              >
-                Current (I) = Voltage (V) ÷ Resistance (R)  |  I = P / V  |  I =
-                √(P / R)
-              </li>
-              <li
-                className={
-                  results.calculatedProperty === "resistance"
-                    ? "text-[#00ff9d]"
-                    : ""
-                }
-              >
-                Resistance (R) = Voltage (V) ÷ Current (I)  |  R = V² / P  |  R
-                = P / I²
-              </li>
-              <li
-                className={
-                  results.calculatedProperty === "power" ? "text-[#00ff9d]" : ""
-                }
-              >
-                Power (P) = Voltage (V) × Current (I)  |  P = V² / R  |  P = I²
-                × R
-              </li>
-            </ul>
-          </div>
-        </div>
+      <h3 className="mb-2 mt-6 font-mono text-sm font-semibold text-ink">
+        How it was worked out
+      </h3>
+      <div className="rounded-control border border-line bg-surface-2 p-4 font-mono text-sm text-ink-muted">
+        <p className="text-ink">{results.description}</p>
+        <ul className="mt-4 list-disc space-y-1 border-t border-line pl-5 pt-4">
+          <li className={formula("voltage")}>
+            V = I × R | V = P / I | V = √(P × R)
+          </li>
+          <li className={formula("current")}>
+            I = V ÷ R | I = P / V | I = √(P / R)
+          </li>
+          <li className={formula("resistance")}>
+            R = V ÷ I | R = V² / P | R = P / I²
+          </li>
+          <li className={formula("power")}>
+            P = V × I | P = V² / R | P = I² × R
+          </li>
+        </ul>
       </div>
-    </div>
+    </Panel>
   );
 };
 

@@ -7,6 +7,16 @@
  */
 
 import React, { useState, useEffect } from "react";
+import {
+  Circle,
+  HeartPulse,
+  Plug,
+  Save,
+  Settings,
+  TriangleAlert,
+  Zap,
+} from "lucide-react";
+import { Button, Field, Select } from "@battlewithbytes/ui";
 import { SerialConfig, DEFAULT_SERIAL_CONFIG, DeviceInfo } from "../types";
 import { isSerialSupported, getAuthorizedPorts } from "../core/serialBridge";
 import { formatBaudRate } from "../utils/formatters";
@@ -90,14 +100,17 @@ export default function ConnectionPanel({
 
   if (!isSupported) {
     return (
-      <div className="p-4 bg-red-600/20 border border-red-500/30 rounded-lg">
+      <div className="rounded-panel border border-danger/40 bg-danger/10 p-4">
         <div className="flex items-center gap-2">
-          <span className="text-red-400 text-xl">⚠️</span>
+          <TriangleAlert
+            aria-hidden="true"
+            className="size-5 shrink-0 text-danger"
+          />
           <div>
-            <h3 className="font-semibold text-red-400">
+            <h3 className="font-mono text-sm font-semibold text-danger">
               Web Serial API Not Supported
             </h3>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="mt-1 text-sm text-ink-muted">
               Please use Chrome, Edge, or Opera browser (version 89+) to use
               this tool.
             </p>
@@ -108,50 +121,51 @@ export default function ConnectionPanel({
   }
 
   return (
-    <div className="p-4 bg-gray-900/50 border border-gray-700 rounded-lg">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-          <span className={isConnected ? "text-green-400" : "text-gray-500"}>
-            {isConnected ? "🟢" : "⚫"}
-          </span>
+    <div className="rounded-panel border border-line bg-surface p-4">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 font-mono text-sm font-semibold text-ink">
+          <Circle
+            aria-hidden="true"
+            className={`size-3 ${isConnected ? "fill-accent text-accent" : "text-ink-faint"}`}
+          />
           Connection
         </h2>
 
-        <button
+        <Button
+          size="sm"
+          aria-pressed={showConfig}
+          icon={<Settings aria-hidden="true" />}
           onClick={() => setShowConfig(!showConfig)}
-          className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 rounded border border-gray-600 transition-colors"
         >
-          ⚙️ Config
-        </button>
+          Config
+        </Button>
       </div>
 
-      {/* Connection Status */}
       <div className="mb-4">
         {isConnected ? (
-          <div className="p-3 bg-green-600/10 border border-green-500/30 rounded space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="space-y-2 rounded-control border border-accent/40 bg-accent/10 p-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex-1">
-                <p className="text-green-400 font-medium">Connected</p>
+                <p className="font-medium text-accent">Connected</p>
                 {deviceInfo && (
-                  <p className="text-sm text-gray-400 mt-1">
+                  <p className="mt-1 text-sm text-ink-muted">
                     {deviceInfo.productName ||
                       `VID: 0x${deviceInfo.vendorId?.toString(16)}, PID: 0x${deviceInfo.productId?.toString(16)}`}
                   </p>
                 )}
               </div>
-              <button
-                onClick={handleDisconnect}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition-colors"
-              >
+              <Button variant="danger" onClick={handleDisconnect}>
                 Disconnect
-              </button>
+              </Button>
             </div>
 
-            {/* Heartbeat Indicator */}
             {lastHeartbeat && (
-              <div className="pt-2 border-t border-green-500/20">
-                <p className="text-xs text-gray-400 flex items-center gap-2">
-                  <span className="text-red-500 animate-pulse">💓</span>
+              <div className="border-t border-accent/20 pt-2">
+                <p className="flex items-center gap-2 text-xs text-ink-muted">
+                  <HeartPulse
+                    aria-hidden="true"
+                    className="size-3.5 text-danger"
+                  />
                   Last heartbeat:{" "}
                   {new Date().getTime() - lastHeartbeat.getTime() < 5000
                     ? "just now"
@@ -162,71 +176,65 @@ export default function ConnectionPanel({
           </div>
         ) : (
           <div className="space-y-3">
-            {/* Last Connected Device - Quick Connect */}
             {lastDevice && lastDevicePort && (
-              <div className="p-3 bg-blue-600/10 border border-blue-500/30 rounded">
-                <p className="text-xs text-blue-400 mb-2">
-                  💾 Last Connected Device
+              <div className="rounded-control border border-info/40 bg-info/10 p-3">
+                <p className="mb-2 flex items-center gap-1.5 text-xs text-info">
+                  <Save aria-hidden="true" className="size-3.5" />
+                  Last connected device
                 </p>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-white font-medium truncate">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-ink">
                       {formatDeviceName(lastDevice)}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ink-faint">
                       {new Date(lastDevice.lastConnected).toLocaleDateString()}{" "}
                       at{" "}
                       {new Date(lastDevice.lastConnected).toLocaleTimeString()}
                     </p>
                   </div>
-                  <button
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={<Zap aria-hidden="true" />}
+                    loading={isConnecting}
                     onClick={() => handleQuickConnect(lastDevicePort)}
-                    disabled={isConnecting}
-                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded font-medium transition-colors text-sm whitespace-nowrap"
                   >
-                    {isConnecting ? "⏳" : "⚡ Quick Connect"}
-                  </button>
+                    Quick connect
+                  </Button>
                 </div>
               </div>
             )}
 
-            {/* Last device stored but port not found */}
             {lastDevice && !lastDevicePort && (
-              <div className="p-3 bg-yellow-600/10 border border-yellow-500/30 rounded">
-                <p className="text-xs text-yellow-400 mb-1">
-                  ⚠️ Last Device Not Available
+              <div className="rounded-control border border-warn/40 bg-warn/10 p-3">
+                <p className="mb-1 flex items-center gap-1.5 text-xs text-warn">
+                  <TriangleAlert aria-hidden="true" className="size-3.5" />
+                  Last device not available
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-ink-muted">
                   {formatDeviceName(lastDevice)} is not currently connected.
                   Please reconnect the device or select a new one below.
                 </p>
               </div>
             )}
 
-            {/* Connect to New Device Button */}
-            <button
+            <Button
+              block
+              variant={lastDevice && lastDevicePort ? "secondary" : "primary"}
+              loading={isConnecting}
+              icon={<Plug aria-hidden="true" />}
               onClick={handleConnect}
-              disabled={isConnecting}
-              className="w-full px-4 py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded font-medium transition-colors flex items-center justify-center gap-2"
             >
-              {isConnecting ? (
-                <>
-                  <span className="animate-spin">⏳</span>
-                  Connecting...
-                </>
-              ) : (
-                <>
-                  <span>🔌</span>
-                  Connect to {lastDevice ? "Different" : "New"} Device
-                </>
-              )}
-            </button>
+              {isConnecting
+                ? "Connecting..."
+                : `Connect to ${lastDevice ? "different" : "new"} device`}
+            </Button>
 
-            {/* Other authorized ports (excluding last device) */}
             {authorizedPorts.length > 0 && (
               <div>
-                <p className="text-xs text-gray-500 mb-2">
-                  {lastDevice ? "Other Devices:" : "Previously Connected:"}
+                <p className="mb-2 text-xs text-ink-faint">
+                  {lastDevice ? "Other devices:" : "Previously connected:"}
                 </p>
                 <div className="space-y-1">
                   {authorizedPorts
@@ -237,11 +245,13 @@ export default function ConnectionPanel({
                     .map((port, index) => {
                       const info = port.getInfo();
                       return (
-                        <button
+                        <Button
                           key={index}
+                          block
+                          size="sm"
+                          className="justify-start"
                           onClick={() => handleQuickConnect(port)}
                           disabled={isConnecting}
-                          className="w-full px-3 py-2 text-sm bg-gray-800 hover:bg-gray-700 disabled:bg-gray-700 disabled:cursor-not-allowed text-gray-300 rounded border border-gray-600 transition-colors text-left font-mono"
                         >
                           VID: 0x
                           {info.usbVendorId
@@ -253,7 +263,7 @@ export default function ConnectionPanel({
                             ?.toString(16)
                             .toUpperCase()
                             .padStart(4, "0")}
-                        </button>
+                        </Button>
                       );
                     })}
                 </div>
@@ -263,18 +273,15 @@ export default function ConnectionPanel({
         )}
       </div>
 
-      {/* Configuration Panel */}
       {showConfig && onConfigChange && (
-        <div className="mt-4 p-4 bg-gray-800/50 border border-gray-600 rounded space-y-3">
-          <h3 className="text-sm font-semibold text-gray-300 mb-3">
-            Serial Configuration
+        <div className="mt-4 space-y-3 rounded-control border border-line bg-surface-2 p-4">
+          <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Serial configuration
           </h3>
 
-          <div>
-            <label className="block text-xs text-gray-400 mb-1">
-              Baud Rate
-            </label>
-            <select
+          <Field label="Baud rate">
+            <Select
+              controlSize="sm"
               value={config.baudRate}
               onChange={(e) =>
                 onConfigChange({
@@ -282,7 +289,6 @@ export default function ConnectionPanel({
                   baudRate: parseInt(e.target.value),
                 })
               }
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
             >
               <option value={9600}>9600</option>
               <option value={19200}>19200</option>
@@ -292,15 +298,13 @@ export default function ConnectionPanel({
               <option value={230400}>230400</option>
               <option value={460800}>460800</option>
               <option value={921600}>921600</option>
-            </select>
-          </div>
+            </Select>
+          </Field>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs text-gray-400 mb-1">
-                Data Bits
-              </label>
-              <select
+            <Field label="Data bits">
+              <Select
+                controlSize="sm"
                 value={config.dataBits}
                 onChange={(e) =>
                   onConfigChange({
@@ -308,18 +312,15 @@ export default function ConnectionPanel({
                     dataBits: parseInt(e.target.value) as 7 | 8,
                   })
                 }
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
               >
                 <option value={7}>7</option>
                 <option value={8}>8</option>
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            <div>
-              <label className="block text-xs text-gray-400 mb-1">
-                Stop Bits
-              </label>
-              <select
+            <Field label="Stop bits">
+              <Select
+                controlSize="sm"
                 value={config.stopBits}
                 onChange={(e) =>
                   onConfigChange({
@@ -327,17 +328,16 @@ export default function ConnectionPanel({
                     stopBits: parseInt(e.target.value) as 1 | 2,
                   })
                 }
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
               >
                 <option value={1}>1</option>
                 <option value={2}>2</option>
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
 
-          <div>
-            <label className="block text-xs text-gray-400 mb-1">Parity</label>
-            <select
+          <Field label="Parity">
+            <Select
+              controlSize="sm"
               value={config.parity}
               onChange={(e) =>
                 onConfigChange({
@@ -345,19 +345,17 @@ export default function ConnectionPanel({
                   parity: e.target.value as "none" | "even" | "odd",
                 })
               }
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-white text-sm focus:outline-none focus:border-green-500"
             >
               <option value="none">None</option>
               <option value="even">Even</option>
               <option value="odd">Odd</option>
-            </select>
-          </div>
+            </Select>
+          </Field>
         </div>
       )}
 
-      {/* Connection Info */}
-      <div className="mt-4 pt-3 border-t border-gray-700">
-        <p className="text-xs text-gray-500">
+      <div className="mt-4 border-t border-line pt-3">
+        <p className="text-xs text-ink-faint">
           Current config: {formatBaudRate(config.baudRate)} baud,{" "}
           {config.dataBits}N{config.stopBits}
         </p>

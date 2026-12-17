@@ -30,6 +30,15 @@ interface KeyboardShortcutsConfig {
   suspended?: boolean;
 }
 
+/** True for anything the user types into or picks a value from. */
+function isEditableTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.tagName !== 'string') return false;
+  const tag = el.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return !!el.closest?.('[contenteditable]:not([contenteditable="false"])');
+}
+
 /**
  * Custom hook for handling keyboard shortcuts in the wiring diagram editor.
  *
@@ -63,6 +72,14 @@ export function useKeyboardShortcuts({
     // ESC to close/cancel
     // A dialog that owns the keyboard (the pinout view) is open.
     if (suspended) return;
+    // Keys pressed inside any open dialog belong to that dialog (a native
+    // <dialog> owns Escape itself).
+    if ((e.target as Element | null)?.closest?.('dialog[open]')) return;
+    // Something else already handled this key.
+    if (e.defaultPrevented) return;
+    // Keys typed into a field belong to the field (Backspace in a number box,
+    // Ctrl+Z in a text box, Escape to cancel a draft), not to the canvas.
+    if (isEditableTarget(e.target)) return;
 
     if (e.key === 'Escape') {
       onEscape();

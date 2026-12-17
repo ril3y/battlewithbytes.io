@@ -4,10 +4,8 @@ import Giscus from "@giscus/react";
 
 export default function GiscusComments() {
   return (
-    <div className="mt-12 pt-8 border-t border-gray-800">
-      <h2 className="text-xl font-bold font-mono text-green-400 mb-6">
-        Comments
-      </h2>
+    <div className="mt-12 pt-8 border-t border-line">
+      <h2 className="text-xl font-bold font-mono text-accent mb-6">Comments</h2>
       <Giscus
         repo="ril3y/battlewithbytes.io"
         repoId="R_kgDOOYMEUQ"

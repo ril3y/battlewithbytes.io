@@ -7,6 +7,14 @@
  */
 
 import React from "react";
+import {
+  Download,
+  Upload,
+  CircleAlert,
+  Package,
+  ChartColumn,
+} from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 import { BusStatistics } from "../types";
 import {
   formatNumber,
@@ -27,16 +35,16 @@ export default function StatsPanel({ stats, onExport }: StatsPanelProps) {
     .slice(0, 10);
 
   return (
-    <div className="p-4 bg-gray-900/50 border border-gray-700 rounded-lg space-y-4">
+    <div className="p-4 bg-surface border border-line rounded-panel space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-lg font-semibold text-white">📊 Statistics</h2>
+        <h2 className="flex items-center gap-2 font-mono text-sm font-semibold text-ink">
+          <ChartColumn aria-hidden="true" className="size-4 text-ink-muted" />
+          Statistics
+        </h2>
         {onExport && (
-          <button
-            onClick={onExport}
-            className="px-2 py-1 text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 rounded border border-gray-600 transition-colors"
-          >
+          <Button size="xs" onClick={onExport}>
             Export
-          </button>
+          </Button>
         )}
       </div>
 
@@ -45,88 +53,86 @@ export default function StatsPanel({ stats, onExport }: StatsPanelProps) {
         <StatCard
           label="RX Messages"
           value={formatNumber(stats.rxCount)}
-          color="text-green-400"
-          icon="🟢"
+          color="text-accent"
+          icon={<Download aria-hidden="true" className="size-4" />}
         />
         <StatCard
           label="TX Messages"
           value={formatNumber(stats.txCount)}
-          color="text-blue-400"
-          icon="🔵"
+          color="text-info"
+          icon={<Upload aria-hidden="true" className="size-4" />}
         />
         <StatCard
           label="Errors"
           value={formatNumber(stats.errorCount)}
-          color="text-red-400"
-          icon="❌"
+          color="text-danger"
+          icon={<CircleAlert aria-hidden="true" className="size-4" />}
         />
         <StatCard
           label="Total"
           value={formatNumber(totalMessages)}
-          color="text-white"
-          icon="📦"
+          color="text-ink"
+          icon={<Package aria-hidden="true" className="size-4" />}
         />
       </div>
 
       {/* Performance Metrics */}
-      <div className="border-t border-gray-700 pt-3 space-y-2">
+      <div className="border-t border-line pt-3 space-y-2">
         <MetricRow
           label="Message Rate"
           value={formatRate(stats.messagesPerSecond)}
-          color="text-yellow-400"
+          color="text-warn"
         />
         <MetricRow
           label="Bus Load"
           value={formatPercentage(stats.busLoad)}
           color={
             stats.busLoad > 80
-              ? "text-red-400"
+              ? "text-danger"
               : stats.busLoad > 50
-                ? "text-yellow-400"
-                : "text-green-400"
+                ? "text-warn"
+                : "text-accent"
           }
         />
         <MetricRow
           label="Uptime"
           value={formatDuration(stats.uptime)}
-          color="text-gray-400"
+          color="text-ink-muted"
         />
         <MetricRow
           label="Unique IDs"
           value={stats.perIdStats.size.toString()}
-          color="text-cyan-400"
+          color="text-info"
         />
       </div>
 
       {/* Top CAN IDs */}
       {topIds.length > 0 && (
-        <div className="border-t border-gray-700 pt-3">
-          <h3 className="text-sm font-semibold text-gray-300 mb-2">
-            Top CAN IDs
-          </h3>
+        <div className="border-t border-line pt-3">
+          <h3 className="text-sm font-semibold text-ink mb-2">Top CAN IDs</h3>
           <div className="space-y-1 max-h-64 overflow-y-auto">
             {topIds.map((idStat) => {
               const percentage = (idStat.count / totalMessages) * 100;
               return (
                 <div
                   key={idStat.canId}
-                  className="flex items-center justify-between p-2 bg-gray-950 rounded border border-gray-700 text-xs"
+                  className="flex items-center justify-between p-2 bg-surface-2 rounded-control border border-line text-xs"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-green-400 font-semibold">
+                    <span className="font-mono text-accent font-semibold">
                       0x
                       {idStat.canId.toString(16).toUpperCase().padStart(3, "0")}
                     </span>
-                    <span className="text-gray-500">({idStat.canId})</span>
+                    <span className="text-ink-faint">({idStat.canId})</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-gray-300">
+                    <span className="text-ink">
                       {formatNumber(idStat.count)}
                     </span>
-                    <span className="text-gray-500 w-12 text-right">
+                    <span className="text-ink-faint w-12 text-right">
                       {percentage.toFixed(1)}%
                     </span>
-                    <span className="text-yellow-400 w-16 text-right">
+                    <span className="text-warn w-16 text-right">
                       {idStat.frequency.toFixed(1)} msg/s
                     </span>
                   </div>
@@ -136,7 +142,7 @@ export default function StatsPanel({ stats, onExport }: StatsPanelProps) {
           </div>
 
           {stats.perIdStats.size > 10 && (
-            <p className="text-xs text-gray-500 mt-2 text-center">
+            <p className="text-xs text-ink-faint mt-2 text-center">
               +{stats.perIdStats.size - 10} more IDs
             </p>
           )}
@@ -145,7 +151,7 @@ export default function StatsPanel({ stats, onExport }: StatsPanelProps) {
 
       {/* Empty State */}
       {totalMessages === 0 && (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-ink-faint">
           <p>No messages captured yet</p>
           <p className="text-sm mt-1">
             Statistics will appear once messages are received
@@ -163,15 +169,15 @@ interface StatCardProps {
   label: string;
   value: string;
   color: string;
-  icon: string;
+  icon: React.ReactNode;
 }
 
 function StatCard({ label, value, color, icon }: StatCardProps) {
   return (
-    <div className="bg-gray-950 border border-gray-700 rounded p-3">
+    <div className="bg-surface-2 border border-line rounded-control p-3">
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-sm">{icon}</span>
-        <span className="text-xs text-gray-400">{label}</span>
+        <span className={color}>{icon}</span>
+        <span className="text-xs text-ink-muted">{label}</span>
       </div>
       <div className={`text-xl font-bold ${color}`}>{value}</div>
     </div>
@@ -190,7 +196,7 @@ interface MetricRowProps {
 function MetricRow({ label, value, color }: MetricRowProps) {
   return (
     <div className="flex items-center justify-between text-sm">
-      <span className="text-gray-400">{label}</span>
+      <span className="text-ink-muted">{label}</span>
       <span className={`font-semibold ${color}`}>{value}</span>
     </div>
   );

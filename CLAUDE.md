@@ -60,13 +60,25 @@ cargo fmt --check
 | `apps/battleforge` | `/tools/battleforge` | 5566 |
 | `apps/battlemagic` | `/tools/battlemagic` | 5567 |
 
-Each tool app sets `output: 'export'` and a production-only `basePath`/`assetPrefix` of `/tools/<app>` in `next.config.js`, so asset and link paths work unprefixed in dev but are prefixed in production. A new tool app needs: that config, an entry in `scripts/dev.js` ports, the app list in `deploy.yml`, and a card in `apps/web/src/app/tools/page.tsx`. Wire Wizard is the exception: it is a library (`packages/wire-wizard`) rendered inside the web app at `/tools/wire-wizard`.
+Each tool app sets `output: 'export'` and a production-only `basePath`/`assetPrefix` of `/tools/<app>` in `next.config.js`, so asset and link paths work unprefixed in dev but are prefixed in production. A new tool app needs: that config wrapped in `withBattleUi` (see Shared UI below), an entry in `scripts/dev.js` ports, the app list in `deploy.yml`, and a card in `apps/web/src/app/tools/page.tsx`. Wire Wizard is the exception: it is a library (`packages/wire-wizard`) rendered inside the web app at `/tools/wire-wizard`.
 
 ### Shared packages
 
 - `packages/eslint-config` — flat config shared by all apps (`next.mjs`) and libraries (`library.mjs`). Rules that commonly bite: `no-explicit-any`, `react-hooks/exhaustive-deps`, `no-unused-vars` (prefix with `_` to mark intentionally unused). If a rule must be broken, use a targeted `eslint-disable-next-line ... -- reason`, not a config change.
-- `packages/tsconfig`, `packages/tailwind-config` — shared TS and Tailwind bases.
+- `packages/tsconfig` — shared TS base.
+- `packages/ui` — the shared theme and components; see Shared UI below.
 - `packages/utils` — shared TS utilities; `packages/battleterm` — Web Serial terminal component consumed by `apps/battleterm` (built with `tsc` to `dist/`).
+
+### Shared UI (`packages/ui`)
+
+Every app takes its look from `@battlewithbytes/ui`, consumed as TypeScript source (no build step; `withBattleUi` adds it to `transpilePackages`), so each static export still bundles its own copy. `packages/ui/README.md` lists the tokens and components.
+
+- An app's `next.config.js` ends in `module.exports = withBattleUi(nextConfig)` (from `@battlewithbytes/ui/next-config`). That stamps `NEXT_PUBLIC_BWB_VERSION/COMMIT/BUILT` (the pushed `v*` tag on a release build, `git describe` otherwise), plus the base path and the main site's origin.
+- An app's `globals.css` starts with `@import "tailwindcss"; @import "@battlewithbytes/ui/theme.css";`. Tailwind is v4, configured in CSS: there are no `tailwind.config.*` files, and colours come from the theme tokens (`bg-surface`, `text-ink-muted`, `border-line`, `text-accent`, …), not from Tailwind's grey/green palette or hex literals.
+- The root layout puts `bwbFontClassName` (from `@battlewithbytes/ui/fonts`) on `<html>`, and every tool renders `AppHeader` at the top and `AppFooter` at the bottom; the footer shows the release version.
+- New UI uses the shared `Button`, `IconButton`, `Dialog`, `Menu`, `Tooltip`, `Field`/`Input`/`Select`/`Checkbox`, `Panel`, `Badge` and lucide icons, not hand-rolled equivalents or emoji. Apps still carry older global rules for bare `a`/`button`/`input`, scoped with `:where(:not([data-ui]))`; shared components set `data-ui` to opt out. Delete an app's legacy rules once nothing in it depends on them.
+- A key listener on `window` or `document` starts with `if (shortcutBlocked(e)) return;` (from `@battlewithbytes/ui`): keys pressed inside a modal `Dialog` still reach the page, so an unguarded shortcut acts on whatever is behind it. Inside a `Dialog`, mark the field to focus with `data-autofocus`; React's `autoFocus` does nothing there.
+- `packages/wire-wizard` is publishable and must not depend on `packages/ui`: it reads the same tokens as CSS variables with fallbacks (`src/components/ui/theme.ts`) and the web app draws the header and footer around it.
 
 ### WASM pipeline
 

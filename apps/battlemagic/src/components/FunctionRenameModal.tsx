@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Button, Dialog } from "@battlewithbytes/ui";
 
 interface FunctionRenameModalProps {
   isOpen: boolean;
@@ -18,22 +19,15 @@ export default function FunctionRenameModal({
   onClose,
   currentName,
 }: FunctionRenameModalProps) {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 p-4 rounded-lg">
-        <h3 className="text-white mb-2">Rename Function</h3>
-        <p className="text-gray-400 text-sm">Current: {currentName}</p>
-        <div className="flex gap-2 mt-4">
-          <button
-            onClick={onClose}
-            className="px-3 py-1 bg-gray-600 text-white rounded"
-          >
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title="Rename function"
+      size="sm"
+      footer={<Button onClick={onClose}>Cancel</Button>}
+    >
+      <p className="text-sm text-ink-muted">Current: {currentName}</p>
+    </Dialog>
   );
 }

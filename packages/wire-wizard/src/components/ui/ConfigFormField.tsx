@@ -1,6 +1,8 @@
 import React from 'react';
 import type { ConfigField } from '../../lib/component-library';
 import { ArrayConfigField } from './ArrayConfigField';
+import { FieldLabel, SelectInput, TextInput } from './primitives';
+import { theme } from './theme';
 
 export type ConfigPrimitiveValue = string | number | boolean;
 export type ConfigFieldValue = ConfigPrimitiveValue | ConfigPrimitiveValue[];
@@ -26,6 +28,8 @@ export const ConfigFormField: React.FC<ConfigFormFieldProps> = ({
   onChange,
   syncValue,
 }) => {
+  const controlId = React.useId();
+
   const renderInput = () => {
     switch (fieldSchema.type) {
       case 'array':
@@ -41,37 +45,32 @@ export const ConfigFormField: React.FC<ConfigFormFieldProps> = ({
 
       case 'number':
         return (
-          <input
+          <TextInput
+            id={controlId}
             type="number"
             value={String(value ?? fieldSchema.default)}
             onChange={(e) => onChange(parseFloat(e.target.value))}
             min={fieldSchema.min}
             max={fieldSchema.max}
             step={fieldSchema.step || 1}
-            style={inputStyle}
           />
         );
 
       case 'color':
         return (
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <input
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <TextInput
               type="color"
+              aria-label={`${fieldSchema.label} picker`}
               value={String(value ?? fieldSchema.default)}
               onChange={(e) => onChange(e.target.value)}
-              style={{
-                width: '60px',
-                height: '36px',
-                border: '1px solid #333',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}
             />
-            <input
+            <TextInput
+              id={controlId}
               type="text"
               value={String(value ?? fieldSchema.default)}
               onChange={(e) => onChange(e.target.value)}
-              style={{ ...inputStyle, flex: 1 }}
+              style={{ flex: 1 }}
             />
           </div>
         );
@@ -84,70 +83,61 @@ export const ConfigFormField: React.FC<ConfigFormFieldProps> = ({
           ? fieldSchema.options.every((o) => typeof o.value === 'number')
           : false;
         return (
-          <select
+          <SelectInput
+            id={controlId}
             value={String(value ?? fieldSchema.default)}
             onChange={(e) => {
               const raw = e.target.value;
               onChange(optionsAreNumeric ? Number(raw) : raw);
             }}
-            style={{ ...inputStyle, cursor: 'pointer' }}
           >
             {fieldSchema.options?.map((option) => (
               <option key={String(option.value)} value={String(option.value)}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectInput>
         );
       }
 
       case 'boolean':
         return (
-          <select
+          <SelectInput
+            id={controlId}
             value={String(value ?? fieldSchema.default)}
             onChange={(e) => onChange(e.target.value === 'true')}
-            style={{ ...inputStyle, cursor: 'pointer' }}
           >
             <option value="true">Yes</option>
             <option value="false">No</option>
-          </select>
+          </SelectInput>
         );
 
       case 'string':
       default:
         return (
-          <input
+          <TextInput
+            id={controlId}
             type="text"
             value={String(value ?? fieldSchema.default ?? '')}
             onChange={(e) => onChange(e.target.value)}
-            style={inputStyle}
           />
         );
     }
   };
 
   return (
-    <div style={{ marginBottom: '20px' }}>
-      <label
-        style={{
-          display: 'block',
-          marginBottom: '8px',
-          color: '#00ffa0',
-          fontSize: '13px',
-          fontWeight: 'bold',
-          fontFamily: 'monospace',
-        }}
-      >
+    <div style={{ marginBottom: 16 }}>
+      <FieldLabel htmlFor={fieldSchema.type === 'array' ? undefined : controlId}>
         {fieldSchema.label}
-      </label>
+      </FieldLabel>
       {renderInput()}
       {fieldSchema.description && (
         <div
           style={{
-            marginTop: '6px',
-            color: '#888',
-            fontSize: '11px',
-            lineHeight: '1.4',
+            marginTop: 6,
+            color: theme.inkFaint,
+            fontSize: 11,
+            lineHeight: 1.4,
           }}
         >
           {fieldSchema.description}
@@ -155,15 +145,4 @@ export const ConfigFormField: React.FC<ConfigFormFieldProps> = ({
       )}
     </div>
   );
-};
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '8px 12px',
-  background: '#1a1a1a',
-  border: '1px solid #333',
-  borderRadius: '4px',
-  color: '#fff',
-  fontSize: '14px',
-  fontFamily: 'monospace',
 };

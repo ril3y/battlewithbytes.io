@@ -1,6 +1,8 @@
 import React from 'react';
 import type { PinNumberingMode, PinoutLayout } from '../../lib/core/types';
 import { defaultPinoutLayout } from '../../lib/pinout/pinoutLayout';
+import { SelectInput, TextInput } from '../ui/primitives';
+import { theme } from '../ui/theme';
 
 interface LayoutControlsProps {
   pinCount: number;
@@ -20,23 +22,6 @@ const NUMBERING: { value: PinNumberingMode; label: string }[] = [
   { value: 'row-col', label: 'Row · Col' },
   { value: 'col-row', label: 'Col · Row' },
 ];
-
-const SELECT: React.CSSProperties = {
-  background: '#0a0a0a',
-  border: '1px solid #2a2a2a',
-  color: '#aaa',
-  padding: '2px 6px',
-  borderRadius: 3,
-  fontFamily: 'Roboto Mono, monospace',
-  fontSize: 10,
-  cursor: 'pointer',
-};
-
-const NUMINPUT: React.CSSProperties = {
-  ...SELECT,
-  width: 38,
-  textAlign: 'center',
-};
 
 /**
  * Per-side layout + numbering picker for a connector pinout. Writes to
@@ -75,52 +60,59 @@ export const LayoutControls: React.FC<LayoutControlsProps> = ({
         flexWrap: 'wrap',
         alignItems: 'center',
         gap: 6,
-        background: '#0a0a0a',
-        border: '1px solid #1a1a1a',
-        borderRadius: 4,
-        padding: '4px 6px',
+        background: theme.surface,
+        border: `1px solid ${theme.line}`,
+        borderRadius: theme.radiusControl,
+        padding: 4,
       }}
       onClick={(e) => e.stopPropagation()}
     >
-      <select
+      <SelectInput
+        controlSize="sm"
         value={shape}
         onChange={(e) => emit({ shape: e.target.value as PinoutLayout['shape'] })}
         title="Connector shape"
-        style={SELECT}
+        aria-label="Connector shape"
+        style={{ width: 96 }}
       >
         {SHAPES.map((s) => (
           <option key={s.value} value={s.value}>
-            ▦ {s.label}
+            {s.label}
           </option>
         ))}
-      </select>
+      </SelectInput>
 
       {shape === 'rectangle' && (
         <>
-          <input
+          <TextInput
+            controlSize="sm"
             type="number"
             min={1}
             max={20}
             value={rows}
             onChange={(e) => emit({ rows: Math.max(1, Math.min(20, (parseInt(e.target.value, 10) || 1))) })}
             title="Rows"
-            style={NUMINPUT}
+            aria-label="Rows"
+            style={{ width: 52, textAlign: 'center' }}
           />
-          <span style={{ color: '#444', fontSize: 10 }}>×</span>
-          <input
+          <span aria-hidden="true" style={{ color: theme.inkFaint, fontSize: 11 }}>×</span>
+          <TextInput
+            controlSize="sm"
             type="number"
             min={1}
             max={20}
             value={cols}
             onChange={(e) => emit({ cols: Math.max(1, Math.min(20, (parseInt(e.target.value, 10) || 1))) })}
             title="Columns"
-            style={NUMINPUT}
+            aria-label="Columns"
+            style={{ width: 52, textAlign: 'center' }}
           />
         </>
       )}
 
       {shape === 'circle' && (
-        <input
+        <TextInput
+          controlSize="sm"
           type="number"
           min={20}
           max={300}
@@ -128,22 +120,25 @@ export const LayoutControls: React.FC<LayoutControlsProps> = ({
           value={pinout?.ringRadius ?? Math.max(60, pinCount * 8)}
           onChange={(e) => emit({ ringRadius: Math.max(20, Math.min(300, (parseInt(e.target.value, 10) || 60))) })}
           title="Ring radius"
-          style={{ ...NUMINPUT, width: 50 }}
+          aria-label="Ring radius"
+          style={{ width: 64, textAlign: 'center' }}
         />
       )}
 
-      <select
+      <SelectInput
+        controlSize="sm"
         value={mode}
         onChange={(e) => emit({ numberingMode: e.target.value as PinNumberingMode })}
         title="Pin numbering mode"
-        style={SELECT}
+        aria-label="Pin numbering mode"
+        style={{ width: 120 }}
       >
         {NUMBERING.map((n) => (
           <option key={n.value} value={n.value}>
-            # {n.label}
+            {n.label}
           </option>
         ))}
-      </select>
+      </SelectInput>
     </div>
   );
 };

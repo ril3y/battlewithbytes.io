@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { Check, Copy } from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 import styles from "./InteractiveCodeBlock.module.css";
 import Prism from "prismjs";
 // Import Prism's line numbers plugin
@@ -349,8 +351,9 @@ const InteractiveCodeBlock: React.FC<InteractiveCodeBlockProps> = ({
 
           {/* Copy button */}
           {copySupported && (
-            <button
-              className={`${styles.copyButton} ${copySuccess ? styles.copySuccess : ""}`}
+            <Button
+              size="xs"
+              className="absolute right-2 top-2 z-10"
               onClick={() => {
                 try {
                   navigator.clipboard
@@ -368,13 +371,18 @@ const InteractiveCodeBlock: React.FC<InteractiveCodeBlockProps> = ({
                 }
               }}
             >
-              {copySuccess ? "✓ Copied!" : "Copy"}
-            </button>
+              {copySuccess ? (
+                <Check aria-hidden="true" className="size-3.5 text-accent" />
+              ) : (
+                <Copy aria-hidden="true" className="size-3.5" />
+              )}
+              {copySuccess ? "Copied" : "Copy"}
+            </Button>
           )}
 
           {/* Code block with syntax highlighting */}
           <pre
-            className={`${styles.codeBlock} language-${language} prism-code bg-gray-900 p-4 rounded-md overflow-x-auto font-mono text-sm ${showLineNumbers ? "line-numbers" : ""}`}
+            className={`${styles.codeBlock} language-${language} prism-code bg-surface p-4 rounded-md overflow-x-auto font-mono text-sm ${showLineNumbers ? "line-numbers" : ""}`}
             onMouseOver={handleHighlightHover}
             onMouseOut={() => setActiveTooltip(null)}
             data-start={lineRangeInfo?.start || 1}

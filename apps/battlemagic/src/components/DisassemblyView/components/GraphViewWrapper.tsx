@@ -27,30 +27,30 @@ export function GraphViewWrapper({
   return (
     <div className="flex-1 overflow-hidden">
       {!isConnected ? (
-        <div className="flex items-center justify-center h-full text-gray-400">
+        <div className="flex items-center justify-center h-full text-ink-muted">
           Connect to target to view control flow graph
         </div>
       ) : rawInstructions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-full text-gray-400">
+        <div className="flex flex-col items-center justify-center h-full text-ink-muted">
           <div className="text-lg mb-4">No Control Flow Graph</div>
           <div className="text-sm text-center mb-4 max-w-md">
             Load disassembly first:
             <ul className="mt-2 text-left list-disc list-inside">
               <li>
-                Switch to{" "}
-                <span className="text-blue-400 font-bold">Linear</span> view
+                Switch to <span className="text-info font-bold">Linear</span>{" "}
+                view
               </li>
               <li>
-                Click <span className="text-green-400 font-bold">Go to PC</span>{" "}
-                to load instructions
+                Click <span className="text-accent font-bold">Go to PC</span> to
+                load instructions
               </li>
               <li>
-                Return to <span className="text-blue-400 font-bold">Graph</span>{" "}
+                Return to <span className="text-info font-bold">Graph</span>{" "}
                 view
               </li>
             </ul>
           </div>
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-ink-faint">
             {programCounter !== undefined &&
               `PC is at 0x${programCounter.toString(16).toUpperCase()}`}
           </div>

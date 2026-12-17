@@ -9,6 +9,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { ChevronRight } from "lucide-react";
 
 /**
  * Context menu item definition
@@ -207,9 +208,9 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
           <div
             className={`
             flex items-center justify-between px-3 py-2 text-sm
-            ${item.disabled ? "text-gray-500 cursor-not-allowed" : "text-gray-200 cursor-pointer"}
-            ${isSelected && !item.disabled ? "bg-blue-600" : ""}
-            ${!item.disabled && !isSelected ? "hover:bg-gray-700" : ""}
+            ${item.disabled ? "text-ink-faint cursor-not-allowed" : "text-ink cursor-pointer"}
+            ${isSelected && !item.disabled ? "bg-surface-3" : ""}
+            ${!item.disabled && !isSelected ? "hover:bg-surface-3" : ""}
             transition-colors
           `}
             onClick={() => handleItemClick(item)}
@@ -223,12 +224,17 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
             </div>
             <div className="flex items-center gap-2 ml-4">
               {item.shortcut && (
-                <span className="text-xs text-gray-400">{item.shortcut}</span>
+                <span className="text-xs text-ink-muted">{item.shortcut}</span>
               )}
-              {hasSubmenu && <span className="text-gray-400">▶</span>}
+              {hasSubmenu && (
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-3.5 text-ink-muted"
+                />
+              )}
             </div>
           </div>
-          {item.separator && <div className="border-t border-gray-700 my-1" />}
+          {item.separator && <div className="border-t border-line my-1" />}
           {hasSubmenu && activeSubmenu === index && item.submenu && (
             <ContextMenu
               x={position.x + 200}
@@ -249,7 +255,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
     <div
       ref={menuRef}
       className={`
-        fixed bg-gray-800 border border-gray-600 rounded shadow-lg
+        fixed bg-surface border border-line-strong rounded-panel
         min-w-[180px] py-1 ${className}
       `}
       style={{

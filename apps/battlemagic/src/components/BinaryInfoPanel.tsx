@@ -10,11 +10,17 @@
 
 import React, { useState, useMemo, useCallback } from "react";
 import {
-  BinaryInfo,
-  VectorInfo,
-  Architecture,
-  VectorType,
-} from "../lib/binary/types";
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  Circle,
+  Copy,
+  Cpu,
+  Eye,
+  TriangleAlert,
+} from "lucide-react";
+import { Button, Input } from "@battlewithbytes/ui";
+import { BinaryInfo, VectorInfo, VectorType } from "../lib/binary/types";
 import { ContextMenu } from "./ContextMenu";
 
 /**
@@ -111,25 +117,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
       case "trap":
         return "text-purple-500";
       default:
-        return "text-gray-500";
-    }
-  }, []);
-
-  /**
-   * Get architecture icon
-   */
-  const getArchitectureIcon = useCallback((arch: Architecture): string => {
-    switch (arch) {
-      case "ARM":
-        return "🔧";
-      case "MIPS":
-        return "⚙️";
-      case "RISCV":
-        return "🚀";
-      case "X86":
-        return "💻";
-      default:
-        return "❓";
+        return "text-ink-faint";
     }
   }, []);
 
@@ -151,45 +139,52 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
 
   if (!binaryInfo) {
     return (
-      <div className={`bg-gray-800 text-gray-300 p-4 rounded ${className}`}>
-        <p className="text-center text-gray-500">No binary loaded</p>
+      <div className={`bg-surface text-ink p-4 rounded ${className}`}>
+        <p className="text-center text-ink-faint">No binary loaded</p>
       </div>
     );
   }
 
   return (
-    <div className={`bg-gray-800 text-gray-300 overflow-auto ${className}`}>
+    <div className={`bg-surface text-ink overflow-auto ${className}`}>
       {/* Header */}
-      <div className="border-b border-gray-700 p-4">
+      <div className="border-b border-line p-4">
         <h2 className="text-lg font-semibold flex items-center gap-2">
-          <span>{getArchitectureIcon(binaryInfo.architecture)}</span>
-          Binary Information
+          <Cpu aria-hidden="true" className="size-5" />
+          Binary information
         </h2>
       </div>
 
       {/* Overview Section */}
-      <div className="border-b border-gray-700">
-        <button
+      <div className="border-b border-line">
+        <Button
+          variant="ghost"
+          block
+          className="!h-9 !justify-between !rounded-none !px-4 text-sm"
+          aria-expanded={expandedSections.has("overview")}
           onClick={() => toggleSection("overview")}
-          className="w-full px-4 py-2 flex items-center justify-between hover:bg-gray-700 transition-colors"
         >
-          <span className="font-medium">Overview</span>
-          <span>{expandedSections.has("overview") ? "▼" : "▶"}</span>
-        </button>
+          <span className="font-medium">Overview</span>{" "}
+          {expandedSections.has("overview") ? (
+            <ChevronDown aria-hidden="true" />
+          ) : (
+            <ChevronRight aria-hidden="true" />
+          )}
+        </Button>
         {expandedSections.has("overview") && (
           <div className="px-4 py-2 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-400">Architecture:</span>
+              <span className="text-ink-muted">Architecture:</span>
               <span className="font-mono">{binaryInfo.architecture}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Format:</span>
+              <span className="text-ink-muted">Format:</span>
               <span className="font-mono">{binaryInfo.metadata.format}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Entry Point:</span>
+              <span className="text-ink-muted">Entry Point:</span>
               <span
-                className="font-mono text-blue-400 cursor-pointer hover:underline"
+                className="font-mono text-info cursor-pointer hover:underline"
                 onClick={() => onJumpToAddress?.(binaryInfo.entryPoint)}
               >
                 {formatAddress(binaryInfo.entryPoint)}
@@ -197,21 +192,21 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
             </div>
             {binaryInfo.stackPointer && (
               <div className="flex justify-between">
-                <span className="text-gray-400">Stack Pointer:</span>
+                <span className="text-ink-muted">Stack Pointer:</span>
                 <span className="font-mono">
                   {formatAddress(binaryInfo.stackPointer)}
                 </span>
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-gray-400">File Size:</span>
+              <span className="text-ink-muted">File Size:</span>
               <span className="font-mono">
                 {formatSize(binaryInfo.metadata.fileSize)}
               </span>
             </div>
             {binaryInfo.metadata.endianness && (
               <div className="flex justify-between">
-                <span className="text-gray-400">Endianness:</span>
+                <span className="text-ink-muted">Endianness:</span>
                 <span className="font-mono">
                   {binaryInfo.metadata.endianness === "little"
                     ? "Little Endian"
@@ -222,7 +217,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
             {binaryInfo.metadata.architectureMetadata?.arch === "ARM" && (
               <>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">ARM Version:</span>
+                  <span className="text-ink-muted">ARM Version:</span>
                   <span className="font-mono">
                     {
                       binaryInfo.metadata.architectureMetadata.specific
@@ -233,7 +228,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                 {binaryInfo.metadata.architectureMetadata.specific
                   .processorType && (
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Processor:</span>
+                    <span className="text-ink-muted">Processor:</span>
                     <span className="font-mono">
                       {
                         binaryInfo.metadata.architectureMetadata.specific
@@ -249,36 +244,45 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
       </div>
 
       {/* Vector Table Section */}
-      <div className="border-b border-gray-700">
-        <button
+      <div className="border-b border-line">
+        <Button
+          variant="ghost"
+          block
+          className="!h-9 !justify-between !rounded-none !px-4 text-sm"
+          aria-expanded={expandedSections.has("vectors")}
           onClick={() => toggleSection("vectors")}
-          className="w-full px-4 py-2 flex items-center justify-between hover:bg-gray-700 transition-colors"
         >
           <span className="font-medium">
             Vector Table ({binaryInfo.vectors.length} entries)
-          </span>
-          <span>{expandedSections.has("vectors") ? "▼" : "▶"}</span>
-        </button>
+          </span>{" "}
+          {expandedSections.has("vectors") ? (
+            <ChevronDown aria-hidden="true" />
+          ) : (
+            <ChevronRight aria-hidden="true" />
+          )}
+        </Button>
         {expandedSections.has("vectors") && (
           <div className="px-4 py-2">
             {/* Search bar */}
-            <input
+            <Input
+              controlSize="sm"
               type="text"
+              aria-label="Search vectors"
               placeholder="Search vectors..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-2 py-1 mb-2 bg-gray-700 border border-gray-600 rounded text-sm"
+              className="mb-2"
             />
 
             {/* Vector list */}
             <div className="space-y-1 max-h-64 overflow-y-auto">
               {filteredVectors.length === 0 ? (
-                <p className="text-gray-500 text-sm">No vectors found</p>
+                <p className="text-ink-faint text-sm">No vectors found</p>
               ) : (
                 filteredVectors.map((vector, idx) => (
                   <div
                     key={idx}
-                    className="text-sm hover:bg-gray-700 px-2 py-1 rounded cursor-pointer"
+                    className="text-sm hover:bg-surface-2 px-2 py-1 rounded cursor-pointer"
                     onContextMenu={(e) => {
                       e.preventDefault();
                       setSelectedVector(vector);
@@ -286,7 +290,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-gray-500 font-mono w-8">
+                        <span className="text-ink-faint font-mono w-8">
                           {vector.index}:
                         </span>
                         <span
@@ -296,14 +300,14 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-4 text-xs">
-                        <span className="font-mono text-gray-400">
+                        <span className="font-mono text-ink-muted">
                           @{formatAddress(vector.address)}
                         </span>
-                        <span className="font-mono text-blue-400">
+                        <span className="font-mono text-info">
                           →{formatAddress(vector.handlerAddress)}
                         </span>
                         {!vector.enabled && (
-                          <span className="text-red-400">disabled</span>
+                          <span className="text-danger">disabled</span>
                         )}
                       </div>
                     </div>
@@ -316,34 +320,41 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
       </div>
 
       {/* Sections */}
-      <div className="border-b border-gray-700">
-        <button
+      <div className="border-b border-line">
+        <Button
+          variant="ghost"
+          block
+          className="!h-9 !justify-between !rounded-none !px-4 text-sm"
+          aria-expanded={expandedSections.has("sections")}
           onClick={() => toggleSection("sections")}
-          className="w-full px-4 py-2 flex items-center justify-between hover:bg-gray-700 transition-colors"
         >
           <span className="font-medium">
             Sections ({binaryInfo.sections.length})
-          </span>
-          <span>{expandedSections.has("sections") ? "▼" : "▶"}</span>
-        </button>
+          </span>{" "}
+          {expandedSections.has("sections") ? (
+            <ChevronDown aria-hidden="true" />
+          ) : (
+            <ChevronRight aria-hidden="true" />
+          )}
+        </Button>
         {expandedSections.has("sections") && (
           <div className="px-4 py-2">
             <div className="space-y-1 max-h-48 overflow-y-auto">
               {binaryInfo.sections.map((section, idx) => (
                 <div
                   key={idx}
-                  className="text-sm hover:bg-gray-700 px-2 py-1 rounded"
+                  className="text-sm hover:bg-surface-2 px-2 py-1 rounded"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-medium">
                       {section.name}
                     </span>
                     <div className="flex items-center gap-4 text-xs">
-                      <span className="text-gray-400">{section.type}</span>
-                      <span className="font-mono text-gray-400">
+                      <span className="text-ink-muted">{section.type}</span>
+                      <span className="font-mono text-ink-muted">
                         {formatAddress(section.address)}
                       </span>
-                      <span className="text-gray-500">
+                      <span className="text-ink-faint">
                         {formatSize(section.size)}
                       </span>
                     </div>
@@ -357,23 +368,30 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
 
       {/* Memory Map */}
       {binaryInfo.memoryMap && binaryInfo.memoryMap.length > 0 && (
-        <div className="border-b border-gray-700">
-          <button
+        <div className="border-b border-line">
+          <Button
+            variant="ghost"
+            block
+            className="!h-9 !justify-between !rounded-none !px-4 text-sm"
+            aria-expanded={expandedSections.has("memory")}
             onClick={() => toggleSection("memory")}
-            className="w-full px-4 py-2 flex items-center justify-between hover:bg-gray-700 transition-colors"
           >
             <span className="font-medium">
               Memory Map ({binaryInfo.memoryMap.length} regions)
-            </span>
-            <span>{expandedSections.has("memory") ? "▼" : "▶"}</span>
-          </button>
+            </span>{" "}
+            {expandedSections.has("memory") ? (
+              <ChevronDown aria-hidden="true" />
+            ) : (
+              <ChevronRight aria-hidden="true" />
+            )}
+          </Button>
           {expandedSections.has("memory") && (
             <div className="px-4 py-2">
               <div className="space-y-1 max-h-48 overflow-y-auto">
                 {binaryInfo.memoryMap.map((region, idx) => (
                   <div
                     key={idx}
-                    className="text-sm hover:bg-gray-700 px-2 py-1 rounded"
+                    className="text-sm hover:bg-surface-2 px-2 py-1 rounded"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{region.name}</span>
@@ -391,11 +409,11 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                         >
                           {region.type}
                         </span>
-                        <span className="font-mono text-gray-400">
+                        <span className="font-mono text-ink-muted">
                           {formatAddress(region.start)} -{" "}
                           {formatAddress(region.end)}
                         </span>
-                        <span className="text-gray-500">
+                        <span className="text-ink-faint">
                           {formatSize(region.size)}
                         </span>
                       </div>
@@ -410,30 +428,37 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
 
       {/* Symbols (if available) */}
       {binaryInfo.symbols && binaryInfo.symbols.length > 0 && (
-        <div className="border-b border-gray-700">
-          <button
+        <div className="border-b border-line">
+          <Button
+            variant="ghost"
+            block
+            className="!h-9 !justify-between !rounded-none !px-4 text-sm"
+            aria-expanded={expandedSections.has("symbols")}
             onClick={() => toggleSection("symbols")}
-            className="w-full px-4 py-2 flex items-center justify-between hover:bg-gray-700 transition-colors"
           >
             <span className="font-medium">
               Symbols ({binaryInfo.symbols.length})
-            </span>
-            <span>{expandedSections.has("symbols") ? "▼" : "▶"}</span>
-          </button>
+            </span>{" "}
+            {expandedSections.has("symbols") ? (
+              <ChevronDown aria-hidden="true" />
+            ) : (
+              <ChevronRight aria-hidden="true" />
+            )}
+          </Button>
           {expandedSections.has("symbols") && (
             <div className="px-4 py-2">
               <div className="space-y-1 max-h-64 overflow-y-auto">
                 {binaryInfo.symbols.slice(0, 100).map((symbol, idx) => (
                   <div
                     key={idx}
-                    className="text-sm hover:bg-gray-700 px-2 py-1 rounded"
+                    className="text-sm hover:bg-surface-2 px-2 py-1 rounded"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono">{symbol.name}</span>
                       <div className="flex items-center gap-4 text-xs">
-                        <span className="text-gray-400">{symbol.type}</span>
+                        <span className="text-ink-muted">{symbol.type}</span>
                         <span
-                          className="font-mono text-blue-400 cursor-pointer hover:underline"
+                          className="font-mono text-info cursor-pointer hover:underline"
                           onClick={() => onJumpToAddress?.(symbol.address)}
                         >
                           {formatAddress(symbol.address)}
@@ -450,21 +475,29 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
 
       {/* Warnings */}
       {binaryInfo.warnings && binaryInfo.warnings.length > 0 && (
-        <div className="border-b border-gray-700">
-          <button
+        <div className="border-b border-line">
+          <Button
+            variant="ghost"
+            block
+            className="!h-9 !justify-between !rounded-none !px-4 text-sm"
+            aria-expanded={expandedSections.has("warnings")}
             onClick={() => toggleSection("warnings")}
-            className="w-full px-4 py-2 flex items-center justify-between hover:bg-gray-700 transition-colors"
           >
-            <span className="font-medium text-yellow-500">
-              ⚠️ Warnings ({binaryInfo.warnings.length})
-            </span>
-            <span>{expandedSections.has("warnings") ? "▼" : "▶"}</span>
-          </button>
+            <span className="flex items-center gap-1.5 font-medium text-warn">
+              <TriangleAlert aria-hidden="true" />
+              Warnings ({binaryInfo.warnings.length})
+            </span>{" "}
+            {expandedSections.has("warnings") ? (
+              <ChevronDown aria-hidden="true" />
+            ) : (
+              <ChevronRight aria-hidden="true" />
+            )}
+          </Button>
           {expandedSections.has("warnings") && (
             <div className="px-4 py-2">
               <div className="space-y-1 max-h-32 overflow-y-auto">
                 {binaryInfo.warnings.map((warning, idx) => (
-                  <div key={idx} className="text-sm text-yellow-400 px-2 py-1">
+                  <div key={idx} className="text-sm text-warn px-2 py-1">
                     {warning}
                   </div>
                 ))}
@@ -488,7 +521,12 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                 }
                 setSelectedVector(null);
               },
-              icon: "🔴",
+              icon: (
+                <Circle
+                  aria-hidden="true"
+                  className="size-3.5 fill-current text-danger"
+                />
+              ),
             },
             {
               label: "Jump to handler",
@@ -498,7 +536,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                 }
                 setSelectedVector(null);
               },
-              icon: "➡️",
+              icon: <ArrowRight aria-hidden="true" className="size-3.5" />,
             },
             {
               label: "View in memory",
@@ -508,7 +546,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                 }
                 setSelectedVector(null);
               },
-              icon: "👁️",
+              icon: <Eye aria-hidden="true" className="size-3.5" />,
             },
             {
               label: "Copy address",
@@ -520,7 +558,7 @@ export const BinaryInfoPanel: React.FC<BinaryInfoPanelProps> = ({
                 }
                 setSelectedVector(null);
               },
-              icon: "📋",
+              icon: <Copy aria-hidden="true" className="size-3.5" />,
             },
           ]}
           onClose={() => setSelectedVector(null)}

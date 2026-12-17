@@ -1,7 +1,26 @@
 "use client";
 
 import { useMemo, useCallback, useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import {
+  ChevronDown,
+  ChevronRight,
+  Download,
+  FilePlus,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import {
+  Button,
+  Dialog,
+  IconButton,
+  Input,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+} from "@battlewithbytes/ui";
 import { Tree, NodeRendererProps, TreeApi, NodeApi } from "react-arborist";
 import { useVFS } from "../lib/vfs/VFSContext";
 import type { VFSNode } from "../lib/vfs/types";
@@ -114,8 +133,20 @@ function Node({ node, style, dragHandle }: NodeRendererProps<TreeNode>) {
     >
       {node.data.isFolder ? (
         <>
-          <span className="folder-arrow">{node.isOpen ? "▼" : "▶"}</span>
-          <span className="folder-icon">{node.isOpen ? "📂" : "📁"}</span>
+          <span className="folder-arrow">
+            {node.isOpen ? (
+              <ChevronDown aria-hidden="true" />
+            ) : (
+              <ChevronRight aria-hidden="true" />
+            )}
+          </span>
+          <span className="folder-icon">
+            {node.isOpen ? (
+              <FolderOpen aria-hidden="true" />
+            ) : (
+              <Folder aria-hidden="true" />
+            )}
+          </span>
         </>
       ) : (
         <span className="file-icon" style={{ background: icon?.bg }}>
@@ -133,21 +164,21 @@ function Node({ node, style, dragHandle }: NodeRendererProps<TreeNode>) {
           gap: 5px;
           padding: 3px 6px;
           cursor: pointer;
-          color: var(--foreground, #ededed);
+          color: var(--color-ink);
+          font-family: var(--font-mono);
           font-size: 0.8rem;
           user-select: none;
-          border-radius: 3px;
+          border-radius: var(--radius-control);
           margin: 1px 4px;
-          transition: background 0.15s;
         }
 
         .tree-node:hover {
-          background: rgba(0, 255, 157, 0.08);
+          background: var(--color-surface-2);
         }
 
         .tree-node.selected {
-          background: rgba(0, 136, 255, 0.25);
-          color: #fff;
+          background: var(--color-surface-3);
+          color: var(--color-ink);
         }
 
         .tree-node.modified .node-name {
@@ -159,14 +190,20 @@ function Node({ node, style, dragHandle }: NodeRendererProps<TreeNode>) {
         }
 
         .folder-arrow {
-          font-size: 0.6rem;
-          color: var(--accent-primary, #00ff9d);
-          width: 10px;
-          text-align: center;
+          display: inline-flex;
+          color: var(--color-accent);
+          width: 12px;
+        }
+
+        .folder-arrow :global(svg),
+        .folder-icon :global(svg) {
+          width: 12px;
+          height: 12px;
         }
 
         .folder-icon {
-          font-size: 0.8rem;
+          display: inline-flex;
+          color: var(--color-ink-muted);
         }
 
         .file-icon {
@@ -190,16 +227,16 @@ function Node({ node, style, dragHandle }: NodeRendererProps<TreeNode>) {
         .modified-dot {
           width: 6px;
           height: 6px;
-          background: var(--accent-primary, #00ff9d);
+          background: var(--color-accent);
           border-radius: 50%;
         }
 
         .readonly-badge {
           font-size: 0.6rem;
           padding: 1px 3px;
-          background: rgba(255, 255, 255, 0.1);
+          background: var(--color-surface-3);
           border-radius: 2px;
-          color: #888;
+          color: var(--color-ink-muted);
         }
       `}</style>
     </div>
@@ -250,98 +287,52 @@ function ContextMenu({
     <div
       ref={menuRef}
       className="context-menu"
-      style={{ left: state.x, top: state.y }}
+      style={{ position: "fixed", left: state.x, top: state.y, zIndex: 1000 }}
     >
-      <button className="menu-item" onClick={onNewFile}>
-        <span className="menu-icon">+</span> New File
-      </button>
-      <button className="menu-item" onClick={onNewFolder}>
-        <span className="menu-icon">📁</span> New Folder
-      </button>
-      {state.nodeId && (
-        <>
-          <div className="menu-divider" />
-          {!state.isFolder && (
-            <button className="menu-item" onClick={onDownload}>
-              <span className="menu-icon">⬇️</span> Download
-            </button>
-          )}
-          <button
-            className="menu-item"
-            onClick={onRename}
-            disabled={!state.isEditable}
-          >
-            <span className="menu-icon">✏️</span> Rename
-          </button>
-          <button
-            className="menu-item danger"
-            onClick={onDelete}
-            disabled={!state.isEditable}
-          >
-            <span className="menu-icon">🗑️</span> Delete
-          </button>
-        </>
-      )}
-
-      <style jsx>{`
-        .context-menu {
-          position: fixed;
-          background: #1a1a1a;
-          border: 1px solid #333;
-          border-radius: 6px;
-          padding: 4px;
-          min-width: 160px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-          z-index: 1000;
-        }
-
-        .menu-item {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          width: 100%;
-          padding: 8px 12px;
-          background: transparent;
-          border: none;
-          color: var(--foreground, #ededed);
-          font-size: 0.85rem;
-          cursor: pointer;
-          border-radius: 4px;
-          text-align: left;
-          transition: background 0.15s;
-        }
-
-        .menu-item:hover:not(:disabled) {
-          background: rgba(0, 255, 157, 0.15);
-        }
-
-        .menu-item:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
-        }
-
-        .menu-item.danger:hover:not(:disabled) {
-          background: rgba(255, 100, 100, 0.2);
-          color: #ff6b6b;
-        }
-
-        .menu-icon {
-          width: 16px;
-          text-align: center;
-          font-size: 0.8rem;
-        }
-
-        .menu-divider {
-          height: 1px;
-          background: #333;
-          margin: 4px 0;
-        }
-      `}</style>
+      <Menu>
+        <MenuItem icon={<FilePlus aria-hidden="true" />} onClick={onNewFile}>
+          New file
+        </MenuItem>
+        <MenuItem
+          icon={<FolderPlus aria-hidden="true" />}
+          onClick={onNewFolder}
+        >
+          New folder
+        </MenuItem>
+        {state.nodeId && (
+          <>
+            <MenuSeparator />
+            {!state.isFolder && (
+              <MenuItem
+                icon={<Download aria-hidden="true" />}
+                onClick={onDownload}
+              >
+                Download
+              </MenuItem>
+            )}
+            <MenuItem
+              icon={<Pencil aria-hidden="true" />}
+              onClick={onRename}
+              disabled={!state.isEditable}
+            >
+              Rename
+            </MenuItem>
+            <MenuItem
+              icon={<Trash2 aria-hidden="true" />}
+              tone="danger"
+              onClick={onDelete}
+              disabled={!state.isEditable}
+            >
+              Delete
+            </MenuItem>
+          </>
+        )}
+      </Menu>
     </div>
   );
 }
 
-// Input dialog for naming files/folders - uses portal to render at body level
+// Dialog for naming files/folders
 function NameInputDialog({
   isOpen,
   title,
@@ -358,12 +349,7 @@ function NameInputDialog({
   onCancel: () => void;
 }) {
   const [value, setValue] = useState(initialValue || "");
-  const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -378,116 +364,41 @@ function NameInputDialog({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && value.trim()) {
       onSubmit(value.trim());
-    } else if (e.key === "Escape") {
-      onCancel();
     }
   };
 
-  if (!isOpen || !mounted) return null;
-
-  const overlayStyle: React.CSSProperties = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: "100vw",
-    height: "100vh",
-    background: "rgba(0, 0, 0, 0.6)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 9999,
-  };
-
-  const dialogStyle: React.CSSProperties = {
-    background: "#1a1a1a",
-    border: "1px solid #333",
-    borderRadius: "8px",
-    padding: "20px",
-    width: "350px",
-    maxWidth: "90vw",
-    boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5)",
-  };
-
-  const titleStyle: React.CSSProperties = {
-    margin: "0 0 16px 0",
-    fontSize: "1rem",
-    color: "#fff",
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    background: "#0a0a0a",
-    border: "1px solid #444",
-    borderRadius: "4px",
-    color: "#ededed",
-    padding: "10px 12px",
-    fontSize: "0.9rem",
-    outline: "none",
-    marginBottom: "16px",
-    boxSizing: "border-box",
-  };
-
-  const buttonsStyle: React.CSSProperties = {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: "10px",
-  };
-
-  const cancelBtnStyle: React.CSSProperties = {
-    padding: "8px 16px",
-    borderRadius: "4px",
-    fontSize: "0.85rem",
-    cursor: "pointer",
-    background: "transparent",
-    border: "1px solid #444",
-    color: "#888",
-  };
-
-  const confirmBtnStyle: React.CSSProperties = {
-    padding: "8px 16px",
-    borderRadius: "4px",
-    fontSize: "0.85rem",
-    cursor: value.trim() ? "pointer" : "not-allowed",
-    background: "#00ff9d",
-    border: "none",
-    color: "#000",
-    fontWeight: 600,
-    opacity: value.trim() ? 1 : 0.5,
-  };
-
-  const dialogContent = (
-    <div style={overlayStyle} onClick={onCancel}>
-      <div style={dialogStyle} onClick={(e) => e.stopPropagation()}>
-        <h3 style={titleStyle}>{title}</h3>
-        <input
-          ref={inputRef}
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          style={inputStyle}
-        />
-        <div style={buttonsStyle}>
-          <button style={cancelBtnStyle} onClick={onCancel}>
+  return (
+    <Dialog
+      open={isOpen}
+      onClose={onCancel}
+      title={title}
+      size="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onCancel}>
             Cancel
-          </button>
-          <button
-            style={confirmBtnStyle}
+          </Button>
+          <Button
+            variant="primary"
             onClick={() => value.trim() && onSubmit(value.trim())}
             disabled={!value.trim()}
           >
             Create
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      <Input
+        ref={inputRef}
+        type="text"
+        aria-label={title}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+      />
+    </Dialog>
   );
-
-  // Use portal to render at body level, avoiding parent container constraints
-  return createPortal(dialogContent, document.body);
 }
 
 // Rename input component (inline) - Reserved for future use
@@ -518,24 +429,16 @@ function RenameInput({
   };
 
   return (
-    <input
+    <Input
       ref={inputRef}
       type="text"
+      controlSize="sm"
+      aria-label="Rename"
       value={value}
       onChange={(e) => setValue(e.target.value)}
       onKeyDown={handleKeyDown}
       onBlur={() => onSubmit(value)}
       className="rename-input"
-      style={{
-        background: "#0a0a0a",
-        border: "1px solid var(--accent-primary, #00ff9d)",
-        borderRadius: "3px",
-        color: "var(--foreground, #ededed)",
-        padding: "4px 8px",
-        fontSize: "0.85rem",
-        width: "100%",
-        outline: "none",
-      }}
     />
   );
 }
@@ -765,9 +668,18 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
       const file = getFile(contextMenu.nodeId);
       if (file) {
         const content = file.content;
-        const blob = content instanceof Uint8Array
-          ? new Blob([content.buffer.slice(content.byteOffset, content.byteOffset + content.byteLength) as ArrayBuffer], { type: "application/octet-stream" })
-          : new Blob([content], { type: "text/plain" });
+        const blob =
+          content instanceof Uint8Array
+            ? new Blob(
+                [
+                  content.buffer.slice(
+                    content.byteOffset,
+                    content.byteOffset + content.byteLength,
+                  ) as ArrayBuffer,
+                ],
+                { type: "application/octet-stream" },
+              )
+            : new Blob([content], { type: "text/plain" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -815,8 +727,9 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
       <div className="explorer-header">
         <span className="explorer-title">Explorer</span>
         <div className="explorer-actions">
-          <button
-            className="explorer-action-btn"
+          <IconButton
+            label="New file"
+            size="xs"
             onClick={() => {
               const parentPath = state.selectedPath
                 ? findNodeInTree(treeData, state.selectedPath)?.isFolder
@@ -825,12 +738,13 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
                 : "/src";
               setNewFileDialog({ open: true, parentPath });
             }}
-            title={`New File in ${newFileDialog.parentPath}`}
+            title={`New file in ${newFileDialog.parentPath}`}
           >
-            +
-          </button>
-          <button
-            className="explorer-action-btn"
+            <FilePlus aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            label="New folder"
+            size="xs"
             onClick={() => {
               const parentPath = state.selectedPath
                 ? findNodeInTree(treeData, state.selectedPath)?.isFolder
@@ -839,10 +753,10 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
                 : "/";
               setNewFolderDialog({ open: true, parentPath });
             }}
-            title={`New Folder in ${newFolderDialog.parentPath}`}
+            title={`New folder in ${newFolderDialog.parentPath}`}
           >
-            +D
-          </button>
+            <FolderPlus aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
 
@@ -883,7 +797,7 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
       {/* New File Dialog */}
       <NameInputDialog
         isOpen={newFileDialog.open}
-        title={`New File in ${newFileDialog.parentPath}`}
+        title={`New file in ${newFileDialog.parentPath}`}
         placeholder="filename.c"
         onSubmit={handleNewFileCreate}
         onCancel={() => setNewFileDialog({ open: false, parentPath: "/src" })}
@@ -892,7 +806,7 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
       {/* New Folder Dialog */}
       <NameInputDialog
         isOpen={newFolderDialog.open}
-        title={`New Folder in ${newFolderDialog.parentPath}`}
+        title={`New folder in ${newFolderDialog.parentPath}`}
         placeholder="folder-name"
         onSubmit={handleNewFolderCreate}
         onCancel={() => setNewFolderDialog({ open: false, parentPath: "/" })}
@@ -900,9 +814,9 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
 
       <style jsx>{`
         .file-explorer {
-          background: var(--background, #0a0a0a);
-          border: 1px solid #333;
-          border-radius: 8px;
+          background: var(--color-ground);
+          border: 1px solid var(--color-line);
+          border-radius: var(--radius-panel);
           height: 100%;
           display: flex;
           flex-direction: column;
@@ -914,39 +828,20 @@ export function FileExplorer({ onFileSelect }: FileExplorerProps) {
           justify-content: space-between;
           align-items: center;
           padding: 10px 12px;
-          border-bottom: 1px solid #333;
-          background: #111;
+          border-bottom: 1px solid var(--color-line);
+          background: var(--color-surface);
         }
 
         .explorer-title {
+          font-family: var(--font-mono);
           font-weight: 600;
-          color: var(--foreground, #ededed);
-          font-size: 0.9rem;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
+          color: var(--color-ink);
+          font-size: 0.85rem;
         }
 
         .explorer-actions {
           display: flex;
           gap: 4px;
-        }
-
-        .explorer-action-btn {
-          background: transparent;
-          border: 1px solid #444;
-          color: #888;
-          padding: 4px 10px;
-          border-radius: 4px;
-          cursor: pointer;
-          font-size: 0.75rem;
-          font-family: monospace;
-          transition: all 0.15s;
-        }
-
-        .explorer-action-btn:hover {
-          background: rgba(0, 255, 157, 0.1);
-          color: var(--accent-primary, #00ff9d);
-          border-color: var(--accent-primary, #00ff9d);
         }
 
         .explorer-tree {

@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback, createContext, useContext } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  createContext,
+  useContext,
+} from "react";
+import { Check, Info, TriangleAlert, X, OctagonAlert } from "lucide-react";
+import { Button, IconButton } from "@battlewithbytes/ui";
 
 export type ToastType = "info" | "success" | "warning" | "error";
 
@@ -59,24 +67,20 @@ function ToastContainer({
   onDismiss: (id: string) => void;
 }) {
   return (
-    <div
-      style={{
-        position: "fixed",
-        bottom: "20px",
-        right: "20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "10px",
-        zIndex: 10000,
-        maxWidth: "400px",
-      }}
-    >
+    <div className="fixed bottom-5 right-5 z-[10000] flex max-w-[400px] flex-col gap-2.5">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
       ))}
     </div>
   );
 }
+
+const TONES = {
+  info: { border: "border-info", text: "text-info", Icon: Info },
+  success: { border: "border-accent", text: "text-accent", Icon: Check },
+  warning: { border: "border-warn", text: "text-warn", Icon: TriangleAlert },
+  error: { border: "border-danger", text: "text-danger", Icon: OctagonAlert },
+} as const;
 
 function ToastItem({
   toast,
@@ -94,122 +98,42 @@ function ToastItem({
     }
   }, [toast.id, toast.duration, onDismiss]);
 
-  const colors = {
-    info: { bg: "#1e3a5f", border: "#0ea5e9", icon: "i" },
-    success: { bg: "#14532d", border: "#22c55e", icon: "✓" },
-    warning: { bg: "#713f12", border: "#f59e0b", icon: "!" },
-    error: { bg: "#7f1d1d", border: "#ef4444", icon: "✕" },
-  };
-
-  const { bg, border, icon } = colors[toast.type];
+  const { border, text, Icon } = TONES[toast.type];
 
   return (
     <div
-      style={{
-        backgroundColor: bg,
-        border: `1px solid ${border}`,
-        borderRadius: "8px",
-        padding: "12px 16px",
-        boxShadow: "0 4px 20px rgba(0, 0, 0, 0.4)",
-        display: "flex",
-        gap: "12px",
-        alignItems: "flex-start",
-        animation: "slideIn 0.3s ease",
-      }}
+      role={toast.type === "error" ? "alert" : "status"}
+      className={`flex items-start gap-3 rounded-panel border bg-surface px-4 py-3 ${border}`}
     >
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-      `}</style>
+      <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${text}`} />
 
-      {/* Icon */}
-      <span
-        style={{
-          width: "24px",
-          height: "24px",
-          borderRadius: "50%",
-          backgroundColor: border,
-          color: "#000",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: "14px",
-          fontWeight: "bold",
-          flexShrink: 0,
-        }}
-      >
-        {icon}
-      </span>
-
-      {/* Content */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            fontWeight: 600,
-            fontSize: "14px",
-            color: "#fff",
-            marginBottom: toast.message ? "4px" : 0,
-          }}
-        >
+      <div className="min-w-0 flex-1">
+        <div className="font-mono text-sm font-semibold text-ink">
           {toast.title}
         </div>
         {toast.message && (
-          <div
-            style={{
-              fontSize: "13px",
-              color: "rgba(255, 255, 255, 0.8)",
-              lineHeight: 1.4,
-            }}
-          >
+          <div className="mt-1 text-xs leading-snug text-ink-muted">
             {toast.message}
           </div>
         )}
         {toast.action && (
-          <button
+          <Button
+            size="xs"
+            variant="secondary"
+            className="mt-2"
             onClick={() => {
               toast.action!.onClick();
               onDismiss(toast.id);
             }}
-            style={{
-              marginTop: "8px",
-              padding: "4px 12px",
-              backgroundColor: border,
-              border: "none",
-              borderRadius: "4px",
-              color: "#000",
-              fontSize: "12px",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
           >
             {toast.action.label}
-          </button>
+          </Button>
         )}
       </div>
 
-      {/* Dismiss button */}
-      <button
-        onClick={() => onDismiss(toast.id)}
-        style={{
-          background: "none",
-          border: "none",
-          color: "rgba(255, 255, 255, 0.6)",
-          cursor: "pointer",
-          padding: "4px",
-          fontSize: "16px",
-          lineHeight: 1,
-        }}
-      >
-        ✕
-      </button>
+      <IconButton label="Dismiss" size="xs" onClick={() => onDismiss(toast.id)}>
+        <X aria-hidden="true" />
+      </IconButton>
     </div>
   );
 }

@@ -8,6 +8,8 @@
  */
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { Copy, Download } from "lucide-react";
+import { Button, Checkbox, Input } from "@battlewithbytes/ui";
 import type { DisassembledInstruction } from "../lib/disasm/types";
 
 interface DisassemblyPanelProps {
@@ -46,13 +48,18 @@ interface ElfParseResult {
 
 function parseElf(data: Uint8Array): ElfParseResult {
   // Check ELF magic
-  if (data[0] !== 0x7f || data[1] !== 0x45 || data[2] !== 0x4c || data[3] !== 0x46) {
+  if (
+    data[0] !== 0x7f ||
+    data[1] !== 0x45 ||
+    data[2] !== 0x4c ||
+    data[3] !== 0x46
+  ) {
     return {
       textSection: null,
       entryPoint: 0,
       isThumb: true,
       architecture: "unknown",
-      error: "Not a valid ELF file (invalid magic bytes)"
+      error: "Not a valid ELF file (invalid magic bytes)",
     };
   }
 
@@ -67,7 +74,8 @@ function parseElf(data: Uint8Array): ElfParseResult {
       entryPoint: 0,
       isThumb: true,
       architecture: "unknown",
-      error: "64-bit ELF files are not supported. Please use a 32-bit ARM binary."
+      error:
+        "64-bit ELF files are not supported. Please use a 32-bit ARM binary.",
     };
   }
 
@@ -78,7 +86,8 @@ function parseElf(data: Uint8Array): ElfParseResult {
       entryPoint: 0,
       isThumb: true,
       architecture: "unknown",
-      error: "Big-endian ELF files are not supported. Please use a little-endian binary."
+      error:
+        "Big-endian ELF files are not supported. Please use a little-endian binary.",
     };
   }
 
@@ -108,7 +117,7 @@ function parseElf(data: Uint8Array): ElfParseResult {
         entryPoint: 0,
         isThumb: true,
         architecture: "unknown",
-        error: `Unsupported architecture (e_machine=${e_machine}). Only ARM (40), RISC-V (243), and Xtensa (94) are supported.`
+        error: `Unsupported architecture (e_machine=${e_machine}). Only ARM (40), RISC-V (243), and Xtensa (94) are supported.`,
       };
   }
 
@@ -164,7 +173,9 @@ function parseElf(data: Uint8Array): ElfParseResult {
     if (name === ".text" && section.size > 0) {
       // Verify section is executable
       if (!(section.flags & SHF_EXECINSTR)) {
-        console.warn("[DisassemblyPanel] .text section found but not marked as executable");
+        console.warn(
+          "[DisassemblyPanel] .text section found but not marked as executable",
+        );
       }
       return {
         textSection: {
@@ -208,7 +219,8 @@ function getInstructionColor(mnemonic: string): string {
   // Move operations
   if (mnem.includes("mov")) return "text-green-400";
   // System instructions
-  if (mnem === "svc" || mnem === "bkpt" || mnem === "udf") return "text-red-400";
+  if (mnem === "svc" || mnem === "bkpt" || mnem === "udf")
+    return "text-red-400";
   // NOP
   if (mnem === "nop") return "text-gray-500";
 
@@ -229,8 +241,14 @@ function formatBytes(bytes: Uint8Array): string {
 const ROW_HEIGHT = 20;
 const BUFFER_ROWS = 20;
 
-export function DisassemblyPanel({ data, filename, onOpenWasmTools }: DisassemblyPanelProps) {
-  const [instructions, setInstructions] = useState<DisassembledInstruction[]>([]);
+export function DisassemblyPanel({
+  data,
+  filename,
+  onOpenWasmTools,
+}: DisassemblyPanelProps) {
+  const [instructions, setInstructions] = useState<DisassembledInstruction[]>(
+    [],
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [baseAddress, setBaseAddress] = useState(0);
@@ -248,7 +266,7 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
     // Extract ArrayBuffer from Uint8Array (handles views correctly)
     const arrayBuffer = data.buffer.slice(
       data.byteOffset,
-      data.byteOffset + data.byteLength
+      data.byteOffset + data.byteLength,
     ) as ArrayBuffer;
     const blob = new Blob([arrayBuffer], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
@@ -311,7 +329,9 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
 
         if (!elfResult.textSection) {
           // If not ELF or no .text, try disassembling as raw binary from start
-          setError("Could not find .text section in ELF. Showing raw binary disassembly.");
+          setError(
+            "Could not find .text section in ELF. Showing raw binary disassembly.",
+          );
           // For raw binary, assume it starts at 0x08000000 (common for STM32)
           setBaseAddress(0x08000000);
         } else {
@@ -322,7 +342,8 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
         const startAddr = elfResult.textSection?.address || 0x08000000;
 
         // Dynamically import Capstone loader
-        const { createDisassemblerFactory } = await import("../lib/disasm/CapstoneLoader");
+        const { createDisassemblerFactory } =
+          await import("../lib/disasm/CapstoneLoader");
 
         const factory = await createDisassemblerFactory({
           onProgress: (p) => console.log("[Disasm]", p.message),
@@ -335,8 +356,12 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
         switch (elfResult.architecture) {
           case "arm":
             // Use Thumb mode if detected from entry point, otherwise default to Thumb for Cortex-M
-            disasm = elfResult.isThumb ? factory.createArmThumb() : factory.createArm();
-            console.log(`[Disasm] Using ARM ${elfResult.isThumb ? "Thumb" : "ARM"} mode`);
+            disasm = elfResult.isThumb
+              ? factory.createArmThumb()
+              : factory.createArm();
+            console.log(
+              `[Disasm] Using ARM ${elfResult.isThumb ? "Thumb" : "ARM"} mode`,
+            );
             break;
           case "riscv":
             disasm = factory.createRiscv32();
@@ -344,13 +369,17 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
             break;
           case "xtensa":
             // Xtensa not yet supported in Capstone - fall back to ARM Thumb
-            console.warn("[Disasm] Xtensa architecture not yet supported, falling back to ARM Thumb");
+            console.warn(
+              "[Disasm] Xtensa architecture not yet supported, falling back to ARM Thumb",
+            );
             disasm = factory.createArmThumb();
             break;
           default:
             // Default to ARM Thumb for raw binaries (most common for embedded)
             disasm = factory.createArmThumb();
-            console.log("[Disasm] Unknown architecture, defaulting to ARM Thumb");
+            console.log(
+              "[Disasm] Unknown architecture, defaulting to ARM Thumb",
+            );
         }
 
         if (cancelled) return;
@@ -407,8 +436,12 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
 
   // Calculate visible rows
   const visibleRange = useMemo(() => {
-    const startRow = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - BUFFER_ROWS);
-    const visibleRows = Math.ceil(containerHeight / ROW_HEIGHT) + BUFFER_ROWS * 2;
+    const startRow = Math.max(
+      0,
+      Math.floor(scrollTop / ROW_HEIGHT) - BUFFER_ROWS,
+    );
+    const visibleRows =
+      Math.ceil(containerHeight / ROW_HEIGHT) + BUFFER_ROWS * 2;
     const endRow = Math.min(instructions.length, startRow + visibleRows);
     return { startRow, endRow };
   }, [scrollTop, containerHeight, instructions.length]);
@@ -417,9 +450,9 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
 
   if (isLoading) {
     return (
-      <div className="h-full flex items-center justify-center bg-[#0a0a0a] text-gray-400">
+      <div className="h-full flex items-center justify-center bg-ground text-ink-muted">
         <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-2 border-green-500 border-t-transparent rounded-full mx-auto mb-4" />
+          <div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full mx-auto mb-4" />
           <p>Loading Capstone disassembler...</p>
         </div>
       </div>
@@ -428,27 +461,25 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
 
   if (error && instructions.length === 0) {
     // Check if error is related to missing Capstone
-    const isCapstoneError = error.includes("Capstone") || error.includes("Failed to load");
+    const isCapstoneError =
+      error.includes("Capstone") || error.includes("Failed to load");
 
     return (
-      <div className="h-full flex items-center justify-center bg-[#0a0a0a] text-red-400">
+      <div className="h-full flex items-center justify-center bg-ground text-danger">
         <div className="text-center max-w-md">
           <p className="text-lg mb-2">Disassembly Error</p>
-          <p className="text-sm text-gray-400">{error}</p>
+          <p className="text-sm text-ink-muted">{error}</p>
           {isCapstoneError && onOpenWasmTools ? (
             <div className="mt-4">
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-ink-faint mb-3">
                 The Capstone disassembler needs to be installed.
               </p>
-              <button
-                onClick={onOpenWasmTools}
-                className="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded text-sm transition-colors"
-              >
-                Open WASM Tools to Install
-              </button>
+              <Button variant="primary" onClick={onOpenWasmTools}>
+                Open WASM tools to install
+              </Button>
             </div>
           ) : (
-            <p className="text-xs text-gray-500 mt-4">
+            <p className="text-xs text-ink-faint mt-4">
               Make sure Capstone is installed via WASM Tools.
             </p>
           )}
@@ -458,83 +489,74 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
   }
 
   return (
-    <div className="h-full flex flex-col bg-[#0a0a0a] text-gray-200 font-mono text-xs">
+    <div className="h-full flex flex-col bg-ground text-ink font-mono text-xs">
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 bg-[#111] border-b border-gray-800 flex-wrap gap-2">
+      <div className="flex items-center justify-between px-3 py-2 bg-surface border-b border-line flex-wrap gap-2">
         <div className="flex items-center gap-4">
-          {filename && <span className="text-green-400">{filename}</span>}
-          <span className="text-gray-500">
+          {filename && <span className="text-accent">{filename}</span>}
+          <span className="text-ink-muted">
             {instructions.length.toLocaleString()} instructions
           </span>
-          <span className="text-gray-500">
+          <span className="text-ink-muted">
             {formatAddress(baseAddress)} - {formatAddress(endAddress)}
           </span>
-          <span className="text-gray-600 text-[10px]">
+          <span className="text-ink-faint text-[10px]">
             ({(endAddress - baseAddress).toLocaleString()} bytes)
           </span>
         </div>
         <div className="flex items-center gap-3">
           {/* Go to address */}
           <div className="flex items-center gap-1">
-            <input
+            <Input
+              controlSize="sm"
               type="text"
+              aria-label="Go to address"
               placeholder="Go to 0x..."
               value={gotoAddress}
               onChange={(e) => setGotoAddress(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleGotoAddress()}
-              className="w-28 px-2 py-1 bg-[#1a1a1a] border border-gray-700 rounded text-gray-300 text-xs focus:border-green-500 focus:outline-none"
+              className="w-28"
             />
-            <button
-              onClick={handleGotoAddress}
-              className="px-2 py-1 bg-[#222] border border-gray-600 rounded text-gray-400 text-xs hover:bg-[#333] hover:text-green-400"
-            >
+            <Button size="sm" variant="ghost" onClick={handleGotoAddress}>
               Go
-            </button>
+            </Button>
           </div>
           {/* Show bytes toggle */}
-          <label className="flex items-center gap-1 text-gray-400 cursor-pointer text-xs">
-            <input
-              type="checkbox"
-              checked={showBytes}
-              onChange={(e) => setShowBytes(e.target.checked)}
-              className="accent-green-500"
-            />
-            Bytes
-          </label>
+          <Checkbox
+            label="Bytes"
+            className="text-xs"
+            checked={showBytes}
+            onChange={(e) => setShowBytes(e.target.checked)}
+          />
           {/* Copy disassembly button */}
-          <button
+          <Button
+            size="sm"
+            variant="ghost"
             onClick={handleCopyDisassembly}
-            className="flex items-center gap-1 px-2 py-1 bg-[#222] border border-gray-600 rounded text-gray-400 text-xs hover:bg-[#333] hover:text-green-400"
             title="Copy disassembly to clipboard"
+            icon={<Copy aria-hidden="true" />}
           >
-            <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-            </svg>
             {copyStatus === "copied" ? "Copied!" : "Copy"}
-          </button>
+          </Button>
           {/* Download button */}
-          <button
+          <Button
+            size="sm"
+            variant="ghost"
             onClick={handleDownload}
-            className="flex items-center gap-1 px-2 py-1 bg-[#222] border border-gray-600 rounded text-gray-400 text-xs hover:bg-[#333] hover:text-green-400"
             title="Download ELF file"
+            icon={<Download aria-hidden="true" />}
           >
-            <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-            </svg>
             Download
-          </button>
+          </Button>
         </div>
       </div>
 
       {error && (
-        <div className="px-3 py-1 bg-yellow-900/30 text-yellow-400 text-xs">
-          {error}
-        </div>
+        <div className="px-3 py-1 bg-surface-2 text-warn text-xs">{error}</div>
       )}
 
       {/* Column headers */}
-      <div className="flex px-3 py-1 bg-[#151515] border-b border-gray-800 text-gray-500 text-[10px] uppercase tracking-wide">
+      <div className="flex px-3 py-1 bg-surface-2 border-b border-line text-ink-faint text-[10px] uppercase tracking-wide">
         <span className="w-24 shrink-0">Address</span>
         {showBytes && <span className="w-28 shrink-0">Bytes</span>}
         <span className="w-16 shrink-0">Mnemonic</span>
@@ -548,50 +570,54 @@ export function DisassemblyPanel({ data, filename, onOpenWasmTools }: Disassembl
         onScroll={handleScroll}
       >
         <div style={{ height: totalHeight, position: "relative" }}>
-          {instructions.slice(visibleRange.startRow, visibleRange.endRow).map((inst, i) => {
-            const rowIndex = visibleRange.startRow + i;
-            return (
-              <div
-                key={rowIndex}
-                className="flex px-3 hover:bg-gray-800/50"
-                style={{
-                  position: "absolute",
-                  top: rowIndex * ROW_HEIGHT,
-                  left: 0,
-                  right: 0,
-                  height: ROW_HEIGHT,
-                  lineHeight: `${ROW_HEIGHT}px`,
-                }}
-              >
-                {/* Address */}
-                <span className="w-24 shrink-0 text-gray-500">
-                  {formatAddress(inst.address)}
-                </span>
-
-                {/* Bytes */}
-                {showBytes && (
-                  <span className="w-28 shrink-0 text-gray-600 truncate">
-                    {formatBytes(inst.bytes)}
+          {instructions
+            .slice(visibleRange.startRow, visibleRange.endRow)
+            .map((inst, i) => {
+              const rowIndex = visibleRange.startRow + i;
+              return (
+                <div
+                  key={rowIndex}
+                  className="flex px-3 hover:bg-surface-2"
+                  style={{
+                    position: "absolute",
+                    top: rowIndex * ROW_HEIGHT,
+                    left: 0,
+                    right: 0,
+                    height: ROW_HEIGHT,
+                    lineHeight: `${ROW_HEIGHT}px`,
+                  }}
+                >
+                  {/* Address */}
+                  <span className="w-24 shrink-0 text-ink-faint">
+                    {formatAddress(inst.address)}
                   </span>
-                )}
 
-                {/* Mnemonic */}
-                <span className={`w-16 shrink-0 ${getInstructionColor(inst.mnemonic)}`}>
-                  {inst.mnemonic}
-                </span>
+                  {/* Bytes */}
+                  {showBytes && (
+                    <span className="w-28 shrink-0 text-ink-faint truncate">
+                      {formatBytes(inst.bytes)}
+                    </span>
+                  )}
 
-                {/* Operands */}
-                <span className={getInstructionColor(inst.mnemonic)}>
-                  {inst.opStr}
-                </span>
-              </div>
-            );
-          })}
+                  {/* Mnemonic */}
+                  <span
+                    className={`w-16 shrink-0 ${getInstructionColor(inst.mnemonic)}`}
+                  >
+                    {inst.mnemonic}
+                  </span>
+
+                  {/* Operands */}
+                  <span className={getInstructionColor(inst.mnemonic)}>
+                    {inst.opStr}
+                  </span>
+                </div>
+              );
+            })}
         </div>
       </div>
 
       {/* Footer status */}
-      <div className="px-3 py-1 bg-[#111] border-t border-gray-800 text-gray-500 text-[10px]">
+      <div className="px-3 py-1 bg-surface border-t border-line text-ink-faint text-[10px]">
         Disassembled with Capstone 5.0.3 (ARM/Thumb mode)
       </div>
     </div>

@@ -1,3 +1,5 @@
+const { withBattleUi } = require('@battlewithbytes/ui/next-config');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'export',
@@ -6,4 +8,4 @@ const nextConfig = {
   transpilePackages: ['@battlewithbytes/battleterm'],
 };
 
-module.exports = nextConfig;
+module.exports = withBattleUi(nextConfig);

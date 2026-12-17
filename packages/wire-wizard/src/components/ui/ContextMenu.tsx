@@ -1,5 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { WireGauge } from '../../lib/core/types';
+import {
+  CopyIcon,
+  FieldLabel,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  SelectInput,
+  SettingsIcon,
+  TrashIcon,
+} from './primitives';
+import { theme } from './theme';
 
 interface ContextMenuProps {
   contextMenu: {
@@ -34,6 +45,24 @@ interface ContextMenuProps {
   currentWireLayer?: 'top' | 'bottom' | null;
 }
 
+const DropdownRow: React.FC<{ label: string; children: React.ReactElement<{ id?: string }> }> = ({
+  label,
+  children,
+}) => (
+  <div
+    style={{ padding: '6px 12px', display: 'flex', alignItems: 'center', gap: 8 }}
+    onClick={(e) => e.stopPropagation()}
+  >
+    <FieldLabel
+      htmlFor={`ww-ctx-${label}`}
+      style={{ margin: 0, minWidth: 44, fontSize: 11, color: theme.inkMuted }}
+    >
+      {label}
+    </FieldLabel>
+    {React.cloneElement(children, { id: `ww-ctx-${label}` })}
+  </div>
+);
+
 export const ContextMenu: React.FC<ContextMenuProps> = ({
   contextMenu,
   onClose,
@@ -56,60 +85,22 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   currentGauge = null,
   currentWireLayer = null,
 }) => {
-  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-
   if (!contextMenu) return null;
 
-  const itemStyle = (key: string, color: string, withBorder = true): React.CSSProperties => ({
-    padding: '10px 15px',
-    cursor: 'pointer',
-    background: hoveredItem === key ? '#2a2a2a' : '#1a1a1a',
-    color,
-    borderBottom: withBorder ? '1px solid #333' : 'none',
-    fontWeight: 'bold',
-  });
-
-  const dropdownRowStyle: React.CSSProperties = {
-    padding: '8px 15px',
-    background: '#1a1a1a',
-    borderBottom: '1px solid #333',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  };
-
-  const dropdownStyle: React.CSSProperties = {
-    flex: 1,
-    background: '#0a0a0a',
-    border: '1px solid #555',
-    color: '#fff',
-    padding: '4px 6px',
-    borderRadius: '3px',
-    fontSize: '11px',
-    fontFamily: 'monospace',
-    cursor: 'pointer',
-  };
-
-  const dropdownLabelStyle: React.CSSProperties = {
-    color: '#aaa',
-    fontSize: '10px',
-    minWidth: '40px',
+  const act = (fn: () => void) => () => {
+    fn();
+    onClose();
   };
 
   return (
-    <div
+    <Menu
+      aria-label={contextMenu.wireId ? 'Wire actions' : 'Block actions'}
       style={{
         position: 'fixed',
         left: contextMenu.x,
         top: contextMenu.y,
-        background: '#1a1a1a',
-        border: '2px solid #00ffa0',
-        borderRadius: '5px',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)',
         zIndex: 2000,
-        minWidth: '220px',
-        fontFamily: 'monospace',
-        fontSize: '11px',
+        minWidth: 220,
         overflow: 'hidden',
       }}
       onWheel={(e) => e.stopPropagation()}
@@ -117,57 +108,24 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
       {contextMenu.wireId && (
         <>
           {onOpenPinout && wireIsBusPort && (
-            <div
-              onClick={() => {
-                onOpenPinout(contextMenu.wireId!);
-                onClose();
-              }}
-              style={itemStyle('pinout', '#00aaff')}
-              onMouseEnter={() => setHoveredItem('pinout')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
-              View Pinout
-            </div>
+            <MenuItem onClick={act(() => onOpenPinout(contextMenu.wireId!))}>View pinout</MenuItem>
           )}
 
-          <div
-            onClick={() => {
-              onRemoveWire(contextMenu.wireId!);
-              onClose();
-            }}
-            style={itemStyle('delete', '#ff4444')}
-            onMouseEnter={() => setHoveredItem('delete')}
-            onMouseLeave={() => setHoveredItem(null)}
-          >
-            Delete Wire
-          </div>
-
           {onSelectNet && (
-            <div
-              onClick={() => {
-                onSelectNet(contextMenu.wireId!);
-                onClose();
-              }}
-              style={itemStyle('selectNet', '#00ffa0')}
-              onMouseEnter={() => setHoveredItem('selectNet')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
-              Select Whole Net
-            </div>
+            <MenuItem onClick={act(() => onSelectNet(contextMenu.wireId!))}>Select whole net</MenuItem>
           )}
 
           {/* Net dropdown */}
           {onSetNet && (
-            <div style={dropdownRowStyle} onClick={(e) => e.stopPropagation()}>
-              <span style={dropdownLabelStyle}>Net</span>
-              <select
+            <DropdownRow label="Net">
+              <SelectInput
+                controlSize="sm"
                 value={currentNet ?? ''}
                 onChange={(e) => {
                   const val = e.target.value;
                   onSetNet(contextMenu.wireId!, val === '' ? null : val);
                   onClose();
                 }}
-                style={dropdownStyle}
               >
                 <option value="">— None —</option>
                 {nets.map((n) => (
@@ -175,22 +133,21 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
                     {n.name}
                   </option>
                 ))}
-              </select>
-            </div>
+              </SelectInput>
+            </DropdownRow>
           )}
 
           {/* Gauge dropdown */}
           {onSetGauge && availableGauges.length > 0 && (
-            <div style={dropdownRowStyle} onClick={(e) => e.stopPropagation()}>
-              <span style={dropdownLabelStyle}>Gauge</span>
-              <select
+            <DropdownRow label="Gauge">
+              <SelectInput
+                controlSize="sm"
                 value={currentGauge ?? ''}
                 onChange={(e) => {
                   const val = e.target.value as WireGauge | '';
                   onSetGauge(contextMenu.wireId!, val === '' ? null : val);
                   onClose();
                 }}
-                style={dropdownStyle}
               >
                 <option value="">— Default —</option>
                 {availableGauges.map((g) => (
@@ -198,41 +155,34 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
                     {g}
                   </option>
                 ))}
-              </select>
-            </div>
+              </SelectInput>
+            </DropdownRow>
           )}
 
           {/* Wire layer override */}
           {onSetWireLayer && (
-            <div style={dropdownRowStyle} onClick={(e) => e.stopPropagation()}>
-              <span style={dropdownLabelStyle}>Layer</span>
-              <select
+            <DropdownRow label="Layer">
+              <SelectInput
+                controlSize="sm"
                 value={currentWireLayer ?? ''}
                 onChange={(e) => {
                   const val = e.target.value;
                   onSetWireLayer(contextMenu.wireId!, val === '' ? null : (val as 'top' | 'bottom'));
                   onClose();
                 }}
-                style={dropdownStyle}
               >
                 <option value="">— Auto (use blocks) —</option>
                 <option value="top">Always on top</option>
                 <option value="bottom">Always below</option>
-              </select>
-            </div>
+              </SelectInput>
+            </DropdownRow>
           )}
 
-          <div
-            onClick={() => {
-              onAddToBus(contextMenu.wireId!);
-              onClose();
-            }}
-            style={itemStyle('bus', '#00aaff', false)}
-            onMouseEnter={() => setHoveredItem('bus')}
-            onMouseLeave={() => setHoveredItem(null)}
-          >
-            Add to Bus
-          </div>
+          <MenuItem onClick={act(() => onAddToBus(contextMenu.wireId!))}>Add to bus</MenuItem>
+          <MenuSeparator />
+          <MenuItem tone="danger" icon={<TrashIcon />} onClick={act(() => onRemoveWire(contextMenu.wireId!))}>
+            Delete wire
+          </MenuItem>
         </>
       )}
 
@@ -240,72 +190,35 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
       {contextMenu.blockId && (
         <>
           {onConfigureBlock && contextMenu.isConfigurable && (
-            <div
-              onClick={() => {
-                onConfigureBlock(contextMenu.blockId!);
-                onClose();
-              }}
-              style={itemStyle('config', '#fff')}
-              onMouseEnter={() => setHoveredItem('config')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
-              Configure Component
-            </div>
+            <MenuItem icon={<SettingsIcon />} onClick={act(() => onConfigureBlock(contextMenu.blockId!))}>
+              Configure component
+            </MenuItem>
           )}
           {onDuplicateBlock && (
-            <div
-              onClick={() => {
-                onDuplicateBlock(contextMenu.blockId!);
-                onClose();
-              }}
-              style={itemStyle('duplicate', '#00ffa0')}
-              onMouseEnter={() => setHoveredItem('duplicate')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
+            <MenuItem icon={<CopyIcon />} onClick={act(() => onDuplicateBlock(contextMenu.blockId!))}>
               Duplicate
-            </div>
+            </MenuItem>
           )}
           {onMirrorBlockHorizontal && (
-            <div
-              onClick={() => {
-                onMirrorBlockHorizontal(contextMenu.blockId!);
-                onClose();
-              }}
-              style={itemStyle('mirrorH', '#fff')}
-              onMouseEnter={() => setHoveredItem('mirrorH')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
-              Mirror Horizontal
-            </div>
+            <MenuItem onClick={act(() => onMirrorBlockHorizontal(contextMenu.blockId!))}>
+              Mirror horizontal
+            </MenuItem>
           )}
           {onMirrorBlockVertical && (
-            <div
-              onClick={() => {
-                onMirrorBlockVertical(contextMenu.blockId!);
-                onClose();
-              }}
-              style={itemStyle('mirrorV', '#fff')}
-              onMouseEnter={() => setHoveredItem('mirrorV')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
-              Mirror Vertical
-            </div>
+            <MenuItem onClick={act(() => onMirrorBlockVertical(contextMenu.blockId!))}>
+              Mirror vertical
+            </MenuItem>
           )}
           {onRemoveBlock && (
-            <div
-              onClick={() => {
-                onRemoveBlock(contextMenu.blockId!);
-                onClose();
-              }}
-              style={itemStyle('deleteBlock', '#ff4444', false)}
-              onMouseEnter={() => setHoveredItem('deleteBlock')}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
-              Delete
-            </div>
+            <>
+              <MenuSeparator />
+              <MenuItem tone="danger" icon={<TrashIcon />} onClick={act(() => onRemoveBlock(contextMenu.blockId!))}>
+                Delete
+              </MenuItem>
+            </>
           )}
         </>
       )}
-    </div>
+    </Menu>
   );
 };

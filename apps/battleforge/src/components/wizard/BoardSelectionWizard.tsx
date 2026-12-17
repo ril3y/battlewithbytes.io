@@ -16,6 +16,8 @@ import { ExamplePicker } from "./ExamplePicker";
 import { ProjectDetailsForm } from "./ProjectDetailsForm";
 import { GitHubRegistryFetcher } from "../../lib/registry/GitHubRegistryFetcher";
 import { withBasePath } from "@battlewithbytes/utils";
+import { Loader2 } from "lucide-react";
+import { Button, Dialog } from "@battlewithbytes/ui";
 
 interface BoardSelectionWizardProps {
   isOpen: boolean;
@@ -58,7 +60,11 @@ export function BoardSelectionWizard({
       const fetcher = new GitHubRegistryFetcher();
       const registryData = await fetcher.fetchJson<{
         version: string;
-        platforms: Array<{ id: string; configPath: string; boardsPath: string }>;
+        platforms: Array<{
+          id: string;
+          configPath: string;
+          boardsPath: string;
+        }>;
       }>("registry.json");
 
       // Load platform.json for each platform to get display metadata
@@ -77,7 +83,9 @@ export function BoardSelectionWizard({
             // Load boards index to get board count
             let boardCount = 0;
             try {
-              const boardsData = await fetcher.fetchJson<{ boards?: unknown[] }>(p.boardsPath);
+              const boardsData = await fetcher.fetchJson<{
+                boards?: unknown[];
+              }>(p.boardsPath);
               boardCount = boardsData.boards?.length || 0;
             } catch {
               // Ignore board count errors
@@ -87,7 +95,9 @@ export function BoardSelectionWizard({
               id: p.id,
               name: config.name || p.id.toUpperCase(),
               description: config.description || "",
-              icon: withBasePath(`/images/platforms/${config.icon || p.id}.svg`),
+              icon: withBasePath(
+                `/images/platforms/${config.icon || p.id}.svg`,
+              ),
               color: config.color || "#333",
               supported: true,
               boardCount,
@@ -135,15 +145,13 @@ export function BoardSelectionWizard({
 
       // Transform boards from platform index
       const basePlatform = data.platform || platformId.split("-")[0];
-      const boardList: BoardIndexEntry[] = (data.boards || []).map(
-        (b) => ({
-          ...b,
-          // Add platform field from index data for filtering
-          platform: b.platform || basePlatform,
-          // Ensure path doesn't have 'boards/' prefix
-          path: b.path.replace(/^boards\//, ""),
-        }),
-      );
+      const boardList: BoardIndexEntry[] = (data.boards || []).map((b) => ({
+        ...b,
+        // Add platform field from index data for filtering
+        platform: b.platform || basePlatform,
+        // Ensure path doesn't have 'boards/' prefix
+        path: b.path.replace(/^boards\//, ""),
+      }));
 
       setBoards(boardList);
     } catch (e) {
@@ -203,14 +211,17 @@ export function BoardSelectionWizard({
     }));
   }, []);
 
-  const handleExampleSelect = useCallback((example: BoardExample | ProjectTemplate | null) => {
-    setState((prev) => ({
-      ...prev,
-      selectedExample: example,
-      projectName: example ? example.name : prev.projectName,
-      currentStep: "details",
-    }));
-  }, []);
+  const handleExampleSelect = useCallback(
+    (example: BoardExample | ProjectTemplate | null) => {
+      setState((prev) => ({
+        ...prev,
+        selectedExample: example,
+        projectName: example ? example.name : prev.projectName,
+        currentStep: "details",
+      }));
+    },
+    [],
+  );
 
   const handleBack = useCallback(() => {
     setState((prev) => {
@@ -315,7 +326,8 @@ int main(void) {
         familyId: board.chip.family,
         deviceId: board.chip.device,
         architecture: board.chip.architecture,
-        frameworkId: (state.selectedFramework as "native" | "arduino") || "native",
+        frameworkId:
+          (state.selectedFramework as "native" | "arduino") || "native",
       },
       files,
     };
@@ -343,8 +355,6 @@ int main(void) {
     onClose();
   };
 
-  if (!isOpen) return null;
-
   const currentStepIndex = WIZARD_STEPS.findIndex(
     (s) => s.key === state.currentStep,
   );
@@ -352,52 +362,110 @@ int main(void) {
   // but keep filter as safeguard - compare using base platform ID
   const basePlatformId = state.selectedPlatformId?.split("-")[0];
   const filteredBoards = boards.filter(
-    (b) => b.platform === basePlatformId || b.platform === state.selectedPlatformId,
+    (b) =>
+      b.platform === basePlatformId || b.platform === state.selectedPlatformId,
   );
 
   return (
-    <div className="wizard-overlay" onClick={handleClose}>
-      <div className="wizard-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="wizard-header">
-          <h2>Create New Project</h2>
-          <button className="close-btn" onClick={handleClose}>
-            ×
-          </button>
-        </div>
-
-        {/* Progress Steps */}
-        <div className="wizard-progress">
-          {WIZARD_STEPS.map((step, index) => (
-            <div
-              key={step.key}
-              className={`progress-step ${
-                index < currentStepIndex
-                  ? "completed"
-                  : index === currentStepIndex
-                    ? "active"
-                    : ""
-              }`}
+    <Dialog
+      open={isOpen}
+      onClose={handleClose}
+      title="Create new project"
+      size="xl"
+      flush
+      footer={
+        <>
+          {currentStepIndex > 0 && (
+            <Button
+              variant="secondary"
+              className="mr-auto"
+              onClick={handleBack}
             >
-              <div className="step-number">{step.number}</div>
-              <div className="step-label">{step.label}</div>
-            </div>
-          ))}
-        </div>
+              Back
+            </Button>
+          )}
+          <Button variant="secondary" onClick={handleClose}>
+            Cancel
+          </Button>
+          {state.currentStep === "details" && (
+            <Button
+              variant="primary"
+              onClick={handleCreateProject}
+              disabled={!state.projectName.trim()}
+            >
+              Create project
+            </Button>
+          )}
+        </>
+      }
+    >
+      <div className="flex min-h-full flex-col">
+        {/* Progress Steps */}
+        <ol className="flex flex-wrap items-center justify-center gap-2 border-b border-line bg-ground px-6 py-3">
+          {WIZARD_STEPS.map((step, index) => {
+            const done = index < currentStepIndex;
+            const active = index === currentStepIndex;
+            return (
+              <li
+                key={step.key}
+                aria-current={active ? "step" : undefined}
+                className={`flex items-center gap-2 rounded-control border px-3 py-1.5 font-mono ${
+                  active
+                    ? "border-accent bg-accent/10"
+                    : done
+                      ? "border-accent"
+                      : "border-line opacity-60"
+                }`}
+              >
+                <span
+                  className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
+                    active || done
+                      ? "bg-accent text-on-accent"
+                      : "bg-surface-3 text-ink-muted"
+                  }`}
+                >
+                  {step.number}
+                </span>
+                <span
+                  className={`text-xs font-medium ${
+                    active
+                      ? "text-accent"
+                      : done
+                        ? "text-ink"
+                        : "text-ink-muted"
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
 
         {/* Content */}
-        <div className="wizard-content">
+        <div className="relative min-h-[400px] flex-1 p-6">
           {(loading || loadingBoards) && (
-            <div className="loading-overlay">
-              <div className="spinner" />
+            <div
+              role="status"
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-ground/70 font-mono text-sm text-ink-muted"
+            >
+              <Loader2
+                aria-hidden="true"
+                className="size-8 animate-spin text-accent"
+              />
               <span>{loadingBoards ? "Loading boards..." : "Loading..."}</span>
             </div>
           )}
 
           {error && (
-            <div className="error-box">
+            <div
+              role="alert"
+              className="mb-4 flex items-center justify-between gap-3 rounded-control border border-danger/40 bg-danger/10 px-4 py-3 font-mono text-sm text-danger"
+            >
               <span>{error}</span>
-              <button onClick={loadRegistry}>Retry</button>
+              <Button variant="danger" size="sm" onClick={loadRegistry}>
+                Retry
+              </Button>
             </div>
           )}
 
@@ -448,273 +516,7 @@ int main(void) {
             />
           )}
         </div>
-
-        {/* Footer */}
-        <div className="wizard-footer">
-          {currentStepIndex > 0 && (
-            <button className="back-btn" onClick={handleBack}>
-              Back
-            </button>
-          )}
-          <button className="cancel-btn" onClick={handleClose}>
-            Cancel
-          </button>
-          {state.currentStep === "details" && (
-            <button
-              className="create-btn"
-              onClick={handleCreateProject}
-              disabled={!state.projectName.trim()}
-            >
-              Create Project
-            </button>
-          )}
-        </div>
       </div>
-
-      <style jsx>{`
-        .wizard-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(0, 0, 0, 0.85);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 1000;
-          backdrop-filter: blur(4px);
-        }
-
-        .wizard-modal {
-          background: #0d0d0d;
-          border: 1px solid #333;
-          border-radius: 12px;
-          width: 95%;
-          max-width: 900px;
-          max-height: 90vh;
-          display: flex;
-          flex-direction: column;
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-          overflow: hidden;
-        }
-
-        .wizard-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 18px 24px;
-          border-bottom: 1px solid #1a1a1a;
-          background: linear-gradient(180deg, #151515 0%, #0d0d0d 100%);
-        }
-
-        .wizard-header h2 {
-          margin: 0;
-          font-size: 1.15rem;
-          font-weight: 600;
-          color: #fff;
-        }
-
-        .close-btn {
-          background: transparent;
-          border: none;
-          color: #666;
-          font-size: 1.5rem;
-          cursor: pointer;
-          padding: 4px 8px;
-          line-height: 1;
-          transition: color 0.2s;
-        }
-
-        .close-btn:hover {
-          color: #fff;
-        }
-
-        .wizard-progress {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 16px 24px;
-          border-bottom: 1px solid #1a1a1a;
-          background: #0a0a0a;
-        }
-
-        .progress-step {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 8px 16px;
-          border-radius: 8px;
-          background: transparent;
-          border: 1px solid #333;
-          opacity: 0.5;
-          transition: all 0.2s;
-        }
-
-        .progress-step.active {
-          opacity: 1;
-          border-color: #00ff9d;
-          background: rgba(0, 255, 157, 0.1);
-        }
-
-        .progress-step.completed {
-          opacity: 1;
-          border-color: #00ff9d;
-        }
-
-        .step-number {
-          width: 24px;
-          height: 24px;
-          border-radius: 50%;
-          background: #333;
-          color: #888;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 0.8rem;
-          font-weight: 600;
-        }
-
-        .progress-step.active .step-number,
-        .progress-step.completed .step-number {
-          background: #00ff9d;
-          color: #000;
-        }
-
-        .step-label {
-          font-size: 0.85rem;
-          color: #888;
-          font-weight: 500;
-        }
-
-        .progress-step.active .step-label {
-          color: #00ff9d;
-        }
-
-        .progress-step.completed .step-label {
-          color: #fff;
-        }
-
-        .wizard-content {
-          flex: 1;
-          overflow-y: auto;
-          padding: 24px;
-          position: relative;
-          min-height: 400px;
-        }
-
-        .loading-overlay {
-          position: absolute;
-          inset: 0;
-          background: rgba(0, 0, 0, 0.7);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          z-index: 10;
-        }
-
-        .spinner {
-          width: 32px;
-          height: 32px;
-          border: 3px solid #333;
-          border-top-color: #00ff9d;
-          border-radius: 50%;
-          animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-          to {
-            transform: rotate(360deg);
-          }
-        }
-
-        .error-box {
-          padding: 12px 16px;
-          background: rgba(239, 68, 68, 0.1);
-          border: 1px solid rgba(239, 68, 68, 0.3);
-          border-radius: 8px;
-          color: #ef4444;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 16px;
-        }
-
-        .error-box button {
-          padding: 6px 12px;
-          background: transparent;
-          border: 1px solid #ef4444;
-          border-radius: 4px;
-          color: #ef4444;
-          cursor: pointer;
-        }
-
-        .wizard-footer {
-          display: flex;
-          justify-content: flex-end;
-          gap: 12px;
-          padding: 16px 24px;
-          border-top: 1px solid #1a1a1a;
-          background: #0a0a0a;
-        }
-
-        .back-btn {
-          margin-right: auto;
-          padding: 11px 24px;
-          border-radius: 8px;
-          font-size: 0.9rem;
-          font-weight: 600;
-          cursor: pointer;
-          background: transparent;
-          border: 1px solid #333;
-          color: #888;
-          transition: all 0.2s;
-        }
-
-        .back-btn:hover {
-          border-color: #555;
-          color: #fff;
-        }
-
-        .cancel-btn {
-          padding: 11px 24px;
-          border-radius: 8px;
-          font-size: 0.9rem;
-          font-weight: 600;
-          cursor: pointer;
-          background: transparent;
-          border: 1px solid #333;
-          color: #888;
-          transition: all 0.2s;
-        }
-
-        .cancel-btn:hover {
-          border-color: #555;
-          color: #fff;
-        }
-
-        .create-btn {
-          padding: 11px 24px;
-          border-radius: 8px;
-          font-size: 0.9rem;
-          font-weight: 600;
-          cursor: pointer;
-          background: linear-gradient(135deg, #0088ff 0%, #0066cc 100%);
-          border: none;
-          color: #fff;
-          transition: all 0.2s;
-        }
-
-        .create-btn:hover:not(:disabled) {
-          filter: brightness(1.1);
-          transform: translateY(-1px);
-        }
-
-        .create-btn:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
-        }
-      `}</style>
-    </div>
+    </Dialog>
   );
 }

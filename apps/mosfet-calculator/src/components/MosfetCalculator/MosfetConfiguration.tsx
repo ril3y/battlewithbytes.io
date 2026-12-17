@@ -8,7 +8,7 @@ import {
   getParameterWarning,
   getParameterTooltip,
 } from "@battlewithbytes/utils/inputUtils";
-import Tooltip from "@battlewithbytes/utils/Tooltip";
+import { Field, Input, Select, Tooltip } from "@battlewithbytes/ui";
 import mosfetData from "./mosfetData.json";
 
 interface MosfetPreset {
@@ -53,58 +53,55 @@ interface VoltageField {
 const CHANNEL_CONFIG: Record<
   ChannelType,
   {
-    heading: string;
     vthPlaceholder: string;
     vthHint?: string;
     fields: VoltageField[];
   }
 > = {
   "n-channel": {
-    heading: "N-Channel Configuration",
     vthPlaceholder: "Enter threshold voltage",
     fields: [
       {
         name: "vg",
-        label: "Gate Voltage (Vg)",
+        label: "Gate voltage (Vg)",
         placeholder: "Enter gate voltage",
       },
       {
         name: "vcc",
-        label: "Supply Voltage (Vcc)",
+        label: "Supply voltage (Vcc)",
         placeholder: "Enter supply voltage",
       },
       {
         name: "vs",
-        label: "Source Voltage (Vs)",
-        placeholder: "Usually 0V (ground)",
+        label: "Source voltage (Vs)",
+        placeholder: "Usually 0 V (ground)",
       },
       {
         name: "loadResistance",
-        label: "Load Resistance",
+        label: "Load resistance",
         placeholder: "Enter load resistance",
         siSuffixes: true,
       },
     ],
   },
   "p-channel": {
-    heading: "P-Channel Configuration",
-    vthPlaceholder: "e.g., -2 (MUST be negative)",
-    vthHint: "For P-Channel MOSFETs, Vth should be negative.",
+    vthPlaceholder: "e.g. -2 (must be negative)",
+    vthHint: "For a P-channel MOSFET, Vth is negative.",
     fields: [
       {
         name: "vg",
-        label: "Gate Voltage (Vg)",
+        label: "Gate voltage (Vg)",
         placeholder: "Enter gate voltage",
       },
       {
         name: "vs",
-        label: "Source Voltage (Vs - Connects to Supply)",
+        label: "Source voltage (Vs, connects to supply)",
         placeholder: "Enter voltage at Source (usually Vcc)",
         hint: "For high-side switching, Vs is typically connected to the positive supply (Vcc).",
       },
       {
         name: "loadResistance",
-        label: "Load Resistance",
+        label: "Load resistance",
         placeholder: "Enter load resistance",
         siSuffixes: true,
       },
@@ -174,137 +171,124 @@ export default function MosfetConfiguration({
     [mosfetDetails, onDetailsChange],
   );
 
-  const renderWarning = (name: string) =>
-    warnings[name] && (
-      <div className="text-yellow-400 text-sm mt-1">{warnings[name]}</div>
-    );
+  const SI_HINT = "Suffixes k, M, m and u/µ work.";
+
+  /** The line under a field: its warning if there is one, else its hint. */
+  const hintFor = (name: string, hint?: string) =>
+    warnings[name] ? <span className="text-warn">{warnings[name]}</span> : hint;
 
   const renderVoltageFields = () =>
     config.fields.map((field) => (
-      <div key={field.name}>
-        <label className="mosfet-label">{field.label}</label>
-        <Tooltip text={getParameterTooltip(field.name)}>
-          <input
+      <Field
+        key={field.name}
+        label={field.label}
+        hint={hintFor(
+          field.name,
+          [field.hint, field.siSuffixes ? SI_HINT : undefined]
+            .filter(Boolean)
+            .join(" ") || undefined,
+        )}
+      >
+        <Tooltip block text={getParameterTooltip(field.name)}>
+          <Input
             type="text"
+            inputMode={field.siSuffixes ? "text" : "decimal"}
             name={field.name}
-            className="mosfet-input"
             value={inputValues[field.name]}
             onChange={handleInputChange}
             placeholder={field.placeholder}
           />
         </Tooltip>
-        {field.siSuffixes && (
-          <small className="text-gray-400 block mt-1">Use k, M, m, u/µ</small>
-        )}
-        {field.hint && (
-          <small className="text-gray-400 block mt-1">{field.hint}</small>
-        )}
-        {renderWarning(field.name)}
-      </div>
+      </Field>
     ));
 
   return (
-    <div>
-      <h3 className="text-xl font-bold mb-3">{config.heading}</h3>
+    <div className="space-y-4">
+      <Field label="MOSFET">
+        <Select value={mosfetName} onChange={handleMosfetSelect}>
+          <option value="">Select a MOSFET</option>
+          <option value="custom">Custom (enter values)</option>
+          {Object.keys(presets).map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </Select>
+      </Field>
 
-      <div className="mosfet-inputs">
-        <div>
-          <label className="mosfet-label">Select MOSFET</label>
-          <select
-            className="mosfet-select"
-            value={mosfetName}
-            onChange={handleMosfetSelect}
+      {mosfetName === "custom" ? (
+        <>
+          <Field
+            label="Threshold voltage (Vth)"
+            hint={hintFor("vth", config.vthHint)}
           >
-            <option value="">-- Select a MOSFET --</option>
-            <option value="custom">-- Custom MOSFET --</option>
-            {Object.keys(presets).map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </div>
+            <Tooltip block text={getParameterTooltip("vth")}>
+              <Input
+                type="text"
+                name="vth"
+                value={mosfetDetails.vth}
+                onChange={handleCustomParamChange}
+                placeholder={config.vthPlaceholder}
+              />
+            </Tooltip>
+          </Field>
 
-        {mosfetName === "custom" ? (
-          <>
-            <div className="mt-4">
-              <label className="mosfet-label">Threshold Voltage (Vth)</label>
-              <Tooltip text={getParameterTooltip("vth")}>
-                <input
+          <Field
+            label="On resistance (Rds_on)"
+            hint={hintFor("rds_on", SI_HINT)}
+          >
+            <Tooltip block text={getParameterTooltip("rds_on")}>
+              <Input
+                type="text"
+                name="rds_on"
+                value={mosfetDetails.rds_on}
+                onChange={handleCustomParamChange}
+                placeholder="e.g. 22m"
+              />
+            </Tooltip>
+          </Field>
+
+          {renderVoltageFields()}
+        </>
+      ) : mosfetName ? (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Threshold voltage (Vth)">
+              <Tooltip block text={getParameterTooltip("vth")}>
+                <Input
                   type="text"
-                  name="vth"
-                  className="mosfet-input"
-                  value={mosfetDetails.vth}
-                  onChange={handleCustomParamChange}
-                  placeholder={config.vthPlaceholder}
+                  readOnly
+                  className="text-ink-muted"
+                  value={formatValueWithSuffix(
+                    parseFloat(mosfetDetails.vth || "NaN"),
+                    "V",
+                  )}
                 />
               </Tooltip>
-              {config.vthHint && (
-                <small className="text-gray-400 block mt-1">
-                  {config.vthHint}
-                </small>
-              )}
-              {renderWarning("vth")}
-            </div>
-
-            <div>
-              <label className="mosfet-label">On Resistance (Rds_on)</label>
-              <Tooltip text={getParameterTooltip("rds_on")}>
-                <input
+            </Field>
+            <Field label="On resistance (Rds_on)">
+              <Tooltip block text={getParameterTooltip("rds_on")}>
+                <Input
                   type="text"
-                  name="rds_on"
-                  className="mosfet-input"
-                  value={mosfetDetails.rds_on}
-                  onChange={handleCustomParamChange}
-                  placeholder="Enter on resistance (e.g., 22m)"
+                  readOnly
+                  className="text-ink-muted"
+                  value={formatValueWithSuffix(
+                    parseValueWithSuffix(mosfetDetails.rds_on || "0"),
+                    "Ω",
+                  )}
                 />
               </Tooltip>
-              <small className="text-gray-400 block mt-1">
-                Use k, M, m, u/µ
-              </small>
-              {renderWarning("rds_on")}
-            </div>
+            </Field>
+          </div>
 
-            {renderVoltageFields()}
-          </>
-        ) : (
-          mosfetName && (
-            <>
-              <div className="mt-4">
-                <label className="mosfet-label">Threshold Voltage (Vth)</label>
-                <Tooltip text={getParameterTooltip("vth")}>
-                  <input
-                    type="text"
-                    className="mosfet-input bg-opacity-50 bg-gray-800 cursor-not-allowed"
-                    value={formatValueWithSuffix(
-                      parseFloat(mosfetDetails.vth || "NaN"),
-                      "V",
-                    )}
-                    readOnly
-                  />
-                </Tooltip>
-              </div>
-
-              <div>
-                <label className="mosfet-label">On Resistance (Rds_on)</label>
-                <Tooltip text={getParameterTooltip("rds_on")}>
-                  <input
-                    type="text"
-                    className="mosfet-input bg-opacity-50 bg-gray-800 cursor-not-allowed"
-                    value={formatValueWithSuffix(
-                      parseValueWithSuffix(mosfetDetails.rds_on || "0"),
-                      "Ω",
-                    )}
-                    readOnly
-                  />
-                </Tooltip>
-              </div>
-
-              {renderVoltageFields()}
-            </>
-          )
-        )}
-      </div>
+          {renderVoltageFields()}
+        </>
+      ) : (
+        <p className="text-sm text-ink-faint">
+          Choose a part, or Custom to enter your own threshold voltage and on
+          resistance.
+        </p>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@battlewithbytes/battleterm": "workspace:^",
+    "@battlewithbytes/ui": "workspace:^",
     "@battlewithbytes/utils": "workspace:^",
     "next": "15.3.0",
     "react": "^19.0.0",
@@ -17,7 +18,6 @@
   },
   "devDependencies": {
     "@battlewithbytes/eslint-config": "workspace:*",
-    "@battlewithbytes/tailwind-config": "workspace:^",
     "@battlewithbytes/tsconfig": "workspace:^",
     "@tailwindcss/postcss": "^4.1.3",
     "@types/node": "^20",

@@ -10,7 +10,7 @@ interface FunctionsPanelProps {
 export default function FunctionsPanel({ className }: FunctionsPanelProps) {
   return (
     <div className={className}>
-      <div className="p-4 text-gray-500">
+      <div className="p-4 text-ink-faint">
         <h3 className="font-medium mb-2">Functions</h3>
         <p className="text-sm">No functions detected yet.</p>
         <p className="text-xs mt-2">

@@ -7,6 +7,15 @@
  */
 
 import React, { useState, useCallback, ReactElement, useEffect } from "react";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Field,
+  Input,
+  Select,
+  shortcutBlocked,
+} from "@battlewithbytes/ui";
 import ThreadsPanel from "./ThreadsPanel";
 import { GdbClient } from "../lib/gdb/GdbClient";
 
@@ -97,13 +106,8 @@ export default function MemoryPanel({
   // Keyboard handler for "G" key to open Go To modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle if not typing in an input
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
-      }
+      // Not while typing in a field, and not while a dialog is open.
+      if (shortcutBlocked(e)) return;
 
       // Only handle G key when mouse is over this panel and modal is not already open
       if (
@@ -263,7 +267,7 @@ export default function MemoryPanel({
       lines.push(
         <div
           key={offset}
-          className="font-mono text-xs hover:bg-gray-800 px-2 py-0.5"
+          className="font-mono text-xs hover:bg-surface-2 px-2 py-0.5"
           style={{
             display: "flex",
             fontFamily: 'Monaco, "Courier New", Courier, monospace',
@@ -301,40 +305,50 @@ export default function MemoryPanel({
 
   return (
     <div
-      className="flex flex-col h-full bg-gray-950 relative"
+      className="flex flex-col h-full bg-ground relative"
       onMouseEnter={() => setIsMouseOverPanel(true)}
       onMouseLeave={() => setIsMouseOverPanel(false)}
     >
       {/* Header with Tabs */}
-      <div className="flex items-center justify-between border-b border-gray-700">
-        <div className="flex">
+      <div className="flex items-center justify-between border-b border-line">
+        <div className="flex" role="tablist">
           <button
+            type="button"
+            data-ui="button"
+            role="tab"
+            aria-selected={activeTab === "memory"}
             onClick={() => setActiveTab("memory")}
-            className={`px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`px-4 py-2 font-mono text-xs font-semibold transition-colors border-b-2 ${
               activeTab === "memory"
-                ? "text-green-400 border-b-2 border-green-400"
-                : "text-gray-400 hover:text-gray-300"
+                ? "text-accent border-accent"
+                : "text-ink-muted border-transparent hover:text-ink"
             }`}
           >
             Memory
           </button>
           <button
+            type="button"
+            data-ui="button"
+            role="tab"
+            aria-selected={activeTab === "threads"}
             onClick={() => setActiveTab("threads")}
-            className={`px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`px-4 py-2 font-mono text-xs font-semibold transition-colors border-b-2 ${
               activeTab === "threads"
-                ? "text-green-400 border-b-2 border-green-400"
-                : "text-gray-400 hover:text-gray-300"
+                ? "text-accent border-accent"
+                : "text-ink-muted border-transparent hover:text-ink"
             }`}
           >
             Threads
           </button>
         </div>
         {activeTab === "memory" && (
-          <div className="flex items-center gap-2 pr-3">
-            <select
+          <div className="flex items-center gap-2 pr-3 py-1">
+            <Select
+              controlSize="sm"
+              aria-label="Memory region"
+              wrapperClassName="w-auto"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-green-500"
             >
               <option value={address}>{address}</option>
               {memoryRegions.map((region) => (
@@ -342,54 +356,55 @@ export default function MemoryPanel({
                   {region.name} ({region.address})
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               type="text"
+              controlSize="sm"
+              aria-label="Address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="0x20000000"
-              className="w-24 px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-green-500 font-mono"
+              className="w-28"
             />
-            <input
+            <Input
               type="number"
+              controlSize="sm"
+              aria-label="Length in bytes"
               value={length}
               onChange={(e) => setLength(parseInt(e.target.value) || 256)}
               min="16"
               max="4096"
               step="16"
-              className="w-16 px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-green-500"
+              className="w-20"
             />
-            <select
+            <Select
+              controlSize="sm"
+              wrapperClassName="w-auto"
               value={dataWidth}
               onChange={(e) =>
                 setDataWidth(parseInt(e.target.value) as DataWidth)
               }
-              className="px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-green-500"
               title="Data width"
+              aria-label="Data width"
             >
               <option value={8}>8-bit</option>
               <option value={16}>16-bit</option>
               <option value={32}>32-bit</option>
-            </select>
-            <label
-              className="flex items-center gap-1 text-xs text-gray-300 cursor-pointer"
+            </Select>
+            <Checkbox
+              label="Follow PC"
+              className="text-xs"
               title="Auto-follow program counter"
-            >
-              <input
-                type="checkbox"
-                checked={followPC}
-                onChange={(e) => setFollowPC(e.target.checked)}
-                className="rounded border-gray-600 bg-gray-800 text-green-500 focus:ring-green-500 focus:ring-offset-gray-900"
-              />
-              <span>Follow PC</span>
-            </label>
-            <button
+              checked={followPC}
+              onChange={(e) => setFollowPC(e.target.checked)}
+            />
+            <Button
+              size="sm"
               onClick={handleRead}
               disabled={!isConnected || loading}
-              className="px-3 py-1 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? "Reading..." : "Read"}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -400,11 +415,11 @@ export default function MemoryPanel({
           {/* Memory Content */}
           <div className="flex-1 overflow-y-auto">
             {!isConnected ? (
-              <div className="text-gray-500 text-xs text-center mt-4">
+              <div className="text-ink-faint text-xs text-center mt-4">
                 Connect to target to view memory
               </div>
             ) : error ? (
-              <div className="text-red-400 text-xs text-center mt-4">
+              <div className="text-danger text-xs text-center mt-4">
                 Error: {error}
               </div>
             ) : memoryData ? (
@@ -412,7 +427,7 @@ export default function MemoryPanel({
                 {formatHexView(memoryData, parseInt(address, 16), dataWidth)}
               </div>
             ) : (
-              <div className="text-gray-500 text-xs text-center mt-4">
+              <div className="text-ink-faint text-xs text-center mt-4">
                 Enter address and click Read to view memory
               </div>
             )}
@@ -420,7 +435,7 @@ export default function MemoryPanel({
 
           {/* Footer with info */}
           {memoryData && (
-            <div className="p-2 border-t border-gray-700 text-xs text-gray-400">
+            <div className="p-2 border-t border-line text-xs text-ink-muted">
               Showing {memoryData.length} bytes from {address}
             </div>
           )}
@@ -433,60 +448,42 @@ export default function MemoryPanel({
         />
       )}
 
-      {/* Go To Address Modal */}
-      {showGoToModal && (
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50">
-          <div className="bg-gray-900 border-2 border-green-500 rounded-lg shadow-2xl p-4 w-96">
-            <h3 className="text-sm font-bold text-green-400 mb-3">
-              Go To Memory Address
-            </h3>
-
-            <div className="mb-3">
-              <label className="block text-xs text-gray-400 mb-1">
-                Enter address (hex or decimal):
-              </label>
-              <input
-                type="text"
-                value={goToAddress}
-                onChange={(e) => setGoToAddress(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleGoToSubmit();
-                  } else if (e.key === "Escape") {
-                    e.preventDefault();
-                    setShowGoToModal(false);
-                  }
-                }}
-                placeholder="0x20000000 or 536870912"
-                className="w-full px-2 py-1.5 text-sm bg-gray-900 border border-gray-600 rounded text-gray-300 font-mono focus:outline-none focus:border-green-500"
-                autoFocus
-              />
-            </div>
-
-            {goToError && (
-              <div className="mb-3 px-2 py-1.5 bg-red-900 bg-opacity-30 border border-red-500 rounded text-red-400 text-xs">
-                {goToError}
-              </div>
-            )}
-
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => setShowGoToModal(false)}
-                className="px-3 py-1.5 text-xs bg-gray-700 text-gray-300 rounded hover:bg-gray-600"
-              >
-                Cancel (Esc)
-              </button>
-              <button
-                onClick={handleGoToSubmit}
-                className="px-3 py-1.5 text-xs bg-green-600 text-white rounded hover:bg-green-500"
-              >
-                Go (Enter)
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Go To Address dialog */}
+      <Dialog
+        open={showGoToModal}
+        onClose={() => setShowGoToModal(false)}
+        title="Go to memory address"
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setShowGoToModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleGoToSubmit}>
+              Go
+            </Button>
+          </>
+        }
+      >
+        <Field
+          label="Enter address (hex or decimal)"
+          error={goToError ?? undefined}
+        >
+          <Input
+            type="text"
+            value={goToAddress}
+            onChange={(e) => setGoToAddress(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleGoToSubmit();
+              }
+            }}
+            placeholder="0x20000000 or 536870912"
+            data-autofocus
+          />
+        </Field>
+      </Dialog>
     </div>
   );
 }

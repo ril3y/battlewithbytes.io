@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
+import { Button, Dialog, Field, Select, Textarea } from "@battlewithbytes/ui";
 import { CommentType } from "../lib/db/AnalysisDatabase";
 
 interface CommentEditorProps {
@@ -25,9 +26,8 @@ export default function CommentEditor({
   const [comment, setComment] = useState(
     existingComments.get(initialType) || "",
   );
+  const formId = useId();
   const [commentType, setCommentType] = useState<CommentType>(initialType);
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,51 +36,51 @@ export default function CommentEditor({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <form onSubmit={handleSubmit} className="p-4 bg-gray-800 rounded-lg w-96">
-        <div className="text-sm text-gray-400 mb-2">
-          Comment at 0x{address.toString(16)}
-        </div>
-        <select
-          value={commentType}
-          onChange={(e) => setCommentType(e.target.value as CommentType)}
-          className="w-full px-2 py-1 mb-2 bg-gray-700 text-white text-sm rounded"
-        >
-          <option value="standard">Standard</option>
-          <option value="repeatable">Repeatable</option>
-          <option value="anterior">Anterior</option>
-          <option value="block">Block</option>
-        </select>
-        <textarea
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          className="w-full px-2 py-1 bg-gray-700 text-white text-sm rounded h-24"
-          placeholder="Enter comment..."
-          autoFocus
-        />
-        <div className="flex gap-2 mt-3 justify-end">
-          <button
-            type="button"
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={`Comment at 0x${address.toString(16)}`}
+      size="sm"
+      footer={
+        <>
+          <Button
+            variant="danger"
+            size="sm"
             onClick={() => onDelete(commentType)}
-            className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
           >
             Delete
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-3 py-1 text-xs bg-gray-600 text-white rounded hover:bg-gray-700"
-          >
+          </Button>
+          <Button size="sm" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
+          </Button>
+          <Button variant="primary" size="sm" type="submit" form={formId}>
             Save
-          </button>
-        </div>
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-3">
+        <Field label="Type">
+          <Select
+            value={commentType}
+            onChange={(e) => setCommentType(e.target.value as CommentType)}
+          >
+            <option value="standard">Standard</option>
+            <option value="repeatable">Repeatable</option>
+            <option value="anterior">Anterior</option>
+            <option value="block">Block</option>
+          </Select>
+        </Field>
+        <Field label="Comment">
+          <Textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Enter comment..."
+            rows={4}
+            data-autofocus
+          />
+        </Field>
       </form>
-    </div>
+    </Dialog>
   );
 }

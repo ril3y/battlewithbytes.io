@@ -10,6 +10,14 @@
  */
 
 import React, { useState } from "react";
+import { Upload } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Panel,
+  buttonClasses,
+} from "@battlewithbytes/ui";
 import type { DefinitionMetadata } from "../overlays/decoder/definitionManager";
 
 interface DefinitionManagerModalProps {
@@ -34,8 +42,6 @@ export const DefinitionManagerModal: React.FC<DefinitionManagerModalProps> = ({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const handleFileUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -59,169 +65,110 @@ export const DefinitionManagerModal: React.FC<DefinitionManagerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/70" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative z-10 w-full max-w-3xl max-h-[80vh] bg-gray-900 border border-gray-700 rounded-lg shadow-2xl flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700">
-          <div>
-            <h2 className="text-xl font-bold text-white">
-              CAN Overlay Definitions
-            </h2>
-            <p className="text-sm text-gray-400">
-              Select or upload a definition to decode messages
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors"
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title="CAN overlay definitions"
+      description="Select or upload a definition to decode messages"
+      size="lg"
+      footer={<Button onClick={onClose}>Close</Button>}
+    >
+      <div className="space-y-4">
+        <Panel title="Upload custom definition" className="bg-surface-2">
+          <label
+            className={buttonClasses({ block: true })}
+            aria-disabled={uploading || undefined}
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+            <Upload aria-hidden="true" />
+            {uploading ? "Uploading..." : "Choose JSON file"}
+            <input
+              type="file"
+              data-ui="file"
+              accept=".json"
+              onChange={handleFileUpload}
+              disabled={uploading}
+              className="sr-only"
+            />
+          </label>
+          {uploadError && (
+            <div
+              role="alert"
+              className="mt-2 rounded-control border border-danger/40 bg-danger/10 p-2 text-xs text-danger"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {/* Upload Section */}
-          <div className="bg-gray-800 border border-gray-700 rounded p-4">
-            <h3 className="text-sm font-semibold text-white mb-2">
-              Upload Custom Definition
-            </h3>
-            <div className="flex items-center gap-2">
-              <label className="flex-1">
-                <input
-                  type="file"
-                  accept=".json"
-                  onChange={handleFileUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-                <div
-                  className={`px-4 py-2 text-sm border border-gray-600 rounded cursor-pointer text-center transition-colors ${
-                    uploading
-                      ? "bg-gray-700 text-gray-500 cursor-not-allowed"
-                      : "bg-gray-900 text-gray-300 hover:bg-gray-700 hover:text-white"
-                  }`}
-                >
-                  {uploading ? "Uploading..." : "Choose JSON file"}
-                </div>
-              </label>
+              {uploadError}
             </div>
-            {uploadError && (
-              <div className="mt-2 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-300 text-xs">
-                {uploadError}
-              </div>
-            )}
-            <p className="mt-2 text-xs text-gray-500">
-              Upload a custom CAN definition file (JSON format)
-            </p>
-          </div>
+          )}
+          <p className="mt-2 text-xs text-ink-faint">
+            Upload a custom CAN definition file (JSON format)
+          </p>
+        </Panel>
 
-          {/* Definitions List */}
-          <div>
-            <h3 className="text-sm font-semibold text-white mb-2">
-              Available Definitions
-            </h3>
-            {definitions.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                No definitions available
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {definitions.map((def) => {
-                  const isActive = def.id === activeDefinitionId;
-                  const isBuiltin = def.source === "builtin";
+        <section>
+          <h3 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Available definitions
+          </h3>
+          {definitions.length === 0 ? (
+            <div className="py-8 text-center text-ink-faint">
+              No definitions available
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {definitions.map((def) => {
+                const isActive = def.id === activeDefinitionId;
+                const isBuiltin = def.source === "builtin";
 
-                  return (
-                    <div
-                      key={def.id}
-                      className={`p-4 border rounded transition-colors ${
-                        isActive
-                          ? "bg-green-900/20 border-green-500/50"
-                          : "bg-gray-800 border-gray-700 hover:bg-gray-750"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="text-sm font-semibold text-white">
-                              {def.name}
-                            </h4>
-                            <span
-                              className={`px-2 py-0.5 text-[10px] rounded ${
-                                isBuiltin
-                                  ? "bg-blue-600/20 text-blue-300"
-                                  : "bg-purple-600/20 text-purple-300"
-                              }`}
-                            >
-                              {isBuiltin ? "BUILT-IN" : "CUSTOM"}
-                            </span>
-                            {isActive && (
-                              <span className="px-2 py-0.5 text-[10px] bg-green-600/20 text-green-300 rounded">
-                                ACTIVE
-                              </span>
-                            )}
-                          </div>
-                          {def.description && (
-                            <p className="text-xs text-gray-400 mb-2">
-                              {def.description}
-                            </p>
-                          )}
-                          {def.author && (
-                            <p className="text-xs text-gray-500">
-                              Author: {def.author}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                            <span>{def.messageCount} messages</span>
-                            <span>{def.widgetCount} widgets</span>
-                            <span>{def.layoutCount} layouts</span>
-                          </div>
+                return (
+                  <div
+                    key={def.id}
+                    className={`rounded-panel border p-4 ${
+                      isActive
+                        ? "border-accent/50 bg-accent/10"
+                        : "border-line bg-surface-2"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="mb-1 flex items-center gap-2">
+                          <h4 className="font-mono text-sm font-semibold text-ink">
+                            {def.name}
+                          </h4>
+                          <Badge tone={isBuiltin ? "info" : "violet"}>
+                            {isBuiltin ? "BUILT-IN" : "CUSTOM"}
+                          </Badge>
+                          {isActive && <Badge tone="accent">ACTIVE</Badge>}
                         </div>
-                        <div className="flex items-center gap-2">
-                          {!isActive && (
-                            <button
-                              onClick={() => onSelectDefinition(def.id)}
-                              className="px-3 py-1 text-sm bg-green-600 hover:bg-green-700 text-white rounded transition-colors"
-                            >
-                              Activate
-                            </button>
-                          )}
+                        {def.description && (
+                          <p className="mb-2 text-xs text-ink-muted">
+                            {def.description}
+                          </p>
+                        )}
+                        {def.author && (
+                          <p className="text-xs text-ink-faint">
+                            Author: {def.author}
+                          </p>
+                        )}
+                        <div className="mt-2 flex items-center gap-4 text-xs text-ink-faint">
+                          <span>{def.messageCount} messages</span>
+                          <span>{def.widgetCount} widgets</span>
+                          <span>{def.layoutCount} layouts</span>
                         </div>
                       </div>
+                      {!isActive && (
+                        <Button
+                          size="sm"
+                          onClick={() => onSelectDefinition(def.id)}
+                        >
+                          Activate
+                        </Button>
+                      )}
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-2 p-4 border-t border-gray-700">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-sm bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors"
-          >
-            Close
-          </button>
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
-    </div>
+    </Dialog>
   );
 };

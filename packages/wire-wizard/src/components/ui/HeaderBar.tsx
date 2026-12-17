@@ -1,4 +1,28 @@
 import React from 'react';
+import { theme } from './theme';
+import { Button, IconButton, Modal, SettingsIcon, type ButtonProps } from './primitives';
+
+/** The toolbar button: a small button, plus the id a host's tour can target. */
+const HeaderButton: React.FC<
+  Omit<ButtonProps, 'size'> & { tourId?: string }
+> = ({ tourId, ...rest }) => (
+  <Button size="sm" variant="ghost" data-wire-wizard-tour={tourId} {...rest} />
+);
+
+type Confirming = null | 'new' | 'clear';
+
+const CONFIRM_COPY: Record<'new' | 'clear', { title: string; body: string; action: string }> = {
+  new: {
+    title: 'Create a new diagram?',
+    body: 'Current work will be lost unless you exported it.',
+    action: 'New diagram',
+  },
+  clear: {
+    title: 'Clear all blocks and wires?',
+    body: 'This cannot be undone.',
+    action: 'Clear all',
+  },
+};
 
 interface HeaderBarProps {
   onNew: () => void;
@@ -13,77 +37,24 @@ interface HeaderBarProps {
   onOpenComponentEditor?: () => void;
   onOpenSettings: () => void;
   /**
-   * Optional "back" link rendered at the top-left. Host passes a hostname /
-   * route appropriate for its app (e.g. `/tools` on battlewithbytes.io).
+   * Show the Wire Wizard logo, name and back link at the left of the bar.
+   * A host that draws its own title bar above the editor turns this off and
+   * gets the toolbar alone.
+   */
+  branding?: boolean;
+  /**
+   * Optional "back" link shown with the branding. Host passes a route
+   * appropriate for its app (e.g. `/tools` on battlewithbytes.io).
    */
   backLink?: { href: string; label: string };
 }
 
-// Styled button component for consistency
-const HeaderButton: React.FC<{
-  onClick: () => void;
-  disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'danger' | 'purple';
-  children: React.ReactNode;
-  title?: string;
-  /** Stable identifier for host-level tours / onboarding overlays to target. */
-  tourId?: string;
-}> = ({ onClick, disabled, variant = 'secondary', children, title, tourId }) => {
-  const [isHovered, setIsHovered] = React.useState(false);
-
-  const baseStyle: React.CSSProperties = {
-    background: 'transparent',
-    border: '1px solid',
-    padding: '8px 16px',
-    borderRadius: '4px',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    fontFamily: 'Roboto Mono, monospace',
-    fontWeight: 'bold',
-    fontSize: '11px',
-    transition: 'all 0.2s',
-    opacity: disabled ? 0.4 : 1,
-  };
-
-  const variants = {
-    primary: {
-      borderColor: '#00ffa0',
-      color: isHovered ? '#000' : '#00ffa0',
-      background: isHovered ? '#00ffa0' : 'transparent',
-      boxShadow: isHovered ? '0 0 15px rgba(0, 255, 160, 0.4)' : 'none',
-    },
-    secondary: {
-      borderColor: '#444',
-      color: isHovered ? '#fff' : '#888',
-      background: isHovered ? '#333' : 'transparent',
-    },
-    danger: {
-      borderColor: '#ff4444',
-      color: isHovered ? '#fff' : '#ff4444',
-      background: isHovered ? '#ff4444' : 'transparent',
-      boxShadow: isHovered ? '0 0 15px rgba(255, 68, 68, 0.4)' : 'none',
-    },
-    purple: {
-      borderColor: '#a855f7',
-      color: isHovered ? '#fff' : '#a855f7',
-      background: isHovered ? '#a855f7' : 'transparent',
-      boxShadow: isHovered ? '0 0 15px rgba(168, 85, 247, 0.4)' : 'none',
-    },
-  };
-
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      data-wire-wizard-tour={tourId}
-      style={{ ...baseStyle, ...variants[variant] }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {children}
-    </button>
-  );
-};
+const Divider: React.FC = () => (
+  <span
+    aria-hidden="true"
+    style={{ width: 1, height: 20, flexShrink: 0, margin: '0 4px', background: theme.line }}
+  />
+);
 
 export const HeaderBar: React.FC<HeaderBarProps> = ({
   onNew,
@@ -96,148 +67,128 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   canRedo,
   onOpenComponentLibrary,
   onOpenSettings,
+  branding = true,
   backLink,
 }) => {
+  const [confirming, setConfirming] = React.useState<Confirming>(null);
+  const cancelRef = React.useRef<HTMLButtonElement>(null);
+
   return (
-    <div style={{
-      background: 'linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 100%)',
-      borderBottom: '1px solid #00ffa0',
-      boxShadow: '0 2px 20px rgba(0, 255, 160, 0.15)',
-      padding: '12px 24px',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '24px',
-      position: 'relative',
-    }}>
-      {/* Back link (host-provided) */}
-      {backLink && (
-        <a
-          href={backLink.href}
-          style={{
-            position: 'absolute',
-            top: 6,
-            left: 16,
-            fontFamily: 'Roboto Mono, monospace',
-            fontSize: '11px',
-            color: '#888',
-            textDecoration: 'none',
-            transition: 'color 0.2s',
-            letterSpacing: '1px',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#00ffa0')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#888')}
-        >
-          ← {backLink.label}
-        </a>
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 4,
+        flexShrink: 0,
+        minHeight: 44,
+        padding: '7px 12px',
+        background: theme.surface,
+        borderBottom: `1px solid ${theme.line}`,
+        fontFamily: theme.fontMono,
+      }}
+    >
+      {branding && (
+        <>
+          {backLink && (
+            <>
+              <a
+                href={backLink.href}
+                data-ui="link"
+                style={{ fontSize: 12, color: theme.inkMuted, textDecoration: 'none' }}
+              >
+                ‹ {backLink.label}
+              </a>
+              <Divider />
+            </>
+          )}
+          <img src="/wire_wizard.png" alt="" style={{ height: 28, width: 'auto', flexShrink: 0 }} />
+          <h1
+            style={{
+              margin: '0 4px 0 6px',
+              fontSize: 14,
+              fontWeight: 600,
+              letterSpacing: '0.025em',
+              color: theme.ink,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Wire Wizard
+          </h1>
+          <Divider />
+        </>
       )}
 
-      {/* Logo & Title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <img
-          src="/wire_wizard.png"
-          alt="Wire Wizard"
-          style={{
-            width: '80px',
-            height: '80px',
-            filter: 'drop-shadow(0 0 10px rgba(0, 255, 160, 0.3))',
-          }}
-        />
-        <div>
-          <h1 style={{
-            margin: 0,
-            fontSize: '28px',
-            fontWeight: 'bold',
-            fontFamily: 'Roboto Mono, monospace',
-            color: '#00ffa0',
-            textShadow: '0 0 20px rgba(0, 255, 160, 0.5)',
-            letterSpacing: '3px',
-          }}>
-            WIRE WIZARD
-          </h1>
-          <div style={{
-            fontSize: '10px',
-            color: '#444',
-            fontFamily: 'Roboto Mono, monospace',
-            letterSpacing: '2px',
-            marginTop: '2px',
-          }}>
-            CIRCUIT DESIGNER
-          </div>
-        </div>
-      </div>
+      {/* File */}
+      <HeaderButton onClick={() => setConfirming('new')} tourId="new">
+        New
+      </HeaderButton>
+      <HeaderButton onClick={onImport} tourId="import">
+        Import
+      </HeaderButton>
+      <HeaderButton onClick={onExport} variant="outline" tourId="export">
+        Export
+      </HeaderButton>
 
-      {/* Spacer */}
+      <Divider />
+
+      {/* Edit */}
+      <HeaderButton onClick={onUndo} disabled={!canUndo}>
+        Undo
+      </HeaderButton>
+      <HeaderButton onClick={onRedo} disabled={!canRedo}>
+        Redo
+      </HeaderButton>
+      <HeaderButton onClick={() => setConfirming('clear')} variant="danger">
+        Clear
+      </HeaderButton>
+
+      {onOpenComponentLibrary && (
+        <>
+          <Divider />
+          <HeaderButton onClick={onOpenComponentLibrary} variant="secondary" tourId="components">
+            Components
+          </HeaderButton>
+        </>
+      )}
+
       <div style={{ flex: 1 }} />
 
-      {/* Button Groups */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
+      <IconButton label="Display settings" onClick={onOpenSettings}>
+        <SettingsIcon size={15} />
+      </IconButton>
 
-        {/* File Operations */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ color: '#333', fontSize: '10px', fontFamily: 'Roboto Mono, monospace', marginRight: '4px' }}>FILE</span>
-          <HeaderButton
-            onClick={() => {
-              if (confirm('Create new diagram? Current work will be lost unless saved.')) {
-                onNew();
-              }
-            }}
-            variant="secondary"
-            tourId="new"
-          >
-            New
-          </HeaderButton>
-          <HeaderButton onClick={onImport} variant="secondary" tourId="import">
-            Import
-          </HeaderButton>
-          <HeaderButton onClick={onExport} variant="primary" tourId="export">
-            Export
-          </HeaderButton>
-        </div>
-
-        {/* Divider */}
-        <div style={{ width: '1px', height: '40px', background: 'linear-gradient(180deg, transparent 0%, #333 50%, transparent 100%)' }} />
-
-        {/* Edit Operations */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ color: '#333', fontSize: '10px', fontFamily: 'Roboto Mono, monospace', marginRight: '4px' }}>EDIT</span>
-          <HeaderButton onClick={onUndo} disabled={!canUndo} variant="secondary">
-            Undo
-          </HeaderButton>
-          <HeaderButton onClick={onRedo} disabled={!canRedo} variant="secondary">
-            Redo
-          </HeaderButton>
-          <HeaderButton
-            onClick={() => {
-              if (confirm('Clear all blocks and wires? This cannot be undone.')) {
-                onClear();
-              }
-            }}
-            variant="danger"
-          >
-            Clear
-          </HeaderButton>
-        </div>
-
-        {/* Divider */}
-        <div style={{ width: '1px', height: '40px', background: 'linear-gradient(180deg, transparent 0%, #333 50%, transparent 100%)' }} />
-
-        {/* Components */}
-        {onOpenComponentLibrary && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <HeaderButton onClick={onOpenComponentLibrary} variant="purple" tourId="components">
-              Components
-            </HeaderButton>
-          </div>
-        )}
-
-        {/* Settings */}
-        <HeaderButton onClick={onOpenSettings} variant="secondary" title="Display Settings">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </HeaderButton>
-      </div>
+      {confirming && (
+        <Modal
+          open
+          size="sm"
+          title={CONFIRM_COPY[confirming].title}
+          onClose={() => setConfirming(null)}
+          initialFocusRef={cancelRef}
+          footer={
+            <>
+              <Button ref={cancelRef} variant="secondary" onClick={() => setConfirming(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  const which = confirming;
+                  setConfirming(null);
+                  if (which === 'new') onNew();
+                  else onClear();
+                }}
+              >
+                {CONFIRM_COPY[confirming].action}
+              </Button>
+            </>
+          }
+        >
+          <p style={{ margin: 0, fontSize: 13, color: theme.inkMuted }}>
+            {CONFIRM_COPY[confirming].body}
+          </p>
+        </Modal>
+      )}
     </div>
   );
 };

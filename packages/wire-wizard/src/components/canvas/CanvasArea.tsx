@@ -9,6 +9,7 @@ import { useBlockInteraction } from '../../lib/canvas/hooks/useBlockInteraction'
 import { useMouseMoveHandler } from '../../lib/canvas/hooks/useMouseMoveHandler';
 import { useWireManipulation, useWireOperations, useInlineEditing } from '../../lib/wires/hooks';
 import { useComponentConfig } from '../../lib/components/hooks';
+import { viewportCenterInWorld, measureCanvas } from '../../lib/canvas/viewportCenter';
 import { useKeyboardShortcuts } from '../../lib/keyboard/useKeyboardShortcuts';
 import { useBusOperations } from '../../lib/bus/hooks';
 import { useBlockOperations } from '../../lib/blocks/hooks';
@@ -47,6 +48,16 @@ interface CanvasAreaProps {
      */
     readOnly?: boolean;
 }
+
+const stopEvent = (e: React.SyntheticEvent) => e.stopPropagation();
+const INERT_CAPTURE = {
+    onClickCapture: stopEvent,
+    onDoubleClickCapture: stopEvent,
+    onMouseDownCapture: stopEvent,
+    onMouseUpCapture: stopEvent,
+    onContextMenuCapture: stopEvent,
+    onPointerDownCapture: stopEvent,
+};
 
 export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -218,7 +229,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         handleConfigureBlock, handleConfigConfirm,
         closeConfig, getBlockForEdit, initialConfigForEdit,
     } = useComponentConfig({
-        blocks, wires, setBlocks, setWires, setSelectedBlockId, saveToHistory, pan, zoom, GRID_SIZE
+        blocks, wires, setBlocks, setWires, setSelectedBlockId, saveToHistory, pan, zoom, GRID_SIZE, canvasRef: containerRef
     });
 
     // Picker visibility is owned by InteractionContext (header button drives it).
@@ -291,7 +302,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         onEscape: handleEscapeKey, clearSelection,
         // The pinout dialog has its own Delete/Escape handling; without this,
         // Delete there would also delete the cable selected on the canvas.
-        suspended: pinoutOpen,
+        suspended: pinoutOpen || readOnly,
     });
 
     // The wire was deleted or detached (undo, another edit) while its pinout
@@ -445,6 +456,9 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
                 onMouseDown={readOnly ? undefined : handleSvgMouseDown}
                 onContextMenu={(e) => e.preventDefault()}
                 onClick={readOnly ? undefined : handleSvgClick}
+                // A viewer is inert: stop presses before they reach any block,
+                // wire or bus handler below. Wheel zoom is not affected.
+                {...(readOnly ? INERT_CAPTURE : null)}
             >
                 <defs>
                     <pattern id="grid" width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
@@ -621,8 +635,9 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
             />
             {!readOnly && <FloatingAddButton onClick={() => openBlockModal()} />}
             <BlockCreationModal showModal={showBlockModal} onClose={() => closeBlockModal()} onCreate={(data) => {
-                const viewportCenterX = -pan.x + (window.innerWidth / 2) / zoom;
-                const viewportCenterY = -pan.y + (window.innerHeight / 2) / zoom;
+                const { x: viewportCenterX, y: viewportCenterY } = viewportCenterInWorld({
+                    pan, zoom, size: measureCanvas(containerRef.current),
+                });
                 const newBlock: Block = {
                     id: `block_${Date.now()}`,
                     x: snapToGrid(viewportCenterX - data.width / 2, GRID_SIZE),

@@ -15,23 +15,29 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "lint": "eslint src/",
+    "type-check": "tsc --noEmit"
   },
   "peerDependencies": {
-    "react": ">=16.8.0",
-    "react-dom": ">=16.8.0"
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
   },
   "dependencies": {
-    "@xterm/xterm": "^5.5.0",
+    "@battlewithbytes/ui": "workspace:^",
     "@xterm/addon-fit": "^0.10.0",
-    "@xterm/addon-web-links": "^0.11.0"
+    "@xterm/addon-web-links": "^0.11.0",
+    "@xterm/xterm": "^5.5.0",
+    "lucide-react": "^0.553.0"
   },
   "devDependencies": {
+    "@battlewithbytes/eslint-config": "workspace:*",
     "@battlewithbytes/tsconfig": "workspace:*",
     "@types/node": "^20.0.0",
-    "@types/react": "^18.0.0",
-    "@types/react-dom": "^18.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "@types/w3c-web-serial": "^1.0.0",
+    "eslint": "^9",
     "typescript": "^5.0.0"
   },
   "keywords": [

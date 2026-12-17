@@ -8,6 +8,15 @@
  */
 
 import React, { useState, useEffect } from "react";
+import { Check, Pencil, Plus, X } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Field,
+  IconButton,
+  Input,
+  Select,
+} from "@battlewithbytes/ui";
 import { BoardCapabilities, ActionRule } from "../types";
 
 interface ActionRuleBuilderProps {
@@ -330,66 +339,95 @@ export default function ActionRuleBuilder({
 
   if (!isConnected || !capabilities) {
     return (
-      <div className="bg-gray-900 border border-gray-700 rounded-lg p-4">
-        <h3 className="text-lg font-semibold text-gray-300 mb-3">
+      <div className="bg-surface border border-line rounded-panel p-4">
+        <h3 className="text-lg font-semibold text-ink mb-3">
           Action Rule Builder
         </h3>
-        <p className="text-gray-500 text-sm">
+        <p className="text-ink-faint text-sm">
           Connect to a board to create action rules
         </p>
       </div>
     );
   }
 
+  const gpioMax = (capabilities.gpio?.total ?? capabilities.gpioCount ?? 1) - 1;
+  const pwmMax = (capabilities.gpio?.pwm ?? capabilities.pwmCount ?? 1) - 1;
+  const adcMax = (capabilities.gpio?.adc ?? capabilities.adcCount ?? 1) - 1;
+  const ruleLimitReached =
+    capabilities.max_rules !== undefined &&
+    existingRules.length >= capabilities.max_rules;
+  const isFixed = paramSource === "fixed";
+
+  /** A 0-255 slider paired with a number box. */
+  const renderByteField = (
+    label: string,
+    value: string,
+    onChange: (value: string) => void,
+  ) => (
+    <Field label={label}>
+      <div className="space-y-1">
+        <input
+          type="range"
+          data-ui="range"
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          min="0"
+          max="255"
+          className="w-full accent-accent"
+        />
+        <Input
+          type="number"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          min="0"
+          max="255"
+        />
+      </div>
+    </Field>
+  );
+
   return (
     <div
-      className={`action-rule-form bg-gray-900 border rounded-lg p-4 space-y-4 transition-all ${
+      className={`action-rule-form space-y-4 rounded-panel border bg-surface p-4 ${
         editingRuleId !== null
-          ? "border-blue-500 ring-2 ring-blue-500/30"
-          : "border-gray-700"
+          ? "border-info ring-1 ring-info/40"
+          : "border-line"
       }`}
     >
       <div>
-        <h3 className="text-lg font-semibold text-white mb-1">
+        <h3 className="mb-1 font-mono text-sm font-semibold text-ink">
           {editingRuleId !== null
-            ? `Editing Rule #${editingRuleId}`
-            : "Action Rule Builder"}
+            ? `Editing rule #${editingRuleId}`
+            : "Action rule builder"}
         </h3>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-ink-muted">
           {existingRules.length} / {capabilities.max_rules || "?"} rules used
         </p>
       </div>
 
-      {/* CAN ID */}
       <div>
-        <label className="block text-sm text-gray-300 mb-1">
-          CAN ID (trigger)
-        </label>
-        <input
-          type="text"
-          value={canId}
-          onChange={(e) => setCanId(e.target.value)}
-          className={`w-full bg-gray-950 border rounded px-3 py-2 text-white text-sm font-mono transition-all ${
-            highlightCanId
-              ? "border-green-500 ring-2 ring-green-500/50"
-              : "border-gray-700"
-          }`}
-          placeholder="0x100"
-        />
+        <Field label="CAN ID (trigger)">
+          <Input
+            type="text"
+            value={canId}
+            onChange={(e) => setCanId(e.target.value)}
+            className={highlightCanId ? "border-accent ring-1 ring-accent" : ""}
+            placeholder="0x100"
+          />
+        </Field>
         {highlightCanId && (
-          <p className="text-xs text-green-400 mt-1 animate-pulse">
-            ✓ Pre-filled from packet
+          <p className="mt-1 flex items-center gap-1 text-xs text-accent">
+            <Check aria-hidden="true" className="size-3.5" />
+            Pre-filled from packet
           </p>
         )}
       </div>
 
-      {/* Action Type */}
-      <div>
-        <label className="block text-sm text-gray-300 mb-1">Action Type</label>
-        <select
+      <Field label="Action type">
+        <Select
           value={actionType}
           onChange={(e) => setActionType(e.target.value)}
-          className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
         >
           <option value="">Select action...</option>
           {supportedActions.map((action) => (
@@ -397,44 +435,46 @@ export default function ActionRuleBuilder({
               {action.replace(/_/g, " ")}
             </option>
           ))}
-        </select>
-      </div>
+        </Select>
+      </Field>
 
       {/* Parameter Source (Protocol v2.0) */}
       {actionType && (
         <div>
-          <label className="block text-sm text-gray-300 mb-2">
-            Parameter Source
-          </label>
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Parameter source
+          </div>
           <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="radio"
+                data-ui="radio"
                 name="paramSource"
                 value="fixed"
                 checked={paramSource === "fixed"}
                 onChange={(e) =>
                   setParamSource(e.target.value as "fixed" | "candata")
                 }
-                className="w-4 h-4 text-blue-600 bg-gray-950 border-gray-700 focus:ring-blue-500"
+                className="size-4 accent-accent"
               />
-              <span className="text-sm text-gray-300">Fixed</span>
+              <span className="text-sm text-ink">Fixed</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="radio"
+                data-ui="radio"
                 name="paramSource"
                 value="candata"
                 checked={paramSource === "candata"}
                 onChange={(e) =>
                   setParamSource(e.target.value as "fixed" | "candata")
                 }
-                className="w-4 h-4 text-blue-600 bg-gray-950 border-gray-700 focus:ring-blue-500"
+                className="size-4 accent-accent"
               />
-              <span className="text-sm text-gray-300">CAN Data</span>
+              <span className="text-sm text-ink">CAN data</span>
             </label>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="mt-1 text-xs text-ink-faint">
             {paramSource === "fixed"
               ? "Use fixed parameter values defined below"
               : "Extract parameters from incoming CAN message data"}
@@ -444,376 +484,226 @@ export default function ActionRuleBuilder({
 
       {/* Dynamic Parameters based on Action Type */}
       {actionType &&
-        paramSource === "fixed" &&
+        isFixed &&
         (actionType === "GPIO_SET" ||
           actionType === "GPIO_CLEAR" ||
           actionType === "GPIO_TOGGLE") && (
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              GPIO Pin (0-
-              {(capabilities.gpio?.total ?? capabilities.gpioCount ?? 1) - 1})
-            </label>
-            <input
+          <Field label={`GPIO pin (0-${gpioMax})`}>
+            <Input
               type="number"
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               min="0"
-              max={
-                (capabilities.gpio?.total ?? capabilities.gpioCount ?? 1) - 1
-              }
-              className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
+              max={gpioMax}
             />
-          </div>
+          </Field>
         )}
 
-      {actionType === "PWM_SET" && paramSource === "fixed" && (
+      {actionType === "PWM_SET" && isFixed && (
         <>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              PWM Pin (0-
-              {(capabilities.gpio?.pwm ?? capabilities.pwmCount ?? 1) - 1})
-            </label>
-            <input
+          <Field label={`PWM pin (0-${pwmMax})`}>
+            <Input
               type="number"
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               min="0"
-              max={(capabilities.gpio?.pwm ?? capabilities.pwmCount ?? 1) - 1}
-              className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
+              max={pwmMax}
             />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Duty Cycle (0-255) - {Math.round((parseInt(pwmDuty) / 255) * 100)}
-              %
-            </label>
-            <input
-              type="range"
-              value={pwmDuty}
-              onChange={(e) => setPwmDuty(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full"
-            />
-            <input
-              type="number"
-              value={pwmDuty}
-              onChange={(e) => setPwmDuty(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full mt-1 bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
-            />
-          </div>
+          </Field>
+          {renderByteField(
+            `Duty cycle (0-255) - ${Math.round((parseInt(pwmDuty) / 255) * 100)}%`,
+            pwmDuty,
+            setPwmDuty,
+          )}
         </>
       )}
 
-      {actionType === "NEOPIXEL_COLOR" && paramSource === "fixed" && (
+      {actionType === "NEOPIXEL_COLOR" && isFixed && (
         <div className="space-y-3">
-          <div className="bg-gray-950 border border-gray-700 rounded p-3">
-            <div className="text-xs text-gray-500 mb-2">Color Preview</div>
+          <div className="rounded-control border border-line bg-surface-2 p-3">
+            <div className="mb-2 text-xs text-ink-faint">Color preview</div>
             <div
-              className="w-full h-12 rounded border border-gray-700"
+              className="h-12 w-full rounded-control border border-line"
               style={{ backgroundColor: `rgb(${neoR}, ${neoG}, ${neoB})` }}
             />
           </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Red (0-255)
-            </label>
-            <input
-              type="range"
-              value={neoR}
-              onChange={(e) => setNeoR(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full"
-            />
-            <input
-              type="number"
-              value={neoR}
-              onChange={(e) => setNeoR(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full mt-1 bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Green (0-255)
-            </label>
-            <input
-              type="range"
-              value={neoG}
-              onChange={(e) => setNeoG(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full"
-            />
-            <input
-              type="number"
-              value={neoG}
-              onChange={(e) => setNeoG(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full mt-1 bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Blue (0-255)
-            </label>
-            <input
-              type="range"
-              value={neoB}
-              onChange={(e) => setNeoB(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full"
-            />
-            <input
-              type="number"
-              value={neoB}
-              onChange={(e) => setNeoB(e.target.value)}
-              min="0"
-              max="255"
-              className="w-full mt-1 bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
-            />
-          </div>
+          {renderByteField("Red (0-255)", neoR, setNeoR)}
+          {renderByteField("Green (0-255)", neoG, setNeoG)}
+          {renderByteField("Blue (0-255)", neoB, setNeoB)}
         </div>
       )}
 
-      {actionType === "CAN_SEND" && paramSource === "fixed" && (
+      {actionType === "CAN_SEND" && isFixed && (
         <>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Send CAN ID
-            </label>
-            <input
+          <Field label="Send CAN ID" hint="CAN ID to send when trigger fires">
+            <Input
               type="text"
               value={sendCanId}
               onChange={(e) => setSendCanId(e.target.value)}
-              className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm font-mono"
               placeholder="0x200"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              CAN ID to send when trigger fires
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Data (hex bytes, comma-separated)
-            </label>
-            <input
+          </Field>
+          <Field
+            label="Data (hex bytes, comma-separated)"
+            hint="Max 8 bytes (e.g., AA,BB,CC,DD,EE,FF,00,11)"
+          >
+            <Input
               type="text"
               value={sendData}
               onChange={(e) => setSendData(e.target.value.toUpperCase())}
-              className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm font-mono"
               placeholder="AA,BB,CC,DD"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              Max 8 bytes (e.g., AA,BB,CC,DD,EE,FF,00,11)
-            </p>
-          </div>
+          </Field>
         </>
       )}
 
-      {actionType === "ADC_READ" && paramSource === "fixed" && (
-        <div>
-          <label className="block text-sm text-gray-300 mb-1">
-            ADC Pin (A0-A
-            {capabilities
-              ? (capabilities.gpio?.adc ?? capabilities.adcCount ?? 1) - 1
-              : "?"}
-            )
-          </label>
-          <input
+      {actionType === "ADC_READ" && isFixed && (
+        <Field
+          label={`ADC pin (A0-A${adcMax})`}
+          hint="Read analog value when CAN message received"
+        >
+          <Input
             type="number"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             min="0"
-            max={
-              capabilities
-                ? (capabilities.gpio?.adc ?? capabilities.adcCount ?? 1) - 1
-                : 0
-            }
-            className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
+            max={adcMax}
           />
-          <p className="text-xs text-gray-500 mt-1">
-            Read analog value when CAN message received
-          </p>
-        </div>
+        </Field>
       )}
 
-      {actionType === "ADC_READ_SEND" && paramSource === "fixed" && (
+      {actionType === "ADC_READ_SEND" && isFixed && (
         <>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              ADC Pin (A0-A
-              {capabilities
-                ? (capabilities.gpio?.adc ?? capabilities.adcCount ?? 1) - 1
-                : "?"}
-              )
-            </label>
-            <input
+          <Field label={`ADC pin (A0-A${adcMax})`}>
+            <Input
               type="number"
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               min="0"
-              max={
-                capabilities
-                  ? (capabilities.gpio?.adc ?? capabilities.adcCount ?? 1) - 1
-                  : 0
-              }
-              className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
+              max={adcMax}
             />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Send Result to CAN ID
-            </label>
-            <input
+          </Field>
+          <Field
+            label="Send result to CAN ID"
+            hint="ADC value will be sent as CAN message"
+          >
+            <Input
               type="text"
               value={sendCanId}
               onChange={(e) => setSendCanId(e.target.value)}
-              className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm font-mono"
               placeholder="0x300"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              ADC value will be sent as CAN message
-            </p>
-          </div>
+          </Field>
         </>
       )}
 
       {/* Optional Description */}
       {actionType && (
-        <div>
-          <label className="block text-sm text-gray-300 mb-1">
-            Description (optional)
-          </label>
-          <input
+        <Field label="Description (optional)">
+          <Input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white text-sm"
             placeholder="e.g., Toggle LED on heartbeat"
           />
-        </div>
+        </Field>
       )}
 
       {/* Add/Update Buttons */}
       {editingRuleId !== null ? (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="primary"
+            className="flex-1"
+            icon={<Check aria-hidden="true" />}
             onClick={handleAddRule}
             disabled={!actionType}
-            className={`flex-1 py-2 rounded font-medium transition-colors ${
-              actionType
-                ? "bg-blue-600 hover:bg-blue-700 text-white"
-                : "bg-gray-800 text-gray-500 cursor-not-allowed"
-            }`}
           >
-            ✓ Update Rule
-          </button>
-          <button
-            onClick={handleCancelEdit}
-            className="px-4 py-2 rounded font-medium bg-gray-700 hover:bg-gray-600 text-white transition-colors"
-          >
-            Cancel
-          </button>
+            Update rule
+          </Button>
+          <Button onClick={handleCancelEdit}>Cancel</Button>
         </div>
       ) : (
-        <button
+        <Button
+          variant="primary"
+          block
+          icon={ruleLimitReached ? undefined : <Plus aria-hidden="true" />}
           onClick={handleAddRule}
-          disabled={
-            !actionType ||
-            (capabilities.max_rules !== undefined &&
-              existingRules.length >= capabilities.max_rules)
-          }
-          className={`w-full py-2 rounded font-medium transition-colors ${
-            actionType &&
-            (!capabilities.max_rules ||
-              existingRules.length < capabilities.max_rules)
-              ? "bg-green-600 hover:bg-green-700 text-white"
-              : "bg-gray-800 text-gray-500 cursor-not-allowed"
-          }`}
+          disabled={!actionType || ruleLimitReached}
         >
-          {capabilities.max_rules &&
-          existingRules.length >= capabilities.max_rules
-            ? "Max Rules Reached"
-            : "+ Add Rule"}
-        </button>
+          {ruleLimitReached ? "Max rules reached" : "Add rule"}
+        </Button>
       )}
 
       {/* Existing Rules List */}
       {existingRules.length > 0 && (
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-semibold text-gray-300">
-              Active Rules
+          <div className="mb-2 flex items-center justify-between">
+            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              Active rules
             </h4>
             {onClearAllRules && (
-              <button
+              <Button
+                size="xs"
+                variant="danger"
                 onClick={onClearAllRules}
-                className="px-2 py-1 text-xs bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded transition-colors"
                 title="Clear all rules"
               >
-                Clear All
-              </button>
+                Clear all
+              </Button>
             )}
           </div>
           <div className="space-y-2">
             {existingRules.map((rule) => (
               <div
                 key={rule.id}
-                className={`bg-gray-950 border rounded p-3 ${
-                  rule.enabled ? "border-green-800/50" : "border-gray-800"
+                className={`rounded-control border bg-surface-2 p-3 ${
+                  rule.enabled ? "border-accent/40" : "border-line"
                 }`}
               >
-                <div className="flex items-start justify-between mb-2">
+                <div className="mb-2 flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`w-2 h-2 rounded-full ${rule.enabled ? "bg-green-500" : "bg-gray-600"}`}
+                        className={`size-2 rounded-full ${rule.enabled ? "bg-accent" : "bg-ink-faint"}`}
                       />
-                      <span className="text-sm text-white font-mono">
+                      <span className="font-mono text-sm text-ink">
                         0x{rule.canId.toString(16).toUpperCase()}
                       </span>
-                      <span className="text-xs bg-blue-600/20 text-blue-400 px-2 py-0.5 rounded">
-                        #{rule.id}
-                      </span>
+                      <Badge tone="info">#{rule.id}</Badge>
                     </div>
-                    <div className="text-xs text-gray-400 mt-1">
+                    <div className="mt-1 text-xs text-ink-muted">
                       {rule.actionType.replace(/_/g, " ")}
-                      <span className="ml-2 text-xs bg-purple-600/20 text-purple-400 px-1.5 py-0.5 rounded">
-                        {rule.paramSource === "candata" ? "CAN Data" : "Fixed"}
-                      </span>
+                      <Badge tone="violet" className="ml-2">
+                        {rule.paramSource === "candata" ? "CAN data" : "Fixed"}
+                      </Badge>
                     </div>
                     {rule.name && (
-                      <div className="text-xs text-gray-500 mt-1 italic">
+                      <div className="mt-1 text-xs italic text-ink-faint">
                         {rule.name}
                       </div>
                     )}
                   </div>
                   <div className="flex gap-1">
-                    <button
+                    <IconButton
+                      label="Edit rule"
+                      size="xs"
                       onClick={() => handleEditRule(rule)}
-                      className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 text-xs rounded transition-colors"
-                      title="Edit rule"
                     >
-                      ✎
-                    </button>
-                    <button
+                      <Pencil aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label="Remove rule"
+                      size="xs"
+                      className="hover:text-danger"
                       onClick={() => onRemoveRule(rule.id)}
-                      className="px-2 py-1 bg-red-600/20 hover:bg-red-600/30 text-red-400 text-xs rounded transition-colors"
-                      title="Remove rule"
                     >
-                      ✕
-                    </button>
+                      <X aria-hidden="true" />
+                    </IconButton>
                   </div>
                 </div>
-                <div className="bg-gray-900/50 rounded px-2 py-1">
-                  <span className="text-xs text-gray-500 font-mono">
+                <div className="rounded-control bg-ground px-2 py-1">
+                  <span className="font-mono text-xs text-ink-faint">
                     {rule.params?.join(", ")}
                   </span>
                 </div>

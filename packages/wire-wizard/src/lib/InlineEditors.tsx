@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Block, Wire } from './core/types';
 import type { InlineEditState } from './wires/hooks/useInlineEditing';
+import { Menu, MenuItem, TextInput } from '../components/ui/primitives';
 
 interface InlineEditorsProps {
   // Consolidated editing state
@@ -93,8 +94,10 @@ export function InlineEditors(props: InlineEditorsProps) {
             top: screenPt.y - containerRect.top - 12,
             zIndex: 10000
           }}>
-            <input
+            <TextInput
+              controlSize="sm"
               type="text"
+              aria-label="Wire label"
               value={editState.label}
               onChange={(e) => updateLabel(e.target.value)}
               onKeyDown={(e) => {
@@ -110,45 +113,16 @@ export function InlineEditors(props: InlineEditorsProps) {
                 setTimeout(saveLabel, 150);
               }}
               autoFocus
-              style={{
-                width: '100px',
-                padding: '2px 4px',
-                fontSize: '10px',
-                fontFamily: 'monospace',
-                background: 'rgba(0, 170, 255, 0.9)',
-                color: '#fff',
-                border: '1px solid #00aaff',
-                borderRadius: '3px',
-                outline: 'none',
-              }}
+              style={{ width: 120 }}
             />
             {suggestions.length > 0 && (
-              <div style={{
-                marginTop: '2px',
-                background: '#1a1a1a',
-                border: '1px solid #00ffa0',
-                borderRadius: '3px',
-                maxHeight: '100px',
-                overflowY: 'auto'
-              }}>
+              <Menu aria-label="Suggestions" style={{ marginTop: 2, minWidth: 120, maxHeight: 120, overflowY: 'auto' }}>
                 {suggestions.map(name => (
-                  <div
-                    key={name}
-                    onClick={() => handleSuggestionClick(name)}
-                    style={{
-                      padding: '4px',
-                      fontSize: '10px',
-                      color: '#eee',
-                      cursor: 'pointer',
-                      borderBottom: '1px solid #333'
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = '#333'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                  >
+                  <MenuItem key={name} onClick={() => handleSuggestionClick(name)}>
                     {name}
-                  </div>
+                  </MenuItem>
                 ))}
-              </div>
+              </Menu>
             )}
           </div>
         );
@@ -167,8 +141,10 @@ export function InlineEditors(props: InlineEditorsProps) {
         const screenPt = pt.matrixTransform(svg.getScreenCTM()!);
         const containerRect = containerRef.current.getBoundingClientRect();
         return (
-          <input
+          <TextInput
+            controlSize="sm"
             type="text"
+            aria-label="Connection label"
             value={editState.label}
             onChange={(e) => updateLabel(e.target.value)}
             onKeyDown={(e) => {
@@ -179,17 +155,9 @@ export function InlineEditors(props: InlineEditorsProps) {
             autoFocus
             style={{
               position: 'absolute',
-              left: screenPt.x - containerRect.left - 30,
+              left: screenPt.x - containerRect.left - 40,
               top: screenPt.y - containerRect.top,
-              width: '60px',
-              padding: '2px 4px',
-              fontSize: '9px',
-              fontFamily: 'monospace',
-              background: 'rgba(170, 170, 170, 0.95)',
-              color: '#000',
-              border: '1px solid #aaa',
-              borderRadius: '3px',
-              outline: 'none',
+              width: 80,
               zIndex: 10000
             }}
           />
@@ -210,8 +178,10 @@ export function InlineEditors(props: InlineEditorsProps) {
         const screenPt = pt.matrixTransform(svg.getScreenCTM()!);
         const containerRect = containerRef.current.getBoundingClientRect();
         return (
-          <input
+          <TextInput
+            controlSize="sm"
             type="text"
+            aria-label="Block label"
             value={editState.label}
             onChange={(e) => updateLabel(e.target.value)}
             onKeyDown={(e) => {
@@ -222,18 +192,9 @@ export function InlineEditors(props: InlineEditorsProps) {
             autoFocus
             style={{
               position: 'absolute',
-              left: screenPt.x - containerRect.left - 60,
-              top: screenPt.y - containerRect.top - 10,
-              width: '120px',
-              padding: '3px 6px',
-              fontSize: '12px',
-              fontFamily: 'monospace',
-              fontWeight: 'bold',
-              background: 'rgba(255, 255, 255, 0.95)',
-              color: '#000',
-              border: '2px solid #00ffa0',
-              borderRadius: '4px',
-              outline: 'none',
+              left: screenPt.x - containerRect.left - 70,
+              top: screenPt.y - containerRect.top - 14,
+              width: 140,
               textAlign: 'center',
               zIndex: 10000
             }}

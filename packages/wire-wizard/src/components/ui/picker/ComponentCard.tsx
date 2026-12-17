@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import type { ComponentDefinition } from '../../../lib/component-library';
 import { generateComponent } from '../../../lib/component-library';
+import { Button } from '../primitives';
+import { theme } from '../theme';
 
 interface ComponentCardProps {
     component: ComponentDefinition;
@@ -41,44 +43,45 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
         }
     }, [component]);
 
+    const [hovered, setHovered] = useState(false);
+
     return (
         <div
             style={{
-                background: '#1a1a1a',
-                borderRadius: '6px',
+                background: theme.surface,
+                borderRadius: theme.radiusPanel,
                 overflow: 'hidden',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                border: isPreviewOpen ? '1px solid #00ffa0' : '1px solid #333',
+                transition: 'border-color 0.15s',
+                border: `1px solid ${isPreviewOpen || hovered ? theme.accent : theme.line}`,
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%'
             }}
-            onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(0, 255, 160, 0.2)';
-                e.currentTarget.style.borderColor = '#00ffa0';
-            }}
-            onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = 'none';
-                if (!isPreviewOpen) {
-                    e.currentTarget.style.borderColor = '#333';
-                }
-            }}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
         >
-            {/* Preview */}
-            <div
+            {/* Preview: a native button, since the art is the control */}
+            <button
+                type="button"
+                data-ui="button"
+                data-ww=""
                 onClick={() => onPreview(component)}
+                aria-label={`Preview ${component.metadata.name}`}
+                title="Preview"
                 style={{
-                    background: '#0f0f0f',
-                    height: '150px',
+                    background: theme.ground,
+                    height: 150,
+                    width: '100%',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '10px',
-                    borderBottom: '1px solid #333',
-                    overflow: 'hidden'
+                    padding: 10,
+                    border: 'none',
+                    borderBottom: `1px solid ${theme.line}`,
+                    borderRadius: 0,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    flexShrink: 0,
                 }}
             >
                 {svgContent ? (
@@ -87,27 +90,26 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
                         dangerouslySetInnerHTML={{ __html: svgContent }}
                     />
                 ) : (
-                    <div style={{ color: '#666', fontSize: '12px', fontFamily: 'Roboto Mono, monospace' }}>Loading...</div>
+                    <div style={{ color: theme.inkFaint, fontSize: 12, fontFamily: theme.fontMono }}>Loading...</div>
                 )}
-            </div>
+            </button>
 
             {/* Info */}
-            <div style={{ padding: '12px', flex: 1 }}>
-                <h4 style={{ margin: '0 0 8px 0', color: '#00ffa0', fontSize: '13px', fontFamily: 'Roboto Mono, monospace' }}>
+            <div style={{ padding: 12, flex: 1 }}>
+                <h4 style={{ margin: '0 0 6px 0', color: theme.ink, fontSize: 13, fontFamily: theme.fontMono }}>
                     {component.metadata.name}
                 </h4>
                 <p
                     style={{
                         margin: 0,
-                        color: '#888',
-                        fontSize: '11px',
-                        lineHeight: '1.4',
+                        color: theme.inkMuted,
+                        fontSize: 11,
+                        lineHeight: 1.4,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
-                        fontFamily: 'Roboto Mono, monospace',
                     }}
                 >
                     {component.metadata.description}
@@ -115,58 +117,26 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div style={{ padding: '0 12px 12px 12px', display: 'flex', gap: '6px' }}>
-                <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect(component);
-                    }}
-                    style={{ ...buttonBase, color: '#00ffa0', borderColor: '#00ffa0', flex: 1 }}
-                    onMouseEnter={(e) => {
-                        e.currentTarget.style.background = '#00ffa0';
-                        e.currentTarget.style.color = '#000';
-                    }}
-                    onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'transparent';
-                        e.currentTarget.style.color = '#00ffa0';
-                    }}
+            <div style={{ padding: '0 12px 12px 12px', display: 'flex', gap: 6 }}>
+                <Button
+                    variant="outline"
+                    style={{ flex: 1 }}
+                    onClick={() => onSelect(component)}
                     title="Add with default settings"
                 >
                     Add
-                </button>
+                </Button>
                 {isConfigurable && (
-                    <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onConfigure(component);
-                        }}
-                        style={{ ...buttonBase, color: '#a855f7', borderColor: '#a855f7', flex: 1 }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.background = '#a855f7';
-                            e.currentTarget.style.color = '#000';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.background = 'transparent';
-                            e.currentTarget.style.color = '#a855f7';
-                        }}
+                    <Button
+                        variant="secondary"
+                        style={{ flex: 1 }}
+                        onClick={() => onConfigure(component)}
                         title="Customize before adding"
                     >
                         Configure...
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>
     );
-};
-
-const buttonBase: React.CSSProperties = {
-    padding: '8px',
-    background: 'transparent',
-    border: '1px solid',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-    fontSize: '11px',
-    fontFamily: 'Roboto Mono, monospace',
-    transition: 'all 0.2s',
 };

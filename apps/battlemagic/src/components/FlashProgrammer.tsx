@@ -7,6 +7,8 @@
  */
 
 import React, { useState, useCallback, useRef } from "react";
+import { Check, FolderOpen } from "lucide-react";
+import { Button, Checkbox, Panel } from "@battlewithbytes/ui";
 import { FileParser, FirmwareData } from "../lib/flash/FileParser";
 import type { GdbClient } from "../lib/gdb/GdbClient";
 
@@ -237,13 +239,21 @@ export default function FlashProgrammer({
     return "0x" + addr.toString(16).toUpperCase().padStart(8, "0");
   };
 
+  const flashBusy =
+    flashProgress.stage !== "idle" &&
+    flashProgress.stage !== "complete" &&
+    flashProgress.stage !== "error";
+
   return (
-    <div className={`flex flex-col h-full bg-gray-950 ${className}`}>
+    <div className={`flex flex-col h-full bg-ground ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-gray-700">
-        <h2 className="text-sm font-bold text-green-400">FLASH PROGRAMMER</h2>
+      <div className="flex items-center justify-between p-3 border-b border-line">
+        <h2 className="font-mono text-sm font-semibold text-accent">
+          Flash programmer
+        </h2>
         {firmware && (
-          <button
+          <Button
+            size="sm"
             onClick={() => {
               setFirmware(null);
               setFlashProgress({
@@ -252,10 +262,9 @@ export default function FlashProgrammer({
                 message: "Ready to program",
               });
             }}
-            className="px-3 py-1 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 transition-colors"
           >
             Clear
-          </button>
+          </Button>
         )}
       </div>
 
@@ -263,10 +272,10 @@ export default function FlashProgrammer({
         {/* Drop Zone */}
         {!firmware && (
           <div
-            className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+            className={`border-2 border-dashed rounded-panel p-8 text-center transition-colors ${
               isDragging
-                ? "border-green-400 bg-green-900/20"
-                : "border-gray-700 hover:border-gray-600"
+                ? "border-accent bg-accent/10"
+                : "border-line-strong hover:border-ink-faint"
             }`}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
@@ -274,17 +283,17 @@ export default function FlashProgrammer({
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
           >
-            <div className="text-gray-400">
-              <div className="text-2xl mb-2">📁</div>
+            <div className="text-ink-muted flex flex-col items-center">
+              <FolderOpen aria-hidden="true" className="size-8 mb-2" />
               <div className="text-sm font-mono mb-2">
                 Drop firmware file here
               </div>
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-ink-faint">
                 Supports .hex, .bin, and .elf files
               </div>
-              <button className="mt-4 px-4 py-2 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 transition-colors">
-                Browse Files
-              </button>
+              <Button size="sm" className="mt-4">
+                Browse files
+              </Button>
             </div>
             <input
               ref={fileInputRef}
@@ -292,6 +301,7 @@ export default function FlashProgrammer({
               accept=".hex,.bin,.elf"
               onChange={handleFileInputChange}
               className="hidden"
+              aria-label="Firmware file"
             />
           </div>
         )}
@@ -300,145 +310,125 @@ export default function FlashProgrammer({
         {firmware && (
           <div className="space-y-4">
             {/* File Info */}
-            <div className="bg-gray-900 rounded p-3">
-              <h3 className="text-xs font-bold text-gray-400 mb-2">
-                FILE INFO
-              </h3>
+            <Panel title="File info" bodyClassName="p-3">
               <div className="space-y-1 text-xs font-mono">
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Name:</span>
-                  <span className="text-gray-300">
+                  <span className="text-ink-faint">Name:</span>
+                  <span className="text-ink">
                     {firmware.metadata?.filename}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Format:</span>
-                  <span className="text-gray-300">
+                  <span className="text-ink-faint">Format:</span>
+                  <span className="text-ink">
                     {firmware.format.toUpperCase()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Size:</span>
-                  <span className="text-gray-300">
+                  <span className="text-ink-faint">Size:</span>
+                  <span className="text-ink">
                     {formatBytes(firmware.metadata?.size || 0)}
                   </span>
                 </div>
                 {firmware.entryPoint !== undefined && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Entry:</span>
-                    <span className="text-gray-300">
+                    <span className="text-ink-faint">Entry:</span>
+                    <span className="text-ink">
                       {formatAddress(firmware.entryPoint)}
                     </span>
                   </div>
                 )}
               </div>
-            </div>
+            </Panel>
 
             {/* Memory Segments */}
-            <div className="bg-gray-900 rounded p-3">
-              <h3 className="text-xs font-bold text-gray-400 mb-2">
-                MEMORY SEGMENTS
-              </h3>
+            <Panel title="Memory segments" bodyClassName="p-3">
               <div className="space-y-1">
                 {firmware.segments.map((segment, i) => (
                   <div
                     key={i}
                     className="flex justify-between text-xs font-mono"
                   >
-                    <span className="text-gray-500">
+                    <span className="text-ink-faint">
                       {formatAddress(segment.address)}
                     </span>
-                    <span className="text-gray-300">
+                    <span className="text-ink">
                       {formatBytes(segment.data.length)}
                     </span>
                   </div>
                 ))}
               </div>
-            </div>
+            </Panel>
 
             {/* Flash Options */}
-            <div className="bg-gray-900 rounded p-3">
-              <h3 className="text-xs font-bold text-gray-400 mb-2">OPTIONS</h3>
-              <div className="space-y-2">
-                <label className="flex items-center text-xs">
-                  <input
-                    type="checkbox"
-                    checked={verifyAfterWrite}
-                    onChange={(e) => setVerifyAfterWrite(e.target.checked)}
-                    className="mr-2 rounded border-gray-700 bg-gray-800"
-                  />
-                  <span className="text-gray-300">Verify after write</span>
-                </label>
-                <label className="flex items-center text-xs">
-                  <input
-                    type="checkbox"
-                    checked={eraseAll}
-                    onChange={(e) => setEraseAll(e.target.checked)}
-                    className="mr-2 rounded border-gray-700 bg-gray-800"
-                  />
-                  <span className="text-gray-300">Erase entire flash</span>
-                </label>
+            <Panel title="Options" bodyClassName="p-3">
+              <div className="flex flex-col gap-2">
+                <Checkbox
+                  label="Verify after write"
+                  className="text-xs"
+                  checked={verifyAfterWrite}
+                  onChange={(e) => setVerifyAfterWrite(e.target.checked)}
+                />
+                <Checkbox
+                  label="Erase entire flash"
+                  className="text-xs"
+                  checked={eraseAll}
+                  onChange={(e) => setEraseAll(e.target.checked)}
+                />
               </div>
-            </div>
+            </Panel>
 
             {/* Progress Bar */}
             {flashProgress.stage !== "idle" && (
-              <div className="bg-gray-900 rounded p-3">
+              <Panel bodyClassName="p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-gray-400">
-                    {flashProgress.stage.toUpperCase()}
+                  <span className="text-xs font-semibold uppercase text-ink-muted">
+                    {flashProgress.stage}
                   </span>
-                  <span className="text-xs font-mono text-gray-300">
+                  <span className="text-xs font-mono text-ink">
                     {flashProgress.progress.toFixed(0)}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-800 rounded-full h-2 mb-2">
+                <div className="w-full bg-surface-2 rounded-full h-2 mb-2">
                   <div
                     className={`h-2 rounded-full transition-all duration-300 ${
                       flashProgress.stage === "error"
-                        ? "bg-red-500"
+                        ? "bg-danger"
                         : flashProgress.stage === "complete"
-                          ? "bg-green-500"
-                          : "bg-blue-500"
+                          ? "bg-accent"
+                          : "bg-info"
                     }`}
                     style={{ width: `${flashProgress.progress}%` }}
                   />
                 </div>
-                <div className="text-xs text-gray-400">
+                <div className="text-xs text-ink-muted">
                   {flashProgress.message}
                 </div>
-              </div>
+              </Panel>
             )}
 
             {/* Flash Button */}
-            <button
-              onClick={handleFlash}
-              disabled={
-                !isConnected ||
-                (flashProgress.stage !== "idle" &&
-                  flashProgress.stage !== "complete" &&
-                  flashProgress.stage !== "error")
+            <Button
+              block
+              variant={flashProgress.stage === "error" ? "danger" : "primary"}
+              icon={
+                isConnected && flashProgress.stage === "complete" ? (
+                  <Check aria-hidden="true" />
+                ) : undefined
               }
-              className={`w-full py-2 text-xs font-bold rounded border transition-colors ${
-                !isConnected
-                  ? "bg-gray-800 border-gray-700 text-gray-600 cursor-not-allowed"
-                  : flashProgress.stage === "complete"
-                    ? "bg-green-600/20 border-green-500/50 text-green-300 hover:bg-green-600/30"
-                    : flashProgress.stage === "error"
-                      ? "bg-red-600/20 border-red-500/50 text-red-300 hover:bg-red-600/30"
-                      : "bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30"
-              }`}
+              onClick={handleFlash}
+              disabled={!isConnected || flashBusy}
             >
               {!isConnected
-                ? "Connect to Target"
+                ? "Connect to target"
                 : flashProgress.stage === "complete"
-                  ? "✓ Programming Complete"
+                  ? "Programming complete"
                   : flashProgress.stage === "error"
-                    ? "Retry Programming"
+                    ? "Retry programming"
                     : flashProgress.stage !== "idle"
                       ? "Programming..."
-                      : "Flash Target"}
-            </button>
+                      : "Flash target"}
+            </Button>
           </div>
         )}
       </div>

@@ -107,19 +107,19 @@ export default function StackPanel({
   );
 
   return (
-    <div className="flex flex-col h-full bg-gray-950">
+    <div className="flex flex-col h-full bg-ground">
       {/* Stack Frames */}
       <div className="flex-1 overflow-y-auto">
         {!isConnected ? (
-          <div className="text-gray-500 text-xs text-center mt-4">
+          <div className="text-ink-faint text-xs text-center mt-4">
             Connect to target to view stack
           </div>
         ) : frames.length === 0 ? (
-          <div className="text-gray-500 text-xs text-center mt-4">
+          <div className="text-ink-faint text-xs text-center mt-4">
             No stack data available
           </div>
         ) : (
-          <div className="divide-y divide-gray-800">
+          <div className="divide-y divide-line">
             {frames.map((frame) => {
               const frameInfo = getFrameInfo(frame);
 
@@ -127,9 +127,9 @@ export default function StackPanel({
                 <div
                   key={frame.level}
                   onClick={() => onSelectFrame?.(frame)}
-                  className={`px-3 py-2 hover:bg-gray-800 cursor-pointer transition-colors ${
+                  className={`px-3 py-2 hover:bg-surface-2 cursor-pointer transition-colors ${
                     frameInfo.isCurrentFrame
-                      ? "bg-green-950 border-l-2 border-green-500"
+                      ? "bg-accent/10 border-l-2 border-accent"
                       : ""
                   }`}
                 >
@@ -138,8 +138,8 @@ export default function StackPanel({
                     <span
                       className={`text-xs font-mono font-bold min-w-[2rem] ${
                         frameInfo.isCurrentFrame
-                          ? "text-green-400"
-                          : "text-gray-500"
+                          ? "text-accent"
+                          : "text-ink-faint"
                       }`}
                     >
                       #{frame.level}
@@ -152,18 +152,18 @@ export default function StackPanel({
                         <span
                           className={`text-xs font-mono ${
                             frameInfo.isCurrentFrame
-                              ? "text-green-300"
-                              : "text-blue-400"
+                              ? "text-accent"
+                              : "text-info"
                           }`}
                         >
                           {formatAddress(frame.address)}
                         </span>
-                        <span className="text-xs text-gray-600">in</span>
+                        <span className="text-xs text-ink-faint">in</span>
                         <span
                           className={`text-xs font-mono ${
                             frameInfo.isCurrentFrame
-                              ? "text-green-200 font-semibold"
-                              : "text-gray-300"
+                              ? "text-accent font-semibold"
+                              : "text-ink"
                           }`}
                         >
                           {frameInfo.functionName}
@@ -172,7 +172,7 @@ export default function StackPanel({
 
                       {/* Location info if available */}
                       {frame.file && frame.line && (
-                        <div className="text-xs text-gray-500 mt-0.5">
+                        <div className="text-xs text-ink-faint mt-0.5">
                           at {frame.file}:{frame.line}
                         </div>
                       )}
@@ -187,11 +187,11 @@ export default function StackPanel({
 
       {/* Footer info */}
       {isConnected && frames.length > 0 && (
-        <div className="border-t border-gray-800 bg-gray-900 px-3 py-1.5">
-          <div className="text-xs text-gray-500 font-mono">
+        <div className="border-t border-line bg-surface px-3 py-1.5">
+          <div className="text-xs text-ink-faint font-mono">
             {frames.length} frame{frames.length !== 1 ? "s" : ""} total
             {analysisContext?.isAnalyzed() && (
-              <span className="ml-2 text-green-600">(with analysis)</span>
+              <span className="ml-2 text-accent">(with analysis)</span>
             )}
           </div>
         </div>

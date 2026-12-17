@@ -11,16 +11,16 @@ function StatusIndicator({ stage }: { stage: string }) {
   const getColor = () => {
     switch (stage) {
       case "ready":
-        return "#00ff9d";
+        return "var(--color-accent)";
       case "error":
-        return "#f87171";
+        return "var(--color-danger)";
       case "warning":
-        return "#fbbf24"; // Yellow/amber for warning
+        return "var(--color-warn)";
       case "downloading":
       case "extracting":
-        return "#0088ff";
+        return "var(--color-info)";
       default:
-        return "#444";
+        return "var(--color-line-strong)";
     }
   };
 
@@ -32,18 +32,6 @@ function StatusIndicator({ stage }: { stage: string }) {
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          animation: ${stage === "downloading" || stage === "extracting"
-            ? "pulse 1.5s infinite"
-            : "none"};
-        }
-        @keyframes pulse {
-          0%,
-          100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.4;
-          }
         }
       `}</style>
     </span>
@@ -96,7 +84,7 @@ export function ToolchainStatus({
           />
           <span className="status-text">
             {hasError
-              ? "ERROR"
+              ? "Error"
               : hasWarning
                 ? "Warning"
                 : allReady
@@ -112,8 +100,8 @@ export function ToolchainStatus({
             align-items: center;
             gap: 8px;
             padding: 4px 8px;
-            background: #1a1a1a;
-            border-radius: 4px;
+            background: var(--color-surface-2);
+            border-radius: var(--radius-control);
           }
           .status-summary {
             display: flex;
@@ -122,7 +110,7 @@ export function ToolchainStatus({
           }
           .status-text {
             font-size: 0.8rem;
-            color: #aaa;
+            color: var(--color-ink-muted);
           }
         `}</style>
       </div>
@@ -137,7 +125,7 @@ export function ToolchainStatus({
           className={`status-badge ${hasError ? "error" : hasWarning ? "warning" : allReady ? "ready" : "loading"}`}
         >
           {hasError
-            ? "ERROR"
+            ? "Error"
             : hasWarning
               ? "Warning"
               : allReady
@@ -176,9 +164,9 @@ export function ToolchainStatus({
 
       <style jsx>{`
         .toolchain-status {
-          background: #111;
-          border: 1px solid #333;
-          border-radius: 8px;
+          background: var(--color-surface);
+          border: 1px solid var(--color-line);
+          border-radius: var(--radius-panel);
           padding: 12px;
         }
 
@@ -191,7 +179,7 @@ export function ToolchainStatus({
 
         .status-title {
           font-weight: 600;
-          color: #ededed;
+          color: var(--color-ink);
           font-size: 0.9rem;
         }
 
@@ -204,23 +192,23 @@ export function ToolchainStatus({
         }
 
         .status-badge.ready {
-          background: rgba(0, 255, 157, 0.15);
-          color: #00ff9d;
+          background: var(--color-surface-2);
+          color: var(--color-accent);
         }
 
         .status-badge.error {
-          background: rgba(248, 113, 113, 0.15);
-          color: #f87171;
+          background: var(--color-surface-2);
+          color: var(--color-danger);
         }
 
         .status-badge.loading {
-          background: rgba(0, 136, 255, 0.15);
-          color: #0088ff;
+          background: var(--color-surface-2);
+          color: var(--color-info);
         }
 
         .status-badge.warning {
-          background: rgba(251, 191, 36, 0.15);
-          color: #fbbf24;
+          background: var(--color-surface-2);
+          color: var(--color-warn);
         }
 
         .status-items {
@@ -230,8 +218,8 @@ export function ToolchainStatus({
         }
 
         .status-item {
-          background: #1a1a1a;
-          border-radius: 6px;
+          background: var(--color-surface-2);
+          border-radius: var(--radius-control);
           padding: 8px;
         }
 
@@ -243,21 +231,21 @@ export function ToolchainStatus({
         }
 
         .item-name {
-          color: #ededed;
+          color: var(--color-ink);
           font-weight: 500;
           font-size: 0.85rem;
           flex: 1;
         }
 
         .item-size {
-          color: #666;
+          color: var(--color-ink-faint);
           font-size: 0.75rem;
-          font-family: monospace;
+          font-family: var(--font-mono);
         }
 
         .item-progress {
           height: 3px;
-          background: #333;
+          background: var(--color-line);
           border-radius: 2px;
           overflow: hidden;
           margin: 4px 0;
@@ -265,13 +253,12 @@ export function ToolchainStatus({
 
         .item-progress-bar {
           height: 100%;
-          background: #0088ff;
+          background: var(--color-info);
           border-radius: 2px;
-          transition: width 0.3s ease;
         }
 
         .item-message {
-          color: #888;
+          color: var(--color-ink-muted);
           font-size: 0.75rem;
           white-space: nowrap;
           overflow: hidden;

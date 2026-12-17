@@ -8,6 +8,8 @@ import {
   type DownloadProgress,
   type CompilerId,
 } from "../lib/wasm";
+import { Badge, Button } from "@battlewithbytes/ui";
+import type { BadgeTone } from "@battlewithbytes/ui";
 import { HeaderCache } from "../lib/platform/HeaderCache";
 
 interface WasmManagerPanelProps {
@@ -131,9 +133,13 @@ export function WasmManagerPanel({ onLog }: WasmManagerPanelProps) {
       onLog?.("Clearing header cache...", "info");
       await headerCache.clear();
       setHeaderCacheSize(0);
-      onLog?.("Header cache cleared. Headers will be re-downloaded on next compile.", "success");
+      onLog?.(
+        "Header cache cleared. Headers will be re-downloaded on next compile.",
+        "success",
+      );
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Failed to clear header cache";
+      const message =
+        e instanceof Error ? e.message : "Failed to clear header cache";
       onLog?.(message, "error");
     }
   }, [onLog]);
@@ -145,98 +151,53 @@ export function WasmManagerPanel({ onLog }: WasmManagerPanelProps) {
   };
 
   return (
-    <div
-      className="wasm-manager-panel"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        backgroundColor: "var(--bg-secondary, #1e1e1e)",
-        color: "var(--text-primary, #d4d4d4)",
-        fontSize: "13px",
-      }}
-    >
+    <div className="wasm-manager-panel flex h-full flex-col bg-surface text-[13px] text-ink">
       {/* Header */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "12px",
-          borderBottom: "1px solid var(--border-color, #333)",
-        }}
-      >
+      <div className="flex items-center justify-between border-b border-line p-3">
         <div>
-          <h3 style={{ margin: 0, fontSize: "14px", fontWeight: 600 }}>
-            Compiler Toolchains
+          <h3 className="m-0 font-mono text-sm font-semibold">
+            Compiler toolchains
           </h3>
-          <div
-            style={{
-              fontSize: "11px",
-              color: "var(--text-secondary, #888)",
-              marginTop: "4px",
-            }}
-          >
+          <div className="mt-1 text-[11px] text-ink-muted">
             Manage WASM compiler downloads
           </div>
         </div>
-        <button
+        <Button
+          size="sm"
+          variant="secondary"
           onClick={handleCheckUpdates}
           disabled={isLoading}
-          style={{
-            padding: "6px 12px",
-            backgroundColor: "var(--button-bg, #0ea5e9)",
-            border: "none",
-            borderRadius: "4px",
-            color: "white",
-            fontSize: "12px",
-            cursor: isLoading ? "wait" : "pointer",
-            opacity: isLoading ? 0.5 : 1,
-          }}
         >
-          Check for Updates
-        </button>
+          Check for updates
+        </Button>
       </div>
 
       {/* Storage Stats */}
       {storageStats && (
-        <div
-          style={{
-            padding: "8px 12px",
-            backgroundColor: "var(--bg-tertiary, #252526)",
-            borderBottom: "1px solid var(--border-color, #333)",
-            fontSize: "12px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "16px", marginBottom: "8px" }}>
+        <div className="border-b border-line bg-surface-2 px-3 py-2 text-xs">
+          <div className="mb-2 flex items-center gap-4">
             <span>
-              <strong>Compiler Storage:</strong> {formatBytes(storageStats.used)}
+              <strong>Compiler storage:</strong>{" "}
+              {formatBytes(storageStats.used)}
             </span>
             {storageStats.quota > 0 && (
-              <span style={{ color: "var(--text-secondary, #888)" }}>
+              <span className="text-ink-muted">
                 / {formatBytes(storageStats.quota)} available
               </span>
             )}
           </div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div className="flex items-center justify-between">
             <span>
-              <strong>Header Cache:</strong> {formatBytes(headerCacheSize)}
+              <strong>Header cache:</strong> {formatBytes(headerCacheSize)}
             </span>
             {headerCacheSize > 0 && (
-              <button
+              <Button
+                size="xs"
+                variant="secondary"
                 onClick={handleClearHeaderCache}
-                style={{
-                  padding: "4px 8px",
-                  backgroundColor: "var(--warning-bg, #854d0e)",
-                  border: "none",
-                  borderRadius: "4px",
-                  color: "var(--warning-text, #fde047)",
-                  fontSize: "11px",
-                  cursor: "pointer",
-                }}
               >
-                Clear Headers
-              </button>
+                Clear headers
+              </Button>
             )}
           </div>
         </div>
@@ -244,28 +205,15 @@ export function WasmManagerPanel({ onLog }: WasmManagerPanelProps) {
 
       {/* Error */}
       {error && (
-        <div
-          style={{
-            padding: "8px 12px",
-            backgroundColor: "var(--error-bg, #7f1d1d)",
-            color: "var(--error-text, #fca5a5)",
-            fontSize: "12px",
-          }}
-        >
+        <div className="bg-surface-2 px-3 py-2 text-xs text-danger">
           {error}
         </div>
       )}
 
       {/* Compiler List */}
-      <div style={{ flex: 1, overflow: "auto", padding: "12px" }}>
+      <div className="flex-1 overflow-auto p-3">
         {isLoading && compilers.length === 0 && (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "20px",
-              color: "var(--text-secondary, #888)",
-            }}
-          >
+          <div className="p-5 text-center text-ink-muted">
             Loading compilers...
           </div>
         )}
@@ -309,39 +257,21 @@ function CompilerCard({
 
   return (
     <div
-      style={{
-        padding: "12px",
-        marginBottom: "8px",
-        backgroundColor: "var(--card-bg, #252526)",
-        borderRadius: "4px",
-        border: `1px solid ${hasUpdate ? "var(--warning-color, #f59e0b)" : "var(--border-color, #333)"}`,
-      }}
+      className={`mb-2 rounded-control border bg-surface-2 p-3 ${hasUpdate ? "border-warn" : "border-line"}`}
     >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-        }}
-      >
-        <div style={{ flex: 1 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontWeight: "bold" }}>{compiler.name}</span>
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <span className="font-bold">{compiler.name}</span>
             <StatusBadge state={compiler.state} hasUpdate={hasUpdate} />
           </div>
 
-          <div
-            style={{
-              fontSize: "12px",
-              color: "var(--text-secondary, #888)",
-              margin: "4px 0",
-            }}
-          >
+          <div className="my-1 text-xs text-ink-muted">
             {compiler.description}
           </div>
 
           {/* Version info */}
-          <div style={{ fontSize: "11px", marginTop: "6px" }}>
+          <div className="mt-1.5 text-[11px]">
             {compiler.installed && (
               <span>
                 Installed: v{compiler.installed.version} (
@@ -349,17 +279,12 @@ function CompilerCard({
               </span>
             )}
             {hasUpdate && compiler.available && (
-              <span
-                style={{
-                  color: "var(--warning-color, #f59e0b)",
-                  marginLeft: "8px",
-                }}
-              >
+              <span className="ml-2 text-warn">
                 → v{compiler.available.version} available
               </span>
             )}
             {!compiler.installed && compiler.available && !isComingSoon && (
-              <span style={{ color: "var(--text-secondary, #888)" }}>
+              <span className="text-ink-muted">
                 v{compiler.available.version} (
                 {formatBytes(compiler.available.size)})
               </span>
@@ -368,138 +293,51 @@ function CompilerCard({
 
           {/* Supported architectures */}
           {compiler.available && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginTop: "8px",
-              }}
-            >
+            <div className="mt-2 flex flex-wrap gap-1">
               {compiler.available.architectures.map((arch) => (
-                <span
-                  key={arch}
-                  style={{
-                    padding: "2px 6px",
-                    backgroundColor: "var(--platform-bg, #1e3a5f)",
-                    borderRadius: "3px",
-                    fontSize: "10px",
-                    color: "var(--accent-color, #0ea5e9)",
-                  }}
-                >
+                <Badge key={arch} tone="info">
                   {arch}
-                </span>
+                </Badge>
               ))}
             </div>
           )}
         </div>
 
         {/* Actions */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "4px",
-            marginLeft: "12px",
-          }}
-        >
+        <div className="ml-3 flex flex-col gap-1">
           {!isInstalled && !isDownloading && !isComingSoon && (
-            <button
-              onClick={onDownload}
-              style={{
-                padding: "6px 12px",
-                backgroundColor: "var(--button-bg, #0ea5e9)",
-                border: "none",
-                borderRadius: "4px",
-                color: "white",
-                fontSize: "12px",
-                cursor: "pointer",
-              }}
-            >
+            <Button size="sm" variant="secondary" onClick={onDownload}>
               Download
-            </button>
+            </Button>
           )}
 
-          {isComingSoon && (
-            <span
-              style={{
-                padding: "6px 12px",
-                backgroundColor: "var(--disabled-bg, #333)",
-                borderRadius: "4px",
-                color: "var(--text-secondary, #888)",
-                fontSize: "12px",
-              }}
-            >
-              Coming Soon
-            </span>
-          )}
+          {isComingSoon && <Badge>Coming soon</Badge>}
 
           {hasUpdate && !isDownloading && (
-            <button
-              onClick={onDownload}
-              style={{
-                padding: "6px 12px",
-                backgroundColor: "var(--warning-color, #f59e0b)",
-                border: "none",
-                borderRadius: "4px",
-                color: "black",
-                fontSize: "12px",
-                cursor: "pointer",
-              }}
-            >
+            <Button size="sm" variant="outline" onClick={onDownload}>
               Update
-            </button>
+            </Button>
           )}
 
           {isInstalled && (
-            <button
-              onClick={onRemove}
-              style={{
-                padding: "6px 12px",
-                backgroundColor: "var(--error-bg, #7f1d1d)",
-                border: "none",
-                borderRadius: "4px",
-                color: "white",
-                fontSize: "12px",
-                cursor: "pointer",
-              }}
-            >
+            <Button size="sm" variant="danger" onClick={onRemove}>
               Remove
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Download Progress */}
       {isDownloading && progress && (
-        <div style={{ marginTop: "12px" }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "11px",
-              marginBottom: "4px",
-            }}
-          >
+        <div className="mt-3">
+          <div className="mb-1 flex justify-between text-[11px]">
             <span>{progress.message}</span>
             <span>{progress.percentage}%</span>
           </div>
-          <div
-            style={{
-              width: "100%",
-              height: "4px",
-              backgroundColor: "var(--progress-bg, #333)",
-              borderRadius: "2px",
-              overflow: "hidden",
-            }}
-          >
+          <div className="h-1 w-full overflow-hidden rounded-sm bg-line">
             <div
-              style={{
-                width: `${progress.percentage}%`,
-                height: "100%",
-                backgroundColor: "var(--accent-color, #0ea5e9)",
-                transition: "width 0.2s ease",
-              }}
+              className="h-full bg-accent"
+              style={{ width: `${progress.percentage}%` }}
             />
           </div>
         </div>
@@ -512,49 +350,30 @@ function CompilerCard({
 // `hasUpdate` stays in the props contract for callers, but is not read here:
 // the "update available" case is already carried by `state`.
 function StatusBadge({ state }: { state: string; hasUpdate: boolean }) {
-  let bgColor: string;
-  let textColor: string;
+  let tone: BadgeTone;
   let label: string;
 
   switch (state) {
     case "installed":
-      bgColor = "var(--success-bg, #166534)";
-      textColor = "var(--success-text, #86efac)";
+      tone = "accent";
       label = "Installed";
       break;
     case "update_available":
-      bgColor = "var(--warning-bg, #854d0e)";
-      textColor = "var(--warning-text, #fde047)";
-      label = "Update Available";
+      tone = "warn";
+      label = "Update available";
       break;
     case "downloading":
-      bgColor = "var(--info-bg, #1e3a5f)";
-      textColor = "var(--accent-color, #0ea5e9)";
+      tone = "info";
       label = "Downloading";
       break;
     case "error":
-      bgColor = "var(--error-bg, #7f1d1d)";
-      textColor = "var(--error-text, #fca5a5)";
+      tone = "danger";
       label = "Error";
       break;
     default:
-      bgColor = "var(--neutral-bg, #333)";
-      textColor = "var(--text-secondary, #888)";
-      label = "Not Installed";
+      tone = "neutral";
+      label = "Not installed";
   }
 
-  return (
-    <span
-      style={{
-        padding: "2px 6px",
-        backgroundColor: bgColor,
-        color: textColor,
-        borderRadius: "3px",
-        fontSize: "10px",
-        fontWeight: 500,
-      }}
-    >
-      {label}
-    </span>
-  );
+  return <Badge tone={tone}>{label}</Badge>;
 }

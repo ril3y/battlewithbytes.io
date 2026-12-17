@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@battlewithbytes/ui";
 import Image from "next/image";
 import { withBasePath } from "@battlewithbytes/utils";
 
@@ -36,9 +37,9 @@ export function WelcomePlaceholder({ onGetStarted }: WelcomePlaceholderProps) {
             <span className="step-text">Compile to ARM firmware</span>
           </div>
         </div>
-        <button className="welcome-start-btn" onClick={onGetStarted}>
-          Get Started
-        </button>
+        <Button variant="primary" size="lg" onClick={onGetStarted}>
+          Get started
+        </Button>
       </div>
 
       <style jsx>{`
@@ -47,7 +48,7 @@ export function WelcomePlaceholder({ onGetStarted }: WelcomePlaceholderProps) {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+          background: var(--color-ground);
         }
 
         .welcome-content {
@@ -67,13 +68,13 @@ export function WelcomePlaceholder({ onGetStarted }: WelcomePlaceholderProps) {
           margin: 0 0 8px 0;
           font-size: 1.8rem;
           font-weight: 600;
-          color: #fff;
+          color: var(--color-ink);
         }
 
         .welcome-content p {
           margin: 0 0 32px 0;
           font-size: 1rem;
-          color: #888;
+          color: var(--color-ink-muted);
         }
 
         .welcome-steps {
@@ -88,9 +89,9 @@ export function WelcomePlaceholder({ onGetStarted }: WelcomePlaceholderProps) {
           align-items: center;
           gap: 12px;
           padding: 12px 16px;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid #222;
-          border-radius: 8px;
+          background: var(--color-surface);
+          border: 1px solid var(--color-line);
+          border-radius: var(--radius-panel);
           text-align: left;
         }
 
@@ -98,9 +99,10 @@ export function WelcomePlaceholder({ onGetStarted }: WelcomePlaceholderProps) {
           width: 28px;
           height: 28px;
           border-radius: 50%;
-          background: rgba(0, 255, 157, 0.15);
-          border: 1px solid rgba(0, 255, 157, 0.3);
-          color: #00ff9d;
+          background: var(--color-surface-2);
+          border: 1px solid var(--color-line-strong);
+          color: var(--color-accent);
+          font-family: var(--font-mono);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -110,25 +112,8 @@ export function WelcomePlaceholder({ onGetStarted }: WelcomePlaceholderProps) {
         }
 
         .step-text {
-          color: #ccc;
+          color: var(--color-ink);
           font-size: 0.9rem;
-        }
-
-        .welcome-start-btn {
-          padding: 14px 32px;
-          background: linear-gradient(135deg, #00ff9d 0%, #00cc7d 100%);
-          border: none;
-          border-radius: 8px;
-          color: #000;
-          font-size: 1rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.15s ease;
-        }
-
-        .welcome-start-btn:hover {
-          filter: brightness(1.1);
-          transform: translateY(-2px);
         }
       `}</style>
     </div>

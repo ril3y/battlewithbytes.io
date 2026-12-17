@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AppFooter, AppHeader } from "@battlewithbytes/ui";
+import { bwbFontClassName } from "@battlewithbytes/ui/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,8 +15,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={bwbFontClassName}>
+      <body className="flex min-h-screen flex-col">
+        <AppHeader name="Ohm's Law Calculator" nameAs="p" />
+        <div className="flex-1">{children}</div>
+        <AppFooter />
+      </body>
     </html>
   );
 }

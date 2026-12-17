@@ -7,6 +7,7 @@
  */
 
 import React from "react";
+import { Button } from "@battlewithbytes/ui";
 
 export interface RegisterValue {
   name: string;
@@ -67,7 +68,7 @@ export default function RegistersPanel({
   }) => {
     return (
       <div className="mb-4">
-        <h3 className="text-xs font-bold text-gray-400 mb-2 uppercase">
+        <h3 className="text-xs font-bold text-ink-muted mb-2 uppercase">
           {title}
         </h3>
         <div className="grid grid-cols-2 gap-1 text-xs font-mono">
@@ -81,15 +82,15 @@ export default function RegistersPanel({
             return (
               <div
                 key={reg.name}
-                className="flex items-center justify-between bg-gray-800 px-2 py-1 rounded"
+                className="flex items-center justify-between bg-surface-2 px-2 py-1 rounded"
               >
-                <span className="text-green-400 font-bold">
+                <span className="text-accent font-bold">
                   {reg.name.toUpperCase()}:
                 </span>
                 <span
-                  className={`text-gray-300 ${
+                  className={`text-ink ${
                     isAddressRegister && onAddressClick
-                      ? "cursor-pointer hover:underline hover:text-cyan-400"
+                      ? "cursor-pointer hover:underline hover:text-info"
                       : ""
                   }`}
                   onClick={() => {
@@ -114,27 +115,23 @@ export default function RegistersPanel({
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-950">
+    <div className="flex flex-col h-full bg-ground">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-gray-700">
-        <h2 className="text-sm font-bold text-green-400">REGISTERS</h2>
-        <button
-          onClick={onRefresh}
-          disabled={!isConnected}
-          className="px-3 py-1 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
+      <div className="flex items-center justify-between p-3 border-b border-line">
+        <h2 className="text-sm font-bold text-accent">REGISTERS</h2>
+        <Button size="sm" onClick={onRefresh} disabled={!isConnected}>
           Refresh
-        </button>
+        </Button>
       </div>
 
       {/* Registers Content */}
       <div className="flex-1 overflow-y-auto p-3">
         {!isConnected ? (
-          <div className="text-gray-500 text-xs text-center mt-4">
+          <div className="text-ink-faint text-xs text-center mt-4">
             Connect to target to view registers
           </div>
         ) : registers.length === 0 ? (
-          <div className="text-gray-500 text-xs text-center mt-4">
+          <div className="text-ink-faint text-xs text-center mt-4">
             No register data available
           </div>
         ) : (

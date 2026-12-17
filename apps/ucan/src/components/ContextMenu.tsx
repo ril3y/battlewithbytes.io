@@ -9,11 +9,12 @@
  */
 
 import React, { useEffect, useRef } from "react";
+import { Menu, MenuItem } from "@battlewithbytes/ui";
 
 export interface ContextMenuOption {
   label: string;
   onClick: () => void;
-  icon?: string;
+  icon?: React.ReactNode;
 }
 
 interface ContextMenuProps {
@@ -57,22 +58,23 @@ export default function ContextMenu({
   return (
     <div
       ref={menuRef}
-      className="fixed bg-gray-800 border border-gray-700 rounded-lg shadow-2xl z-50 py-1 min-w-[200px]"
+      className="fixed z-50"
       style={{ left: `${x}px`, top: `${y}px` }}
     >
-      {options.map((option, index) => (
-        <button
-          key={index}
-          onClick={() => {
-            option.onClick();
-            onClose();
-          }}
-          className="w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-gray-700 transition-colors flex items-center gap-2"
-        >
-          {option.icon && <span className="text-gray-400">{option.icon}</span>}
-          <span>{option.label}</span>
-        </button>
-      ))}
+      <Menu aria-label="Message actions">
+        {options.map((option, index) => (
+          <MenuItem
+            key={index}
+            icon={option.icon}
+            onClick={() => {
+              option.onClick();
+              onClose();
+            }}
+          >
+            {option.label}
+          </MenuItem>
+        ))}
+      </Menu>
     </div>
   );
 }

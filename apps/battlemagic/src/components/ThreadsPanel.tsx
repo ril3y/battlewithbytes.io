@@ -8,6 +8,8 @@
  */
 
 import React, { useState, useEffect, useCallback } from "react";
+import { Play } from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 
 interface ThreadInfo {
@@ -96,22 +98,22 @@ export default function ThreadsPanel({
   };
 
   return (
-    <div className="h-full flex flex-col bg-gray-950">
+    <div className="h-full flex flex-col bg-ground">
       {/* Header */}
-      <div className="flex items-center justify-between p-2 bg-gray-900 border-b border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-300">Threads</h3>
-        <button
+      <div className="flex items-center justify-between p-2 bg-surface border-b border-line">
+        <h3 className="text-sm font-semibold text-ink">Threads</h3>
+        <Button
+          size="xs"
           onClick={loadThreads}
           disabled={!isConnected || isLoading}
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isLoading ? "Loading..." : "Refresh"}
-        </button>
+        </Button>
       </div>
 
       {/* Status */}
       {error && (
-        <div className="px-3 py-2 bg-red-900/20 border-b border-red-500/30 text-xs text-red-400">
+        <div className="px-3 py-2 bg-danger/10 border-b border-danger/30 text-xs text-danger">
           {error}
         </div>
       )}
@@ -119,17 +121,17 @@ export default function ThreadsPanel({
       {/* Thread List */}
       <div className="flex-1 overflow-auto">
         {!isConnected ? (
-          <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+          <div className="flex items-center justify-center h-full text-ink-faint text-sm">
             Connect to target to view threads
           </div>
         ) : threads.length === 0 && !isLoading ? (
-          <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+          <div className="flex items-center justify-center h-full text-ink-faint text-sm">
             No threads found
           </div>
         ) : (
           <table className="w-full text-xs font-mono">
-            <thead className="bg-gray-900 sticky top-0">
-              <tr className="text-gray-400 text-left">
+            <thead className="bg-surface sticky top-0">
+              <tr className="text-ink-muted text-left">
                 <th className="px-3 py-2 w-8"></th>
                 <th className="px-3 py-2">ID</th>
                 <th className="px-3 py-2">State</th>
@@ -142,36 +144,39 @@ export default function ThreadsPanel({
                 <tr
                   key={thread.id}
                   className={`
-                    border-b border-gray-800 cursor-pointer hover:bg-gray-800
-                    ${thread.id === currentThreadId ? "bg-blue-900/20" : ""}
+                    border-b border-line cursor-pointer hover:bg-surface-2
+                    ${thread.id === currentThreadId ? "bg-info/10" : ""}
                   `}
                   onClick={() => handleThreadClick(thread.id)}
                 >
                   <td className="px-3 py-2 text-center">
                     {thread.id === currentThreadId && (
-                      <span className="text-green-400">▶</span>
+                      <Play
+                        aria-hidden="true"
+                        className="inline size-3 text-accent"
+                      />
                     )}
                   </td>
-                  <td className="px-3 py-2 text-cyan-400">{thread.id}</td>
+                  <td className="px-3 py-2 text-info">{thread.id}</td>
                   <td className="px-3 py-2">
                     <span
                       className={`
                       ${
                         thread.state === "running"
-                          ? "text-yellow-400"
+                          ? "text-warn"
                           : thread.state === "stopped"
-                            ? "text-gray-400"
-                            : "text-gray-600"
+                            ? "text-ink-muted"
+                            : "text-ink-faint"
                       }
                     `}
                     >
                       {thread.state}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-gray-400">
+                  <td className="px-3 py-2 text-ink-muted">
                     {formatAddress(thread.pc)}
                   </td>
-                  <td className="px-3 py-2 text-gray-300">
+                  <td className="px-3 py-2 text-ink">
                     {thread.name || thread.targetId || "—"}
                   </td>
                 </tr>
@@ -182,7 +187,7 @@ export default function ThreadsPanel({
       </div>
 
       {/* Footer */}
-      <div className="px-3 py-1 bg-gray-900 border-t border-gray-700 text-xs text-gray-400">
+      <div className="px-3 py-1 bg-surface border-t border-line text-xs text-ink-muted">
         {threads.length > 0 &&
           `${threads.length} thread${threads.length !== 1 ? "s" : ""}`}
       </div>

@@ -63,7 +63,7 @@ const OverlayCanvasComponent: React.FC<OverlayCanvasProps> = ({
       const widget = widgetMap.get(widgetId);
       if (!widget) {
         return (
-          <div className="flex items-center justify-center text-red-400 text-xs">
+          <div className="flex items-center justify-center text-danger text-xs">
             Widget {widgetId} not found
           </div>
         );
@@ -75,9 +75,9 @@ const OverlayCanvasComponent: React.FC<OverlayCanvasProps> = ({
         // Show more helpful waiting message with CAN ID and message name
         const messageName = widget.config.label || widget.fieldName;
         return (
-          <div className="flex flex-col items-center justify-center text-gray-500 text-xs p-2 text-center">
+          <div className="flex flex-col items-center justify-center text-ink-faint text-xs p-2 text-center">
             <div className="font-semibold">{messageName}</div>
-            <div className="text-gray-600 mt-1">
+            <div className="text-ink-faint mt-1">
               Waiting for {widget.messageId}
             </div>
           </div>
@@ -88,11 +88,11 @@ const OverlayCanvasComponent: React.FC<OverlayCanvasProps> = ({
       const field = decodedMsg.fields[widget.fieldName];
       if (!field) {
         return (
-          <div className="flex flex-col items-center justify-center text-yellow-400 text-xs p-2 text-center">
+          <div className="flex flex-col items-center justify-center text-warn text-xs p-2 text-center">
             <div className="font-semibold">
               {widget.config.label || widget.fieldName}
             </div>
-            <div className="text-yellow-500 mt-1">
+            <div className="text-warn mt-1">
               Field &quot;{widget.fieldName}&quot; not found in{" "}
               {widget.messageId}
             </div>
@@ -210,14 +210,14 @@ const OverlayCanvasComponent: React.FC<OverlayCanvasProps> = ({
 
           default:
             return (
-              <div className="flex items-center justify-center text-gray-500 text-xs">
+              <div className="flex items-center justify-center text-ink-faint text-xs">
                 Unknown widget type: {(config as { type: string }).type}
               </div>
             );
         }
       } catch (error) {
         return (
-          <div className="flex items-center justify-center text-red-400 text-xs">
+          <div className="flex items-center justify-center text-danger text-xs">
             Error: {error instanceof Error ? error.message : String(error)}
           </div>
         );

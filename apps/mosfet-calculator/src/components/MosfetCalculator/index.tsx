@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { Panel } from "@battlewithbytes/ui";
 import {
   calculateNChannelConduction,
   calculatePChannelConduction,
@@ -11,7 +12,6 @@ import MosfetDiagram from "./MosfetDiagram";
 import MosfetConfiguration from "./MosfetConfiguration";
 import Description from "./Description";
 import type { MosfetDetails, MosfetInputValues } from "@/types/tools";
-import "./styles.css";
 
 const EMPTY_DETAILS: MosfetDetails = { vth: "", rds_on: "" };
 const EMPTY_INPUTS: MosfetInputValues = {
@@ -114,16 +114,28 @@ export default function MosfetCalculator() {
   }, [mosfetType, inputValues, mosfetDetails]);
 
   return (
-    <div className="mosfet-calculator">
-      <div className="mosfet-container">
-        <div className="mosfet-left-section">
-          <MosfetTypeSelector
-            mosfetType={mosfetType}
-            onTypeChange={handleMosfetTypeChange}
-          />
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <Panel
+          title="Circuit"
+          actions={
+            <MosfetTypeSelector
+              mosfetType={mosfetType}
+              onTypeChange={handleMosfetTypeChange}
+            />
+          }
+          bodyClassName="p-5"
+        >
           <MosfetDiagram mosfetType={mosfetType} inputValues={inputValues} />
-        </div>
-        <div className="mosfet-right-section">
+        </Panel>
+        <Panel
+          title={
+            mosfetType === "n-channel"
+              ? "N-channel configuration"
+              : "P-channel configuration"
+          }
+          bodyClassName="p-5"
+        >
           <MosfetConfiguration
             channelType={mosfetType === "n-channel" ? "n-channel" : "p-channel"}
             mosfetName={mosfetName}
@@ -132,7 +144,7 @@ export default function MosfetCalculator() {
             onDetailsChange={handleMosfetDetailsChange}
             onInputChange={handleInputChange}
           />
-        </div>
+        </Panel>
       </div>
       <Description
         description={results.description}

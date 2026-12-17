@@ -19,10 +19,9 @@ export default function MosfetDiagram({
 }: MosfetDiagramProps) {
   return (
     <div>
-      <h3 className="text-xl font-bold mb-3">Circuit Diagram</h3>
-      <div className="mosfet-diagram">
+      <div>
         {mosfetType === "n-channel" ? (
-          <div className="relative w-full h-64 bg-black/30 rounded-lg p-4">
+          <div className="h-72 w-full">
             <svg viewBox="0 0 300 210" className="w-full h-full">
               {/* VCC Connection */}
               <line
@@ -30,7 +29,7 @@ export default function MosfetDiagram({
                 y1="20"
                 x2="150"
                 y2="50"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -38,7 +37,7 @@ export default function MosfetDiagram({
               <path
                 d="M150,50 L140,55 L160,65 L140,75 L160,85 L140,95 L160,105 L150,110"
                 fill="none"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -47,7 +46,7 @@ export default function MosfetDiagram({
                 <text
                   x="170"
                   y="80"
-                  fill="#00ff9d"
+                  fill="var(--color-accent)"
                   className="text-sm font-mono"
                 >
                   {inputValues.loadResistance}Ω
@@ -55,7 +54,12 @@ export default function MosfetDiagram({
               )}
 
               {/* VCC Label */}
-              <text x="135" y="10" fill="#ff5555" className="text-sm font-mono">
+              <text
+                x="135"
+                y="10"
+                fill="var(--color-danger)"
+                className="text-sm font-mono"
+              >
                 {inputValues.vcc ? `${inputValues.vcc}V` : "VCC"}
               </text>
 
@@ -66,7 +70,7 @@ export default function MosfetDiagram({
                 y1="110"
                 x2="150"
                 y2="125"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -76,7 +80,7 @@ export default function MosfetDiagram({
                 y1="175"
                 x2="150"
                 y2="190"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -86,7 +90,7 @@ export default function MosfetDiagram({
                 y1="150"
                 x2="130"
                 y2="150"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -96,7 +100,7 @@ export default function MosfetDiagram({
                 y1="125"
                 x2="150"
                 y2="175"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -106,7 +110,7 @@ export default function MosfetDiagram({
                 y1="135"
                 x2="130"
                 y2="165"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -126,7 +130,7 @@ export default function MosfetDiagram({
                 y1="135"
                 x2="140"
                 y2="165"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -136,7 +140,7 @@ export default function MosfetDiagram({
                 y1="150"
                 x2="145"
                 y2="150"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -146,7 +150,7 @@ export default function MosfetDiagram({
                 y1="135"
                 x2="150"
                 y2="135"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -154,7 +158,7 @@ export default function MosfetDiagram({
                 y1="150"
                 x2="150"
                 y2="150"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -162,15 +166,15 @@ export default function MosfetDiagram({
                 y1="165"
                 x2="150"
                 y2="165"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
               {/* Arrow indicating N-Channel (pointing inward) */}
               <polygon
                 points="145,155 150,150 145,145"
-                fill="#00ff9d"
-                stroke="#00ff9d"
+                fill="var(--color-accent)"
+                stroke="var(--color-accent)"
                 strokeWidth="1"
               />
 
@@ -180,7 +184,7 @@ export default function MosfetDiagram({
                 y1="190"
                 x2="150"
                 y2="195"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -188,7 +192,7 @@ export default function MosfetDiagram({
                 y1="195"
                 x2="160"
                 y2="195"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -196,7 +200,7 @@ export default function MosfetDiagram({
                 y1="200"
                 x2="157"
                 y2="200"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -204,7 +208,7 @@ export default function MosfetDiagram({
                 y1="205"
                 x2="154"
                 y2="205"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -212,7 +216,7 @@ export default function MosfetDiagram({
               <text
                 x="80"
                 y="150"
-                fill="#00ff9d"
+                fill="var(--color-accent)"
                 className="text-sm font-mono"
                 textAnchor="end"
               >
@@ -223,7 +227,7 @@ export default function MosfetDiagram({
               <text
                 x="170"
                 y="125"
-                fill="#ffffff"
+                fill="var(--color-ink)"
                 className="text-sm font-mono"
                 textAnchor="start"
               >
@@ -234,7 +238,7 @@ export default function MosfetDiagram({
               <text
                 x="170"
                 y="175"
-                fill="#ff9900"
+                fill="var(--color-warn)"
                 className="text-sm font-mono"
                 textAnchor="start"
               >
@@ -243,7 +247,7 @@ export default function MosfetDiagram({
             </svg>
           </div>
         ) : (
-          <div className="relative w-full h-64 bg-black/30 rounded-lg p-4">
+          <div className="h-72 w-full">
             <svg viewBox="0 0 300 200" className="w-full h-full">
               {/* VCC Connection */}
               <line
@@ -251,7 +255,7 @@ export default function MosfetDiagram({
                 y1="20"
                 x2="150"
                 y2="25"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -262,7 +266,7 @@ export default function MosfetDiagram({
                 y1="25"
                 x2="150"
                 y2="40"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -272,7 +276,7 @@ export default function MosfetDiagram({
                 y1="90"
                 x2="150"
                 y2="110"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -282,7 +286,7 @@ export default function MosfetDiagram({
                 y1="65"
                 x2="130"
                 y2="65"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -292,7 +296,7 @@ export default function MosfetDiagram({
                 y1="40"
                 x2="150"
                 y2="90"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -302,7 +306,7 @@ export default function MosfetDiagram({
                 y1="50"
                 x2="130"
                 y2="80"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -322,7 +326,7 @@ export default function MosfetDiagram({
                 y1="50"
                 x2="140"
                 y2="80"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -332,7 +336,7 @@ export default function MosfetDiagram({
                 y1="65"
                 x2="145"
                 y2="65"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -342,7 +346,7 @@ export default function MosfetDiagram({
                 y1="50"
                 x2="150"
                 y2="50"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -350,7 +354,7 @@ export default function MosfetDiagram({
                 y1="65"
                 x2="150"
                 y2="65"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -358,20 +362,25 @@ export default function MosfetDiagram({
                 y1="80"
                 x2="150"
                 y2="80"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
               {/* Arrow indicating P-Channel (pointing outward) */}
               <polygon
                 points="145,55 140,65 145,75"
-                fill="#00ff9d"
-                stroke="#00ff9d"
+                fill="var(--color-accent)"
+                stroke="var(--color-accent)"
                 strokeWidth="1"
               />
 
               {/* VCC Label */}
-              <text x="135" y="10" fill="#ff5555" className="text-sm font-mono">
+              <text
+                x="135"
+                y="10"
+                fill="var(--color-danger)"
+                className="text-sm font-mono"
+              >
                 {inputValues.vcc ? `${inputValues.vcc}V` : "VCC"}
               </text>
 
@@ -379,7 +388,7 @@ export default function MosfetDiagram({
               <path
                 d="M150,110 L140,115 L160,125 L140,135 L160,145 L140,155 L160,165 L150,170"
                 fill="none"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -388,7 +397,7 @@ export default function MosfetDiagram({
                 <text
                   x="170"
                   y="140"
-                  fill="#00ff9d"
+                  fill="var(--color-accent)"
                   className="text-sm font-mono"
                 >
                   {inputValues.loadResistance}Ω
@@ -401,7 +410,7 @@ export default function MosfetDiagram({
                 y1="170"
                 x2="150"
                 y2="180"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -409,7 +418,7 @@ export default function MosfetDiagram({
                 y1="180"
                 x2="160"
                 y2="180"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -417,7 +426,7 @@ export default function MosfetDiagram({
                 y1="185"
                 x2="157"
                 y2="185"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
               <line
@@ -425,7 +434,7 @@ export default function MosfetDiagram({
                 y1="190"
                 x2="154"
                 y2="190"
-                stroke="#00ff9d"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
               />
 
@@ -433,7 +442,7 @@ export default function MosfetDiagram({
               <text
                 x="80"
                 y="65"
-                fill="#00ff9d"
+                fill="var(--color-accent)"
                 className="text-sm font-mono"
                 textAnchor="end"
               >
@@ -444,7 +453,7 @@ export default function MosfetDiagram({
               <text
                 x="170"
                 y="40"
-                fill="#ff9900"
+                fill="var(--color-warn)"
                 className="text-sm font-mono"
                 textAnchor="start"
               >
@@ -455,7 +464,7 @@ export default function MosfetDiagram({
               <text
                 x="170"
                 y="90"
-                fill="#ffffff"
+                fill="var(--color-ink)"
                 className="text-sm font-mono"
                 textAnchor="start"
               >

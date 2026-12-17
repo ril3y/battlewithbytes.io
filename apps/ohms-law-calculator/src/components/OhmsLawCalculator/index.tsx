@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
+import { Panel } from "@battlewithbytes/ui";
 import OhmsLawDiagram from "./OhmsLawDiagram";
 import OhmsLawForm from "./OhmsLawForm";
 import Description from "./Description";
 import { calculateOhmsLaw } from "./ohmsLawUtils";
 import type { OhmsLawValues, OhmsLawResults } from "@/types/tools";
-import "./styles.css";
 
 export default function OhmsLawCalculator() {
   const [values, setValues] = useState<OhmsLawValues>({
@@ -61,29 +61,22 @@ export default function OhmsLawCalculator() {
   }, []);
 
   return (
-    <div className="ohms-law-calculator">
-      <div className="max-w-screen-xl mx-auto">
-        <div className="ohms-law-container">
-          <div className="ohms-law-left-section">
-            <h2 className="text-xl font-bold mb-4">
-              Ohm&apos;s Law Calculator
-            </h2>
-            <OhmsLawDiagram
-              values={values}
-              calculatedProperty={results.calculatedProperty}
-            />
-          </div>
-          <div className="ohms-law-right-section">
-            <OhmsLawForm
-              values={values}
-              onValueChange={handleValueChange}
-              onCalculate={handleCalculate}
-              onClear={handleClear}
-            />
-          </div>
-        </div>
-        {results.calculatedProperty && <Description results={results} />}
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <OhmsLawDiagram
+          values={values}
+          calculatedProperty={results.calculatedProperty}
+        />
+        <Panel title="Calculate" bodyClassName="p-5">
+          <OhmsLawForm
+            values={values}
+            onValueChange={handleValueChange}
+            onCalculate={handleCalculate}
+            onClear={handleClear}
+          />
+        </Panel>
       </div>
+      {results.calculatedProperty && <Description results={results} />}
     </div>
   );
 }
