@@ -73,7 +73,9 @@ describe('generators with hostile counts', () => {
     }
     const started = Date.now();
     const result = generateComponent(id, config);
-    expect(Date.now() - started).toBeLessThan(1000);
+    // Generous: an unbounded count would run for minutes; this only has to
+    // survive a loaded CI machine running other suites in parallel.
+    expect(Date.now() - started).toBeLessThan(5000);
     expect(result.connectionPoints.length).toBeLessThan(200);
   });
 });

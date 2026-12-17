@@ -58,7 +58,8 @@ function convert(cp: LibraryPoint): ConnectionPoint {
  * first: a generator id (or declared `legacyIds`); the `_pt_<n>` position a
  * duplicated block's ids record, where the label confirms it or the whole
  * layout is known to have been copied; then `legacyLabels` and labels, only
- * where unambiguous; then the last point left for the last slot. A point whose evidence
+ * where unambiguous; then the last point left for the last slot. A pairing
+ * that the point's coordinates contradict is refused. A point whose evidence
  * conflicts stays unpaired, and the caller asks before removing its wires.
  * Points the user added by hand are passed through untouched.
  *
@@ -104,6 +105,30 @@ export function reconcilePoints(
     match[gi] = ep;
     used.add(ep);
   };
+  // Geometry as a veto. Generated points sit where the generator put them,
+  // so an old point that is exactly where the earlier layout had one pin
+  // (and only that pin) cannot be a different pin. A proposed pairing that
+  // contradicts this is refused, and the point is set aside for good: it is
+  // never paired by a weaker rule, so the user is asked about its wires.
+  // Coordinates never create a pairing on their own (pins can be moved).
+  const couldBeOld = (cp: LibraryPoint) =>
+    !((cp.isBusPort || cp.hidden) && !cp.legacyIds?.length && !cp.legacyLabels?.length);
+  const earlier = (baseline.length > 0 ? baseline : generated).filter(couldBeOld);
+  const at = new Map<string, string | null>();
+  for (const cp of earlier) {
+    const key = `${cp.x},${cp.y}`;
+    at.set(key, at.has(key) ? null : cp.id); // null: shared spot, says nothing
+  }
+  const setAside = new Set<ConnectionPoint>();
+  const tryPair = (gi: number, ep: ConnectionPoint): boolean => {
+    const placed = at.get(`${ep.x},${ep.y}`);
+    if (placed && placed !== generated[gi].id) {
+      setAside.add(ep);
+      return false;
+    }
+    pair(gi, ep);
+    return true;
+  };
   // What the generator's label evidence says about an old point: 'agree' if
   // the label belongs to that generated point, 'conflict' if it is a label
   // only other generated points have, 'none' if it is the user's own text.
@@ -127,9 +152,7 @@ export function reconcilePoints(
   // own number. Otherwise terminals may have been removed before the copy,
   // which renumbers everything after them, so a position is believed only
   // where the label confirms it.
-  const couldBeOld = (cp: LibraryPoint) =>
-    !((cp.isBusPort || cp.hidden) && !cp.legacyIds?.length && !cp.legacyLabels?.length);
-  const earlierLayout = (baseline.length > 0 ? baseline : generated).filter(couldBeOld).map((cp) => cp.id);
+  const earlierLayout = earlier.map((cp) => cp.id);
   const claims: Array<{ ep: ConnectionPoint; gi: number; n: number }> = [];
   let outOfRange = false;
   for (const ep of oldPoints) {
@@ -146,7 +169,7 @@ export function reconcilePoints(
     !outOfRange &&
     claims.some((c) => c.n === earlierLayout.length - 1 && labelEvidence(c.gi, c.ep) !== 'conflict');
   for (const { ep, gi } of claims) {
-    if (distinct && (wholeLayoutCopied || labelEvidence(gi, ep) === 'agree')) pair(gi, ep);
+    if (distinct && (wholeLayoutCopied || labelEvidence(gi, ep) === 'agree')) tryPair(gi, ep);
   }
 
   // 3. Label, for whatever is left, and only where it is unambiguous: as many
@@ -159,9 +182,9 @@ export function reconcilePoints(
     });
     for (const [label, slots] of groups) {
       const open = slots.filter((i) => !match[i]);
-      const candidates = oldPoints.filter((ep) => !used.has(ep) && ep.label === label);
+      const candidates = oldPoints.filter((ep) => !used.has(ep) && !setAside.has(ep) && ep.label === label);
       if (candidates.length === 0 || candidates.length !== open.length) continue;
-      open.forEach((gi, n) => pair(gi, candidates[n]));
+      open.forEach((gi, n) => tryPair(gi, candidates[n]));
     }
   };
   byLabel((cp) => cp.legacyLabels ?? []);
@@ -169,9 +192,9 @@ export function reconcilePoints(
 
   // 4. Elimination: exactly one old point and one slot of the earlier layout
   // are left, so they are each other's.
-  const lastOld = oldPoints.filter((ep) => !used.has(ep));
+  const lastOld = oldPoints.filter((ep) => !used.has(ep) && !setAside.has(ep));
   const lastSlots = generated.map((_cp, i) => i).filter((i) => !match[i] && couldBeOld(generated[i]));
-  if (lastOld.length === 1 && lastSlots.length === 1) pair(lastSlots[0], lastOld[0]);
+  if (lastOld.length === 1 && lastSlots.length === 1 && setAside.size === 0) tryPair(lastSlots[0], lastOld[0]);
 
   // Decide final ids: paired points keep theirs, new points take the
   // generator's id unless a kept id already uses it.

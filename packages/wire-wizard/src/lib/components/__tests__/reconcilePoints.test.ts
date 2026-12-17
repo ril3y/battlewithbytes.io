@@ -229,6 +229,44 @@ describe('old duplicated blocks (copy ids, old labels)', () => {
     if (hall) expect(points.find((p) => p.id === hall.id)?.generatorId).toBe('hall-b');
   });
 
+  it.each([
+    ['j2-9', 'Spare'],     // the new label agrees with the slot the shifted id points at
+    ['j1-1', 'White FWD'], // the new label is the unique label of the removed pin
+    ['j2-9', 'my hall'],
+  ])('removing %s before copying and renaming J3-1 to "%s" never reroutes its wire', (removedId, label) => {
+    const keptLayout = layout.filter((cp) => cp.id !== removedId);
+    const old = oldPoints({ 'hall-a': label }).filter((_ep, i) => layout[i].id !== removedId).map((ep, i) => ({ ...ep, id: `copy_pt_${i}` }));
+    const renamed = `copy_pt_${keptLayout.findIndex((cp) => cp.id === 'hall-a')}`;
+    const points = reconcilePoints(g, old, g);
+    const paired = points.find((p) => p.id === renamed);
+    if (paired) expect(paired.generatorId).toBe('hall-a');
+    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: renamed, toBlockId: 'x', toPointId: 'p' }];
+    const result = reattachWires(wires, 'k', points);
+    if (result.removed.length === 0) {
+      expect(points.find((p) => p.id === result.wires[0].fromPointId)!.generatorId).toBe('hall-bus');
+    }
+  });
+
+  it('every pairing on a shifted, renamed copy is either the original pin or none', () => {
+    // Sweep: remove each terminal before copying, rename each other terminal to each known label.
+    const labels = ['Spare', 'Black GND', 'White FWD', 'J1-1', 'Hall B'];
+    for (const removed of layout) {
+      const kept = layout.filter((cp) => cp.id !== removed.id);
+      for (const victim of [kept[0], kept[Math.floor(kept.length / 2)], kept[kept.length - 1]]) {
+        for (const label of labels) {
+          const old = oldPoints({ [victim.id]: label }).filter((_ep, i) => layout[i].id !== removed.id).map((ep, i) => ({ ...ep, id: `copy_pt_${i}` }));
+          const points = reconcilePoints(g, old, g);
+          kept.forEach((cp, i) => {
+            const paired = points.find((p) => p.id === `copy_pt_${i}`);
+            if (paired && paired.generatorId !== cp.id) {
+              throw new Error(`removed ${removed.id}, ${victim.id} renamed "${label}": ${cp.id} paired as ${paired.generatorId}`);
+            }
+          });
+        }
+      }
+    }
+  });
+
   it('pairs the last point with the last slot, and only then', () => {
     // Ids that carry no position, one terminal renamed to a label three other pins have.
     const old = oldPoints({ 'hall-a': 'Spare' }).map((ep, i) => ({ ...ep, id: `opaque${i}x` }));
@@ -246,8 +284,9 @@ describe('old duplicated blocks (copy ids, old labels)', () => {
   });
 
   it('does not trust copy positions on a block that was rearranged before copying', () => {
-    // Positions shifted by one against the labels: every label disagrees.
-    const old = oldPoints().map((ep, i, all) => ({ ...ep, label: all[(i + 1) % all.length].label }));
+    // Same pins, but their copy numbers are off by one against the layout.
+    const all = oldPoints();
+    const old = all.map((ep, i) => ({ ...ep, id: `copy_pt_${(i + 1) % all.length}` }));
     const points = reconcilePoints(g, old, g);
     const hallA = points.find((p) => p.generatorId === 'hall-a')!;
     expect(old.find((ep) => ep.id === hallA.id)!.label).toBe('J3-1'); // paired by its label instead
