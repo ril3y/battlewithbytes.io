@@ -54,11 +54,12 @@ function convert(cp: LibraryPoint): ConnectionPoint {
  *  1. by generator identity (`generatorId`, or a `legacyIds` alias of it),
  *     which survives duplicating a block and relabelling a pin.
  *
- * Points saved before `generatorId` existed are then paired by position if
- * the block still has the generator's known earlier layout (see below), and
- * otherwise by id, declared `legacyIds`, `legacyLabels`, then label, each
- * existing point used once so repeated labels pair off one to one. Anything
- * left unpaired is reported by the caller before its wires are removed.
+ * Points saved before `generatorId` existed are paired on evidence, strongest
+ * first: a generator id (or declared `legacyIds`); the `_pt_<n>` position a
+ * duplicated block's ids record, when the labels broadly agree with it; then
+ * `legacyLabels` and labels, only where unambiguous. A point whose evidence
+ * conflicts stays unpaired, and the caller asks before removing its wires.
+ * Points the user added by hand are passed through untouched.
  *
  * A paired point keeps its existing id. `internalPinIds` on bus ports are
  * rewritten to the final ids.
@@ -91,46 +92,74 @@ export function reconcilePoints(
   pass((cp, ep) => ep.generatorId === cp.id);
   pass((cp, ep) => ep.generatorId !== undefined && !!cp.legacyIds?.includes(ep.generatorId));
 
-  // Everything below is for points saved before generatorId existed.
-  const old = (ep: ConnectionPoint) => ep.generatorId === undefined;
+  // Everything below is for points saved before generatorId existed. Their
+  // identity has to be worked out from evidence, strongest first, and a point
+  // whose evidence conflicts is left unpaired: the caller then asks before
+  // its wires are removed, which is better than quietly rewiring it.
+  const old = (ep: ConnectionPoint) => ep.generatorId === undefined && !!ep.isGenerated;
   const oldPoints = existing.filter((ep) => !used.has(ep) && old(ep));
+  const indexOfId = new Map(generated.map((cp, i) => [cp.id, i]));
+  const pair = (gi: number, ep: ConnectionPoint) => {
+    match[gi] = ep;
+    used.add(ep);
+  };
+  // What the generator's label evidence says about an old point: 'agree' if
+  // the label belongs to that generated point, 'conflict' if it is a label
+  // only other generated points have, 'none' if it is the user's own text.
+  const labelsOf = (cp: LibraryPoint) => [cp.label, ...(cp.legacyLabels ?? [])];
+  const knownLabels = new Set(generated.flatMap(labelsOf));
+  const labelEvidence = (gi: number, ep: ConnectionPoint) =>
+    labelsOf(generated[gi]).includes(ep.label) ? 'agree' : knownLabels.has(ep.label) ? 'conflict' : 'none';
 
-  // A generator that declares history (legacyIds / legacyLabels) had a known
-  // earlier layout: its current points minus the ports and hidden pins it has
-  // added since, in the same order. Blocks keep generator order, including
-  // through duplication, so when an untouched old block has exactly that many
-  // points, position identifies each one. Labels are not consulted, so a pin
-  // the user renamed (even to another pin's name) cannot be mispaired.
-  const hasHistory = generated.some((cp) => cp.legacyIds?.length || cp.legacyLabels?.length);
+  // 1. The id is the generator's own (or one it declares it used to use).
+  for (const ep of oldPoints) {
+    const gi = generated.findIndex((cp, i) => !match[i] && (cp.id === ep.id || !!cp.legacyIds?.includes(ep.id)));
+    if (gi >= 0) pair(gi, ep);
+  }
+
+  // 2. A duplicated block's ids end in `_pt_<n>`, where n was the point's
+  // position in the block it was copied from. The earlier layout is known:
+  // the points generated for the previous config, minus the ports and hidden
+  // pins a generator added later without declaring history. Trust n only if
+  // the labels broadly agree with it; a block whose points were rearranged
+  // before it was copied shows up as many disagreements.
   const couldBeOld = (cp: LibraryPoint) =>
     !((cp.isBusPort || cp.hidden) && !cp.legacyIds?.length && !cp.legacyLabels?.length);
-  const oldLayout = generated.map((_cp, i) => i).filter((i) => couldBeOld(generated[i]));
-  const knownIds = new Set(generated.flatMap((cp) => [cp.id, ...(cp.legacyIds ?? [])]));
-  const positional =
-    hasHistory &&
-    used.size === 0 &&
-    oldPoints.length === existing.length &&
-    oldPoints.length === oldLayout.length &&
-    // Where an old point still has a generator id, it must agree with its slot.
-    oldPoints.every((ep, n) => {
-      if (!knownIds.has(ep.id)) return true;
-      const cp = generated[oldLayout[n]];
-      return ep.id === cp.id || !!cp.legacyIds?.includes(ep.id);
-    });
-
-  if (positional) {
-    oldLayout.forEach((gi, n) => {
-      match[gi] = oldPoints[n];
-      used.add(oldPoints[n]);
-    });
-  } else {
-    pass((cp, ep) => old(ep) && ep.id === cp.id);
-    pass((cp, ep) => old(ep) && !!cp.legacyIds?.includes(ep.id));
-    // A label the old generator produced identifies a point better than a
-    // current label that an old point merely happens to share.
-    pass((cp, ep) => old(ep) && !!cp.legacyLabels?.includes(ep.label));
-    pass((cp, ep) => old(ep) && ep.label === cp.label);
+  const earlierLayout = (baseline.length > 0 ? baseline : generated).filter(couldBeOld).map((cp) => cp.id);
+  const claims: Array<{ ep: ConnectionPoint; gi: number }> = [];
+  for (const ep of oldPoints) {
+    if (used.has(ep)) continue;
+    const n = /_pt_(\d+)$/.exec(ep.id);
+    const gi = n ? indexOfId.get(earlierLayout[Number(n[1])]) : undefined;
+    if (gi !== undefined && !match[gi]) claims.push({ ep, gi });
   }
+  const distinct = new Set(claims.map((c) => c.gi)).size === claims.length;
+  const agree = claims.filter((c) => labelEvidence(c.gi, c.ep) === 'agree').length;
+  const conflict = claims.filter((c) => labelEvidence(c.gi, c.ep) === 'conflict').length;
+  const suffixTrusted = distinct && agree >= 3 * conflict;
+  for (const { ep, gi } of claims) {
+    // With a trusted suffix a conflicting label is just a pin the user named
+    // after another one. Without it, only take the claims the label confirms.
+    if (suffixTrusted || (distinct && labelEvidence(gi, ep) === 'agree')) pair(gi, ep);
+  }
+
+  // 3. Label, for whatever is left, and only where it is unambiguous: as many
+  // unpaired old points carry the label as unpaired generated points do.
+  const byLabel = (labels: (cp: LibraryPoint) => string[]) => {
+    const groups = new Map<string, number[]>();
+    generated.forEach((cp, i) => {
+      if (match[i]) return;
+      for (const label of labels(cp)) groups.set(label, [...(groups.get(label) ?? []), i]);
+    });
+    for (const [label, slots] of groups) {
+      const open = slots.filter((i) => !match[i]);
+      const candidates = oldPoints.filter((ep) => !used.has(ep) && ep.label === label);
+      if (candidates.length === 0 || candidates.length !== open.length) continue;
+      open.forEach((gi, n) => pair(gi, candidates[n]));
+    }
+  };
+  byLabel((cp) => cp.legacyLabels ?? []);
+  byLabel((cp) => [cp.label]);
 
   // Decide final ids: paired points keep theirs, new points take the
   // generator's id unless a kept id already uses it.
@@ -148,7 +177,7 @@ export function reconcilePoints(
 
   const baselineById = new Map(baseline.map((bp) => [bp.id, convert(bp)]));
 
-  return generated.map((cp, i) => {
+  const result = generated.map((cp, i) => {
     const point = convert(cp);
     point.id = finalId.get(cp.id)!;
     if (point.internalPinIds) {
@@ -176,6 +205,10 @@ export function reconcilePoints(
     if (kept.size > 0) point.overrides = [...kept];
     return point;
   });
+
+  // Points the user added by hand are not the generator's to remove.
+  const handMade = existing.filter((ep) => !ep.isGenerated && ep.generatorId === undefined && !taken.has(ep.id));
+  return [...result, ...handMade];
 }
 
 /** Unpaired existing points: their wires would be removed by applying `points`. */

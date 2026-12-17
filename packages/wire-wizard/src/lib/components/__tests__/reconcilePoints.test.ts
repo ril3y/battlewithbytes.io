@@ -58,7 +58,7 @@ describe.each(['kelly-kls', 'hub-motor'])('reconcilePoints: %s', (componentId) =
 describe('reconcilePoints: repeated labels', () => {
   it('pairs points with the same label one to one', () => {
     const lib = [1, 2, 3].map((n) => ({ id: `g${n}`, label: 'GND', x: n, y: 0, type: 'ground' as const }));
-    const existing: ConnectionPoint[] = [1, 2, 3].map((n) => ({ id: `old${n}`, label: 'GND', x: 0, y: 0, color: '#000' }));
+    const existing: ConnectionPoint[] = [1, 2, 3].map((n) => ({ id: `old${n}`, label: 'GND', x: 0, y: 0, color: '#000', isGenerated: true }));
     expect(ids(reconcilePoints(lib, existing))).toEqual(['old1', 'old2', 'old3']);
   });
 });
@@ -161,45 +161,69 @@ describe('user edits versus generator changes', () => {
   });
 });
 
-describe('old duplicated blocks (random ids, old labels)', () => {
-  // The Kelly terminals as they were before the pinout generators, duplicated.
+describe('old duplicated blocks (copy ids, old labels)', () => {
+  // The Kelly terminals as they were before the pinout generators, on a copy:
+  // ids are `<block>_pt_<position in the original>`, as duplicating makes them.
   const g = gen('kelly-kls');
-  const oldPoints = (rename?: { index: number; label: string }): ConnectionPoint[] =>
-    g.filter((cp) => !cp.isBusPort).map((cp, i) => ({
-      id: `random${i}`, x: cp.x, y: cp.y, color: '#fff', isGenerated: true,
-      label: rename?.index === i ? rename.label : (cp.legacyLabels?.[0] ?? cp.label),
+  const layout = g.filter((cp) => !cp.isBusPort);
+  const at = (gid: string) => layout.findIndex((cp) => cp.id === gid);
+  const pid = (gid: string) => `copy_pt_${at(gid)}`;
+  const oldPoints = (rename: Record<string, string> = {}): ConnectionPoint[] =>
+    layout.map((cp, i) => ({
+      id: `copy_pt_${i}`, x: cp.x, y: cp.y, color: '#fff', isGenerated: true,
+      label: rename[cp.id] ?? cp.legacyLabels?.[0] ?? cp.label,
     }));
+  const wireOn = (gid: string) => [{ id: 'w', fromBlockId: 'k', fromPointId: pid(gid), toBlockId: 'x', toPointId: 'p' }];
+  const landsOn = (points: ConnectionPoint[], wires: ReturnType<typeof wireOn>) => {
+    const [w] = reattachWires(wires, 'k', points).wires;
+    return w && { port: points.find((p) => p.id === w.fromPointId)?.generatorId, pin: points.find((p) => p.id === (w as { fromInternalPinId?: string }).fromInternalPinId)?.generatorId };
+  };
 
   it('pairs every terminal with original labels', () => {
     const old = oldPoints();
-    const points = reconcilePoints(g, old);
+    const points = reconcilePoints(g, old, g);
     expect(old.every((ep) => points.some((p) => p.id === ep.id))).toBe(true);
+    expect(points.find((p) => p.id === pid('hall-a'))!.generatorId).toBe('hall-a');
   });
 
-  it.each(['Spare', 'Black GND', 'Hall B', 'J1-1'])('a terminal renamed to another pin\'s name (%s) still pairs with its own pin', (label) => {
-    const index = g.filter((cp) => !cp.isBusPort).findIndex((cp) => cp.id === 'hall-a');
-    const points = reconcilePoints(g, oldPoints({ index, label }), g);
-    expect(points.find((p) => p.id === `random${index}`)).toMatchObject({ generatorId: 'hall-a', label });
-    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: `random${index}`, toBlockId: 'x', toPointId: 'p' }];
-    const result = reattachWires(wires, 'k', points);
-    expect(result.wires[0]).toMatchObject({ fromPointId: points.find((p) => p.generatorId === 'hall-bus')!.id, fromInternalPinId: `random${index}` });
+  it.each(['my hall', 'Spare', 'Black GND', 'Hall B', 'J1-1'])('a terminal renamed to %s still pairs with its own pin and keeps its wire', (label) => {
+    const points = reconcilePoints(g, oldPoints({ 'hall-a': label }), g);
+    expect(points.find((p) => p.id === pid('hall-a'))).toMatchObject({ generatorId: 'hall-a', label, hidden: true });
+    expect(landsOn(points, wireOn('hall-a'))).toEqual({ port: 'hall-bus', pin: 'hall-a' });
   });
 
-  it('does not guess when the old layout is not recognised', () => {
-    const old = oldPoints().slice(0, 5).map((p, i) => (i === 0 ? { ...p, label: 'renamed' } : p));
+  it('a removed terminal and an added hand-made point do not shift the others', () => {
+    const handMade: ConnectionPoint = { id: 'mine', x: 1, y: 1, label: 'Extra', color: '#fff' };
+    const old = [...oldPoints().filter((ep) => ep.id !== pid('j1-1')), handMade];
+    expect(old.length).toBe(layout.length); // same count as an intact block
     const points = reconcilePoints(g, old, g);
-    expect(points.some((p) => p.id === 'random0')).toBe(false); // unpaired: caller asks before removing its wires
-    expect(points.some((p) => p.id === 'random1')).toBe(true);
+    expect(landsOn(points, wireOn('hall-a'))).toEqual({ port: 'hall-bus', pin: 'hall-a' });
+    expect(points.find((p) => p.id === 'mine')).toEqual(handMade);
+    expect(points.find((p) => p.generatorId === 'j1-1')!.id).toBe('j1-1'); // regenerated fresh
   });
 
-  it('still pairs a terminal the user renamed, and keeps the name and its wire', () => {
-    const index = g.filter((cp) => !cp.isBusPort).findIndex((cp) => cp.id === 'hall-a');
-    const old = oldPoints({ index, label: 'my hall' });
+  it('a removed terminal plus a colliding rename still lands on the right pin', () => {
+    const old = oldPoints({ 'hall-a': 'Spare' }).filter((ep) => ep.id !== pid('j1-8'));
+    expect(landsOn(reconcilePoints(g, old, g), wireOn('hall-a'))).toEqual({ port: 'hall-bus', pin: 'hall-a' });
+  });
+
+  it('leaves a point unpaired when its evidence conflicts', () => {
+    // Ids that carry no position, one terminal renamed to a label three other pins have.
+    const old = oldPoints({ 'hall-a': 'Spare' }).map((ep, i) => ({ ...ep, id: `opaque${i}x` }));
     const points = reconcilePoints(g, old, g);
-    const pin = points.find((p) => p.id === `random${index}`)!;
-    expect(pin).toMatchObject({ generatorId: 'hall-a', label: 'my hall', hidden: true });
-    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: `random${index}`, toBlockId: 'x', toPointId: 'p' }];
-    expect(reattachWires(wires, 'k', points).removed).toEqual([]);
+    const renamed = `opaque${at('hall-a')}x`;
+    expect(points.some((p) => p.id === renamed)).toBe(false);
+    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: renamed, toBlockId: 'x', toPointId: 'p' }];
+    expect(reattachWires(wires, 'k', points).removed.map((w) => w.id)).toEqual(['w']); // caller asks first
+    expect(points.find((p) => p.generatorId === 'hall-b')!.id).toBe(`opaque${at('hall-b')}x`);
+  });
+
+  it('does not trust copy positions on a block that was rearranged before copying', () => {
+    // Positions shifted by one against the labels: every label disagrees.
+    const old = oldPoints().map((ep, i, all) => ({ ...ep, label: all[(i + 1) % all.length].label }));
+    const points = reconcilePoints(g, old, g);
+    const hallA = points.find((p) => p.generatorId === 'hall-a')!;
+    expect(old.find((ep) => ep.id === hallA.id)!.label).toBe('J3-1'); // paired by its label instead
   });
 });
 
@@ -251,5 +275,25 @@ describe('canOpenPinout', () => {
     expect(canOpenPinout(wire({ fromBlockId: 'a', fromPointId: 'bus', toLooseX: 1, toLooseY: 1 }), blocks)).toBe(false);
     expect(canOpenPinout(wire({ fromBlockId: 'a', fromPointId: 'bus', toBlockId: 'gone', toPointId: 'pin' }), blocks)).toBe(false);
     expect(canOpenPinout(undefined, blocks)).toBe(false);
+  });
+});
+
+describe('the bundled demo diagram (saved before the pinout generators)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const demo = require('../../../../../../apps/web/src/app/tools/wire-wizard/demo-diagram.json') as { blocks: Block[]; wires: Wire[] };
+
+  it('updating each Kelly and hub motor keeps every wire and infers no edits', () => {
+    let wires = demo.wires;
+    const targets = demo.blocks.filter((b) => b.componentType === 'kelly-kls' || b.componentType === 'hub-motor');
+    expect(targets.length).toBe(4);
+    for (const block of targets) {
+      const g = generateComponent(block.componentType!, block.componentConfig ?? {}).connectionPoints;
+      const points = reconcilePoints(g, block.connectionPoints, g);
+      const result = reattachWires(wires, block.id, points, demo.blocks);
+      expect(result.removed).toEqual([]);
+      expect(points.filter((p) => p.overrides).length).toBe(0);
+      expect(block.connectionPoints.every((ep) => points.some((p) => p.id === ep.id))).toBe(true);
+      wires = result.wires;
+    }
   });
 });
