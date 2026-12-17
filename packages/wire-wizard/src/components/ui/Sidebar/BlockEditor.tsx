@@ -5,12 +5,54 @@
  * Refactored to use React contexts instead of receiving all props.
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { BlockShape } from '../../../lib/core/types';
+import { isSafeColor } from '../../../lib/core/safeColor';
 import type { BlockEditorProps } from './types';
 import { useDiagram } from '../../../lib/core/contexts/DiagramContext';
 import { useSelection } from '../../../lib/core/contexts/SelectionContext';
 import { useInteraction } from '../../../lib/core/contexts/InteractionContext';
+
+/** Parse a numeric input; null while the field is empty or unparsable. */
+function finiteInt(raw: string): number | null {
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Free-text color field. What the user types stays a local draft; it is
+ * committed on blur or Enter only if it is a complete, valid color, and
+ * otherwise reverts. Partial input ("blu", "#1234" on the way to "#123456")
+ * never reaches the diagram or its autosave.
+ */
+export const ColorTextInput: React.FC<{
+  value: string;
+  onCommit: (color: string) => void;
+  style: React.CSSProperties;
+}> = ({ value, onCommit, style }) => {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const valid = isSafeColor(draft);
+  const commit = () => {
+    const next = draft.trim();
+    if (isSafeColor(next) && next !== value) onCommit(next);
+    else setDraft(value);
+  };
+  return (
+    <input
+      type="text"
+      value={draft}
+      aria-invalid={!valid}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit();
+        if (e.key === 'Escape') setDraft(value);
+      }}
+      style={{ ...style, outline: valid ? undefined : '1px solid #ff6b6b' }}
+    />
+  );
+};
 
 export const BlockEditor: React.FC<BlockEditorProps> = ({
   editingPoint,
@@ -130,10 +172,9 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({
                   background: '#0a0a0a'
                 }}
               />
-              <input
-                type="text"
+              <ColorTextInput
                 value={selectedBlock.color}
-                onChange={(e) => updateBlock(selectedBlock.id, { color: e.target.value })}
+                onCommit={(color) => updateBlock(selectedBlock.id, { color })}
                 style={{
                   flex: 1,
                   background: '#0a0a0a',
@@ -241,7 +282,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({
             max="300"
             step="10"
             value={selectedBlock.width}
-            onChange={(e) => updateBlock(selectedBlock.id, { width: parseInt(e.target.value) })}
+            onChange={(e) => { const v = finiteInt(e.target.value); if (v !== null) updateBlock(selectedBlock.id, { width: v }); }}
             style={{
               width: '100%',
               cursor: 'pointer'
@@ -259,7 +300,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({
             max="300"
             step="10"
             value={selectedBlock.height}
-            onChange={(e) => updateBlock(selectedBlock.id, { height: parseInt(e.target.value) })}
+            onChange={(e) => { const v = finiteInt(e.target.value); if (v !== null) updateBlock(selectedBlock.id, { height: v }); }}
             style={{
               width: '100%',
               cursor: 'pointer'
@@ -283,7 +324,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({
                 max="100"
                 step="5"
                 value={selectedBlock.labelOffsetX || 0}
-                onChange={(e) => updateBlock(selectedBlock.id, { labelOffsetX: parseInt(e.target.value) })}
+                onChange={(e) => { const v = finiteInt(e.target.value); if (v !== null) updateBlock(selectedBlock.id, { labelOffsetX: v }); }}
                 style={{ width: '100%', cursor: 'pointer' }}
               />
             </div>
@@ -297,7 +338,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({
                 max="100"
                 step="5"
                 value={selectedBlock.labelOffsetY || 0}
-                onChange={(e) => updateBlock(selectedBlock.id, { labelOffsetY: parseInt(e.target.value) })}
+                onChange={(e) => { const v = finiteInt(e.target.value); if (v !== null) updateBlock(selectedBlock.id, { labelOffsetY: v }); }}
                 style={{ width: '100%', cursor: 'pointer' }}
               />
             </div>
@@ -312,7 +353,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({
               max="360"
               step="15"
               value={selectedBlock.labelRotation || 0}
-              onChange={(e) => updateBlock(selectedBlock.id, { labelRotation: parseInt(e.target.value) })}
+              onChange={(e) => { const v = finiteInt(e.target.value); if (v !== null) updateBlock(selectedBlock.id, { labelRotation: v }); }}
               style={{ width: '100%', cursor: 'pointer' }}
             />
           </div>

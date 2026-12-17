@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import type { ConfigField } from '../../lib/component-library';
+import { maxArrayItems } from '../../lib/component-library/normalizeConfig';
 import type { ConfigPrimitiveValue } from './ConfigFormField';
 
 interface ArrayConfigFieldProps {
@@ -22,23 +23,27 @@ export const ArrayConfigField: React.FC<ArrayConfigFieldProps> = ({
     onChange,
     syncValue,
 }) => {
-    const safeValue = Array.isArray(value) ? value : [];
+    // Same cap the generator applies, so an imported list cannot render
+    // thousands of rows.
+    const limit = maxArrayItems(fieldSchema);
+    const safeValue = Array.isArray(value) ? value.slice(0, limit) : [];
+    const targetLength = syncValue !== undefined ? Math.min(Math.max(0, Math.floor(syncValue) || 0), limit) : undefined;
     const items = fieldSchema.items;
     const itemType = items?.type ?? 'string';
 
     // Auto-sync length if syncValue is provided
     useEffect(() => {
-        if (syncValue !== undefined && safeValue.length !== syncValue) {
+        if (targetLength !== undefined && safeValue.length !== targetLength) {
             const newArray = [...safeValue];
-            if (newArray.length < syncValue) {
+            if (newArray.length < targetLength) {
                 const filler = fallbackItemValue(items);
-                while (newArray.length < syncValue) newArray.push(filler);
-            } else if (newArray.length > syncValue) {
-                newArray.length = syncValue;
+                while (newArray.length < targetLength) newArray.push(filler);
+            } else if (newArray.length > targetLength) {
+                newArray.length = targetLength;
             }
             onChange(newArray);
         }
-    }, [syncValue, safeValue.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [targetLength, safeValue.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const handleItemChange = (index: number, val: ConfigPrimitiveValue) => {
         const newValue = [...safeValue];
@@ -47,7 +52,7 @@ export const ArrayConfigField: React.FC<ArrayConfigFieldProps> = ({
     };
 
     const addItem = () => {
-        if (fieldSchema.maxItems && safeValue.length >= fieldSchema.maxItems) return;
+        if (safeValue.length >= limit) return;
         onChange([...safeValue, fallbackItemValue(items)]);
     };
 
@@ -122,14 +127,14 @@ export const ArrayConfigField: React.FC<ArrayConfigFieldProps> = ({
         );
     };
 
-    const isValidLength = syncValue !== undefined ? safeValue.length === syncValue : true;
+    const isValidLength = targetLength !== undefined ? safeValue.length === targetLength : true;
     const showAddRemove = syncValue === undefined;
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {!isValidLength && (
                 <div style={{ color: '#ff4444', fontSize: '12px' }}>
-                    Error: Array length ({safeValue.length}) must match {syncValue}
+                    Error: Array length ({safeValue.length}) must match {targetLength}
                 </div>
             )}
 

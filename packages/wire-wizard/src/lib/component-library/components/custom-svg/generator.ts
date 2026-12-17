@@ -14,6 +14,8 @@
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
 import { parseSVG, validateSVG } from '../../utils/svgParser';
+import { sanitizeSvg } from '../../utils/sanitizeSvg';
+import { escapeXml } from '../../utils/svgUtils';
 
 export interface CustomSVGConfig {
   /** Raw SVG content string */
@@ -166,7 +168,9 @@ export function generate(config: CustomSVGConfig): GeneratorResult {
   }
 
   return {
-    svg: finalSvg,
+    // User-supplied SVG: strip script, event handlers and external references
+    // before it can reach dangerouslySetInnerHTML.
+    svg: sanitizeSvg(finalSvg),
     dimensions: { width: scaledWidth, height: scaledHeight },
     connectionPoints,
   };
@@ -205,18 +209,6 @@ function getDefaultColor(type: ConnectionPointDefinition['type']): string {
     default:
       return '#888888';
   }
-}
-
-/**
- * Escape XML special characters
- */
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
 }
 
 /**

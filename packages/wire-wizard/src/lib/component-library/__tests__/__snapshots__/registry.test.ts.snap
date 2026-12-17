@@ -1,0 +1,4012 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`component registry metadata is unchanged 1`] = `
+{
+  "anderson-connector": {
+    "category": "connector",
+    "config": {
+      "gender": {
+        "default": "plug",
+        "label": "Gender",
+        "options": [
+          {
+            "label": "Plug",
+            "value": "plug",
+          },
+          {
+            "label": "Receptacle",
+            "value": "receptacle",
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "size": {
+        "default": "SB175",
+        "label": "Size",
+        "options": [
+          {
+            "label": "SB50 (50A)",
+            "value": "SB50",
+          },
+          {
+            "label": "SB175 (175A)",
+            "value": "SB175",
+          },
+          {
+            "label": "SB350 (350A)",
+            "value": "SB350",
+          },
+        ],
+        "type": "select",
+      },
+      "voltage": {
+        "default": 48,
+        "label": "Voltage",
+        "options": [
+          {
+            "label": "12V (Red)",
+            "value": 12,
+          },
+          {
+            "label": "24V (Gray)",
+            "value": 24,
+          },
+          {
+            "label": "36V (Yellow)",
+            "value": 36,
+          },
+          {
+            "label": "48V (Blue)",
+            "value": 48,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Anderson SB-series power connector",
+    "id": "anderson-connector",
+    "name": "Anderson Connector",
+    "tags": [
+      "anderson",
+      "connector",
+      "power",
+      "sb50",
+      "sb175",
+      "sb350",
+    ],
+  },
+  "battery-disconnect": {
+    "category": "relays",
+    "config": {
+      "amperage": {
+        "default": 200,
+        "label": "Amperage",
+        "options": [
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "200A",
+            "value": 200,
+          },
+          {
+            "label": "300A",
+            "value": 300,
+          },
+          {
+            "label": "400A",
+            "value": 400,
+          },
+        ],
+        "type": "select",
+      },
+      "handleColor": {
+        "default": "#e74c3c",
+        "label": "Handle Color",
+        "type": "color",
+      },
+      "position": {
+        "default": "off",
+        "label": "Position",
+        "options": [
+          {
+            "label": "ON",
+            "value": "on",
+          },
+          {
+            "label": "OFF",
+            "value": "off",
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Rotary battery disconnect/isolator switch",
+    "id": "battery-disconnect",
+    "name": "Battery Disconnect Switch",
+    "tags": [
+      "battery",
+      "disconnect",
+      "isolator",
+      "switch",
+      "kill",
+    ],
+  },
+  "battery-symbol": {
+    "category": "power",
+    "config": {
+      "cellCount": {
+        "default": 1,
+        "label": "Cell Count",
+        "max": 16,
+        "min": 1,
+        "step": 1,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showVoltageLabel": {
+        "default": true,
+        "label": "Show Voltage",
+        "type": "boolean",
+      },
+      "voltage": {
+        "default": 12,
+        "label": "Voltage",
+        "max": 120,
+        "min": 1,
+        "type": "number",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Generic battery cell symbol",
+    "id": "battery-symbol",
+    "name": "Battery Symbol",
+    "tags": [
+      "battery",
+      "power",
+      "cell",
+      "symbol",
+      "schematic",
+    ],
+  },
+  "bus-bar": {
+    "category": "distribution",
+    "config": {
+      "barColor": {
+        "default": "#c0c0c0",
+        "description": "Material color of the bus bar",
+        "label": "Bar Material",
+        "options": [
+          {
+            "label": "Silver/Aluminum",
+            "value": "#c0c0c0",
+          },
+          {
+            "label": "Copper/Brass",
+            "value": "#d4a574",
+          },
+        ],
+        "type": "select",
+      },
+      "lugSpacing": {
+        "default": 45,
+        "description": "Space between lugs in pixels",
+        "label": "Lug Spacing",
+        "max": 60,
+        "min": 30,
+        "step": 5,
+        "type": "number",
+      },
+      "numberOfLugs": {
+        "default": 4,
+        "description": "Number of connection points on the bus bar",
+        "label": "Number of Lugs",
+        "max": 12,
+        "min": 2,
+        "step": 1,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "screwsPerLug": {
+        "default": 2,
+        "description": "Number of screws for each lug position",
+        "label": "Screws per Lug",
+        "options": [
+          {
+            "label": "Single",
+            "value": 1,
+          },
+          {
+            "label": "Double",
+            "value": 2,
+          },
+          {
+            "label": "Triple",
+            "value": 3,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Power distribution bus bar with screw terminal lugs",
+    "id": "bus-bar",
+    "isCommonBus": true,
+    "name": "Bus Bar",
+    "tags": [
+      "power",
+      "distribution",
+      "bus",
+      "rail",
+      "configurable",
+    ],
+  },
+  "circuit-breaker": {
+    "category": "protection",
+    "config": {
+      "rating": {
+        "default": 20,
+        "label": "Rating",
+        "options": [
+          {
+            "label": "5A",
+            "value": 5,
+          },
+          {
+            "label": "10A",
+            "value": 10,
+          },
+          {
+            "label": "15A",
+            "value": 15,
+          },
+          {
+            "label": "20A",
+            "value": 20,
+          },
+          {
+            "label": "30A",
+            "value": 30,
+          },
+          {
+            "label": "40A",
+            "value": 40,
+          },
+          {
+            "label": "50A",
+            "value": 50,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "state": {
+        "default": "on",
+        "label": "State",
+        "options": [
+          {
+            "label": "ON",
+            "value": "on",
+          },
+          {
+            "label": "OFF",
+            "value": "off",
+          },
+          {
+            "label": "Tripped",
+            "value": "tripped",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Resettable circuit breaker",
+    "id": "circuit-breaker",
+    "name": "Circuit Breaker",
+    "tags": [
+      "breaker",
+      "circuit",
+      "protection",
+      "overcurrent",
+      "reset",
+    ],
+  },
+  "current-shunt": {
+    "category": "measurement",
+    "config": {
+      "baseColor": {
+        "default": "#1a1a1a",
+        "description": "Color of the insulating base",
+        "label": "Base Color",
+        "type": "color",
+      },
+      "blockColor": {
+        "default": "#d4a574",
+        "description": "Color of the terminal blocks (brass/copper)",
+        "label": "Terminal Color",
+        "type": "color",
+      },
+      "currentRating": {
+        "default": 100,
+        "description": "Maximum rated current",
+        "label": "Current Rating",
+        "options": [
+          {
+            "label": "50A",
+            "value": 50,
+          },
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "200A",
+            "value": 200,
+          },
+          {
+            "label": "500A",
+            "value": 500,
+          },
+        ],
+        "type": "select",
+      },
+      "resistance": {
+        "default": 75,
+        "description": "Voltage drop at rated current",
+        "label": "Resistance/Drop",
+        "options": [
+          {
+            "label": "50mV",
+            "value": 50,
+          },
+          {
+            "label": "75mV",
+            "value": 75,
+          },
+          {
+            "label": "100mV",
+            "value": 100,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showLabels": {
+        "default": true,
+        "description": "Display current/voltage labels on the base",
+        "label": "Show Labels",
+        "type": "boolean",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Precision current shunt resistor for high-current measurement",
+    "id": "current-shunt",
+    "name": "Current Shunt",
+    "tags": [
+      "current",
+      "measurement",
+      "shunt",
+      "resistor",
+    ],
+  },
+  "daly-bms": {
+    "category": "distribution",
+    "config": {
+      "cellCount": {
+        "default": 4,
+        "description": "Number of battery cells in series",
+        "label": "Cell Count",
+        "options": [
+          {
+            "label": "3S",
+            "value": 3,
+          },
+          {
+            "label": "4S",
+            "value": 4,
+          },
+          {
+            "label": "7S",
+            "value": 7,
+          },
+          {
+            "label": "8S",
+            "value": 8,
+          },
+          {
+            "label": "13S",
+            "value": 13,
+          },
+          {
+            "label": "16S",
+            "value": 16,
+          },
+        ],
+        "type": "select",
+      },
+      "currentRating": {
+        "default": 100,
+        "description": "Maximum current rating",
+        "label": "Current Rating",
+        "options": [
+          {
+            "label": "50A",
+            "value": 50,
+          },
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "150A",
+            "value": 150,
+          },
+          {
+            "label": "200A",
+            "value": 200,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Daly Smart BMS with communication ports",
+    "id": "daly-bms",
+    "name": "Daly Smart BMS",
+    "tags": [
+      "bms",
+      "battery",
+      "management",
+      "daly",
+      "smart",
+      "lithium",
+    ],
+  },
+  "dc-contactor": {
+    "category": "relays",
+    "config": {
+      "amperage": {
+        "default": 200,
+        "description": "Rated continuous current",
+        "label": "Amperage",
+        "options": [
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "200A",
+            "value": 200,
+          },
+          {
+            "label": "300A",
+            "value": 300,
+          },
+          {
+            "label": "400A",
+            "value": 400,
+          },
+          {
+            "label": "500A",
+            "value": 500,
+          },
+        ],
+        "type": "select",
+      },
+      "bodyColor": {
+        "default": "#34495e",
+        "description": "Color of contactor housing",
+        "label": "Body Color",
+        "type": "color",
+      },
+      "flipHorizontal": {
+        "default": false,
+        "description": "Mirror the contactor left↔right (also swaps MAIN 1/MAIN 2 and A1/A2 labels)",
+        "label": "Flip Horizontal",
+        "type": "boolean",
+      },
+      "modelLabel": {
+        "default": "MZJ-600A",
+        "description": "Text printed on the front face of the contactor",
+        "label": "Model Label",
+        "type": "string",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "voltage": {
+        "default": 48,
+        "description": "Rated coil voltage",
+        "label": "Voltage",
+        "options": [
+          {
+            "label": "12V",
+            "value": 12,
+          },
+          {
+            "label": "24V",
+            "value": 24,
+          },
+          {
+            "label": "48V",
+            "value": 48,
+          },
+          {
+            "label": "72V",
+            "value": 72,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "High current DC Contactor (e.g., for battery disconnect)",
+    "id": "dc-contactor",
+    "name": "DC Contactor",
+    "tags": [
+      "contactor",
+      "relay",
+      "high-current",
+      "battery",
+      "disconnect",
+      "mzj",
+    ],
+  },
+  "dc-dc-converter": {
+    "category": "distribution",
+    "config": {
+      "inputVoltage": {
+        "default": 48,
+        "description": "Input voltage rating",
+        "label": "Input Voltage",
+        "options": [
+          {
+            "label": "24V",
+            "value": 24,
+          },
+          {
+            "label": "36V",
+            "value": 36,
+          },
+          {
+            "label": "48V",
+            "value": 48,
+          },
+          {
+            "label": "72V",
+            "value": 72,
+          },
+        ],
+        "type": "select",
+      },
+      "outputVoltage": {
+        "default": 12,
+        "description": "Output voltage rating",
+        "label": "Output Voltage",
+        "options": [
+          {
+            "label": "5V",
+            "value": 5,
+          },
+          {
+            "label": "12V",
+            "value": 12,
+          },
+          {
+            "label": "24V",
+            "value": 24,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Step-down DC-DC converter with heat sink",
+    "id": "dc-dc-converter",
+    "name": "DC-DC Converter",
+    "tags": [
+      "converter",
+      "dc-dc",
+      "step-down",
+      "voltage",
+      "regulator",
+    ],
+  },
+  "diode": {
+    "category": "protection",
+    "config": {
+      "diodeType": {
+        "default": "standard",
+        "label": "Type",
+        "options": [
+          {
+            "label": "Standard",
+            "value": "standard",
+          },
+          {
+            "label": "LED",
+            "value": "led",
+          },
+          {
+            "label": "Zener",
+            "value": "zener",
+          },
+          {
+            "label": "Schottky",
+            "value": "schottky",
+          },
+        ],
+        "type": "select",
+      },
+      "ledColor": {
+        "default": "#ff0000",
+        "label": "LED Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showLabels": {
+        "default": true,
+        "label": "Show Labels",
+        "type": "boolean",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Diode symbol (standard, LED, Zener, Schottky)",
+    "id": "diode",
+    "name": "Diode",
+    "tags": [
+      "diode",
+      "protection",
+      "led",
+      "zener",
+      "schottky",
+      "rectifier",
+    ],
+  },
+  "esp32-devkit": {
+    "category": "microcontrollers",
+    "config": {
+      "boardColor": {
+        "default": "#1a1a1a",
+        "description": "PCB color",
+        "label": "Board Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showPinLabels": {
+        "default": true,
+        "description": "Display GPIO labels on the board",
+        "label": "Show Pin Labels",
+        "type": "boolean",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "ESP32-WROOM-32 development board with 30 GPIO pins",
+    "id": "esp32-devkit",
+    "name": "ESP32 DevKit V1",
+    "tags": [
+      "esp32",
+      "microcontroller",
+      "wifi",
+      "bluetooth",
+      "devkit",
+      "iot",
+    ],
+  },
+  "flyback-diode": {
+    "category": "protection",
+    "config": {
+      "cathodeOnRight": {
+        "default": true,
+        "description": "Orientation of the diode (cathode side has the band)",
+        "label": "Cathode on Right",
+        "type": "boolean",
+      },
+      "current": {
+        "default": 6,
+        "description": "Continuous forward current rating",
+        "label": "Forward Current",
+        "options": [
+          {
+            "label": "1A",
+            "value": 1,
+          },
+          {
+            "label": "3A",
+            "value": 3,
+          },
+          {
+            "label": "6A",
+            "value": 6,
+          },
+          {
+            "label": "10A",
+            "value": 10,
+          },
+        ],
+        "type": "select",
+      },
+      "diodeBodyColor": {
+        "default": "#1a1a1a",
+        "description": "Color of the diode body",
+        "label": "Diode Body Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showValue": {
+        "default": true,
+        "description": "Display the diode rating label",
+        "label": "Show Value",
+        "type": "boolean",
+      },
+      "studSize": {
+        "default": "M8",
+        "description": "Ring terminal stud size",
+        "label": "Stud Size",
+        "options": [
+          {
+            "label": "M6",
+            "value": "M6",
+          },
+          {
+            "label": "M8",
+            "value": "M8",
+          },
+          {
+            "label": "M10",
+            "value": "M10",
+          },
+        ],
+        "type": "select",
+      },
+      "terminalColor": {
+        "default": "#cc0000",
+        "description": "Color of the heat shrink covering the leads",
+        "label": "Heat Shrink Color",
+        "type": "color",
+      },
+      "voltage": {
+        "default": 600,
+        "description": "Maximum reverse voltage rating (PIV)",
+        "label": "Reverse Voltage",
+        "options": [
+          {
+            "label": "50V",
+            "value": 50,
+          },
+          {
+            "label": "100V",
+            "value": 100,
+          },
+          {
+            "label": "200V",
+            "value": 200,
+          },
+          {
+            "label": "400V",
+            "value": 400,
+          },
+          {
+            "label": "600V",
+            "value": 600,
+          },
+          {
+            "label": "1000V",
+            "value": 1000,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Inline ring-terminal diode assembly for suppressing contactor coil flyback spikes",
+    "id": "flyback-diode",
+    "name": "Flyback Diode",
+    "tags": [
+      "flyback",
+      "diode",
+      "inline",
+      "ring-terminal",
+      "contactor",
+      "snubber",
+      "coil",
+    ],
+  },
+  "fuse-block": {
+    "category": "protection",
+    "config": {
+      "fuseRatings": {
+        "default": [
+          10,
+          10,
+          15,
+          15,
+          20,
+          20,
+        ],
+        "description": "Amperage rating for each fuse position",
+        "items": {
+          "default": 10,
+          "label": "Rating (A)",
+          "max": 120,
+          "min": 1,
+          "type": "number",
+        },
+        "label": "Fuse Ratings",
+        "type": "array",
+      },
+      "layout": {
+        "default": "single-row",
+        "description": "Arrangement of fuse positions",
+        "label": "Layout",
+        "options": [
+          {
+            "label": "Single Row",
+            "value": "single-row",
+          },
+          {
+            "label": "Double Row (2 columns)",
+            "value": "double-row",
+          },
+        ],
+        "type": "select",
+      },
+      "numberOfFuses": {
+        "default": 6,
+        "description": "Total number of fuse positions",
+        "label": "Number of Fuses",
+        "max": 12,
+        "min": 2,
+        "step": 1,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showRatings": {
+        "default": true,
+        "description": "Display amperage labels below each fuse",
+        "label": "Show Ratings",
+        "type": "boolean",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Multi-position automotive fuse block with configurable ratings",
+    "id": "fuse-block",
+    "name": "Fuse Block",
+    "tags": [
+      "fuse",
+      "power",
+      "distribution",
+      "automotive",
+      "configurable",
+    ],
+  },
+  "ground-symbol": {
+    "category": "distribution",
+    "config": {
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showLabel": {
+        "default": false,
+        "label": "Show Label",
+        "type": "boolean",
+      },
+      "variant": {
+        "default": "earth",
+        "label": "Variant",
+        "options": [
+          {
+            "label": "Earth Ground",
+            "value": "earth",
+          },
+          {
+            "label": "Chassis Ground",
+            "value": "chassis",
+          },
+          {
+            "label": "Signal Ground",
+            "value": "signal",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Electrical ground reference symbol",
+    "id": "ground-symbol",
+    "name": "Ground Symbol",
+    "tags": [
+      "ground",
+      "earth",
+      "gnd",
+      "symbol",
+      "chassis",
+    ],
+  },
+  "heavy-duty-fuse": {
+    "category": "protection",
+    "config": {
+      "amperage": {
+        "default": 300,
+        "description": "Fuse rating",
+        "label": "Amperage",
+        "options": [
+          {
+            "label": "80A",
+            "value": 80,
+          },
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "150A",
+            "value": 150,
+          },
+          {
+            "label": "200A",
+            "value": 200,
+          },
+          {
+            "label": "250A",
+            "value": 250,
+          },
+          {
+            "label": "300A",
+            "value": 300,
+          },
+          {
+            "label": "400A",
+            "value": 400,
+          },
+          {
+            "label": "500A",
+            "value": 500,
+          },
+          {
+            "label": "600A",
+            "value": 600,
+          },
+          {
+            "label": "800A",
+            "value": 800,
+          },
+          {
+            "label": "1000A",
+            "value": 1000,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "High amperage ANL-style fuse for main battery/inverter protection",
+    "id": "heavy-duty-fuse",
+    "name": "High Current Fuse",
+    "tags": [
+      "fuse",
+      "anl",
+      "high-current",
+      "protection",
+      "inverter",
+      "battery",
+    ],
+  },
+  "hub-motor": {
+    "category": "motor-control",
+    "config": {
+      "boltCount": {
+        "default": 6,
+        "description": "Number of visible mounting bolts",
+        "label": "Mounting Bolts",
+        "options": [
+          {
+            "label": "4 bolts",
+            "value": 4,
+          },
+          {
+            "label": "6 bolts",
+            "value": 6,
+          },
+          {
+            "label": "8 bolts",
+            "value": 8,
+          },
+        ],
+        "type": "select",
+      },
+      "cableColor": {
+        "default": "#ff6600",
+        "description": "Color of the phase cable bundle",
+        "label": "Cable Color",
+        "type": "color",
+      },
+      "hubDiameter": {
+        "default": 120,
+        "description": "Diameter of the motor hub in pixels",
+        "label": "Hub Diameter",
+        "max": 200,
+        "min": 80,
+        "step": 10,
+        "type": "number",
+      },
+      "powerRating": {
+        "default": 3000,
+        "description": "Motor power rating",
+        "label": "Power Rating",
+        "options": [
+          {
+            "label": "500W",
+            "value": 500,
+          },
+          {
+            "label": "1000W",
+            "value": 1000,
+          },
+          {
+            "label": "1500W",
+            "value": 1500,
+          },
+          {
+            "label": "2000W",
+            "value": 2000,
+          },
+          {
+            "label": "3000W",
+            "value": 3000,
+          },
+          {
+            "label": "5000W",
+            "value": 5000,
+          },
+          {
+            "label": "8000W",
+            "value": 8000,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showBolts": {
+        "default": true,
+        "description": "Display mounting bolts on the hub",
+        "label": "Show Bolts",
+        "type": "boolean",
+      },
+      "voltage": {
+        "default": 48,
+        "description": "Motor voltage rating",
+        "label": "Voltage",
+        "options": [
+          {
+            "label": "24V",
+            "value": 24,
+          },
+          {
+            "label": "36V",
+            "value": 36,
+          },
+          {
+            "label": "48V",
+            "value": 48,
+          },
+          {
+            "label": "60V",
+            "value": 60,
+          },
+          {
+            "label": "72V",
+            "value": 72,
+          },
+          {
+            "label": "84V",
+            "value": 84,
+          },
+          {
+            "label": "96V",
+            "value": 96,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Brushless hub motor with 3-phase wires and harness connectors",
+    "id": "hub-motor",
+    "name": "Brushless Hub Motor",
+    "tags": [
+      "motor",
+      "hub",
+      "brushless",
+      "bldc",
+      "ev",
+      "electric",
+      "wheel",
+    ],
+  },
+  "ignition-key-switch": {
+    "category": "relays",
+    "config": {
+      "position": {
+        "default": "off",
+        "description": "Current key position",
+        "label": "Key Position",
+        "options": [
+          {
+            "label": "OFF",
+            "value": "off",
+          },
+          {
+            "label": "ACC",
+            "value": "acc",
+          },
+          {
+            "label": "IGN",
+            "value": "ign",
+          },
+          {
+            "label": "START",
+            "value": "start",
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Automotive ignition key switch with 4 positions",
+    "id": "ignition-key-switch",
+    "name": "Ignition Key Switch",
+    "tags": [
+      "ignition",
+      "key",
+      "switch",
+      "automotive",
+      "starter",
+    ],
+  },
+  "inline-fuse": {
+    "category": "protection",
+    "config": {
+      "amperage": {
+        "default": 10,
+        "description": "Amperage rating of the fuse",
+        "label": "Amperage",
+        "options": [
+          {
+            "label": "5A (Tan)",
+            "value": 5,
+          },
+          {
+            "label": "10A (Red)",
+            "value": 10,
+          },
+          {
+            "label": "15A (Blue)",
+            "value": 15,
+          },
+          {
+            "label": "20A (Yellow)",
+            "value": 20,
+          },
+          {
+            "label": "25A (Clear)",
+            "value": 25,
+          },
+          {
+            "label": "30A (Green)",
+            "value": 30,
+          },
+          {
+            "label": "35A (Purple)",
+            "value": 35,
+          },
+          {
+            "label": "40A (Orange)",
+            "value": 40,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wireColor": {
+        "default": "#e74c3c",
+        "description": "Color of the wire leads",
+        "label": "Wire Color",
+        "type": "color",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Inline fuse holder with customizable amperage rating",
+    "id": "inline-fuse",
+    "name": "Inline Fuse",
+    "tags": [
+      "fuse",
+      "protection",
+      "inline",
+    ],
+  },
+  "kelly-kls": {
+    "category": "motor-control",
+    "config": {
+      "currentRating": {
+        "default": 200,
+        "description": "Peak current rating",
+        "label": "Current Rating",
+        "options": [
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "150A",
+            "value": 150,
+          },
+          {
+            "label": "200A",
+            "value": 200,
+          },
+          {
+            "label": "350A",
+            "value": 350,
+          },
+          {
+            "label": "500A",
+            "value": 500,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "voltage": {
+        "default": 48,
+        "description": "System voltage",
+        "label": "Voltage",
+        "options": [
+          {
+            "label": "24V",
+            "value": 24,
+          },
+          {
+            "label": "36V",
+            "value": 36,
+          },
+          {
+            "label": "48V",
+            "value": 48,
+          },
+          {
+            "label": "72V",
+            "value": 72,
+          },
+          {
+            "label": "96V",
+            "value": 96,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Kelly KLS motor controller with signal connectors",
+    "id": "kelly-kls",
+    "name": "Kelly KLS Controller",
+    "tags": [
+      "motor",
+      "controller",
+      "kelly",
+      "kls",
+      "ev",
+    ],
+  },
+  "kill-switch": {
+    "category": "relays",
+    "config": {
+      "buttonColor": {
+        "default": "#e74c3c",
+        "label": "Button Color",
+        "type": "color",
+      },
+      "isEngaged": {
+        "default": false,
+        "label": "Engaged",
+        "type": "boolean",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "type": {
+        "default": "NC",
+        "label": "Type",
+        "options": [
+          {
+            "label": "Normally Open",
+            "value": "NO",
+          },
+          {
+            "label": "Normally Closed",
+            "value": "NC",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Emergency stop mushroom button",
+    "id": "kill-switch",
+    "name": "Kill Switch / E-Stop",
+    "tags": [
+      "kill",
+      "estop",
+      "emergency",
+      "stop",
+      "mushroom",
+      "safety",
+    ],
+  },
+  "led-headlight": {
+    "category": "lighting",
+    "config": {
+      "haloColor": {
+        "default": "#ff7700",
+        "description": "Color of the LED halo ring",
+        "label": "Halo Color",
+        "type": "color",
+      },
+      "ledCount": {
+        "default": 5,
+        "description": "Number of LED modules",
+        "label": "LED Modules",
+        "max": 7,
+        "min": 3,
+        "step": 1,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "LED headlight with halo ring (4-wire)",
+    "id": "led-headlight",
+    "name": "LED Headlight",
+    "tags": [
+      "light",
+      "led",
+      "headlight",
+      "automotive",
+      "halo",
+      "drl",
+    ],
+  },
+  "led-indicator": {
+    "category": "lighting",
+    "config": {
+      "color": {
+        "default": "#2ecc71",
+        "label": "LED Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "shape": {
+        "default": "round",
+        "label": "Shape",
+        "options": [
+          {
+            "label": "Round",
+            "value": "round",
+          },
+          {
+            "label": "Square",
+            "value": "square",
+          },
+        ],
+        "type": "select",
+      },
+      "size": {
+        "default": "medium",
+        "label": "Size",
+        "options": [
+          {
+            "label": "Small",
+            "value": "small",
+          },
+          {
+            "label": "Medium",
+            "value": "medium",
+          },
+          {
+            "label": "Large",
+            "value": "large",
+          },
+        ],
+        "type": "select",
+      },
+      "state": {
+        "default": "off",
+        "label": "State",
+        "options": [
+          {
+            "label": "ON",
+            "value": "on",
+          },
+          {
+            "label": "OFF",
+            "value": "off",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Panel mount LED indicator light",
+    "id": "led-indicator",
+    "name": "LED Indicator",
+    "tags": [
+      "led",
+      "indicator",
+      "light",
+      "panel",
+      "status",
+    ],
+  },
+  "power-bus-bar": {
+    "category": "distribution",
+    "config": {
+      "baseColor": {
+        "default": "#1a1a1a",
+        "description": "Insulating base color (#cc0000 = positive, #1a1a1a = negative)",
+        "label": "Base Color",
+        "type": "color",
+      },
+      "currentRating": {
+        "default": 250,
+        "label": "Current Rating",
+        "options": [
+          {
+            "label": "100A",
+            "value": 100,
+          },
+          {
+            "label": "150A",
+            "value": 150,
+          },
+          {
+            "label": "250A",
+            "value": 250,
+          },
+          {
+            "label": "500A",
+            "value": 500,
+          },
+          {
+            "label": "800A",
+            "value": 800,
+          },
+        ],
+        "type": "select",
+      },
+      "numberOfStuds": {
+        "default": 6,
+        "label": "Number of Studs",
+        "max": 10,
+        "min": 2,
+        "step": 1,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showCover": {
+        "default": false,
+        "description": "Render a translucent plastic cover over the studs",
+        "label": "Show Clear Cover",
+        "type": "boolean",
+      },
+      "showLabel": {
+        "default": true,
+        "label": "Show Rating Label",
+        "type": "boolean",
+      },
+      "studSize": {
+        "default": "M8",
+        "label": "Stud Size",
+        "options": [
+          {
+            "label": "M6",
+            "value": "M6",
+          },
+          {
+            "label": "M8",
+            "value": "M8",
+          },
+          {
+            "label": "M10",
+            "value": "M10",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Heavy-duty hex-stud bus bar for high-current battery / DC power distribution",
+    "id": "power-bus-bar",
+    "isCommonBus": true,
+    "name": "Power Bus Bar",
+    "tags": [
+      "bus",
+      "bar",
+      "power",
+      "distribution",
+      "stud",
+      "battery",
+      "marine",
+      "high-current",
+    ],
+  },
+  "precharge-resistor": {
+    "category": "protection",
+    "config": {
+      "bodyColor": {
+        "default": "#5fa8c0",
+        "description": "Color of the resistor body",
+        "label": "Body Color",
+        "type": "color",
+      },
+      "resistance": {
+        "default": 100,
+        "description": "Resistance in ohms",
+        "label": "Resistance (Ω)",
+        "max": 10000,
+        "min": 1,
+        "step": 1,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showValue": {
+        "default": true,
+        "description": "Display the resistance/wattage label",
+        "label": "Show Value",
+        "type": "boolean",
+      },
+      "studSize": {
+        "default": "M8",
+        "description": "Ring terminal stud size",
+        "label": "Stud Size",
+        "options": [
+          {
+            "label": "M6",
+            "value": "M6",
+          },
+          {
+            "label": "M8",
+            "value": "M8",
+          },
+          {
+            "label": "M10",
+            "value": "M10",
+          },
+        ],
+        "type": "select",
+      },
+      "terminalColor": {
+        "default": "#cc0000",
+        "description": "Color of the heat shrink covering the leads",
+        "label": "Heat Shrink Color",
+        "type": "color",
+      },
+      "wattage": {
+        "default": 25,
+        "description": "Power dissipation rating",
+        "label": "Wattage",
+        "options": [
+          {
+            "label": "5W",
+            "value": 5,
+          },
+          {
+            "label": "10W",
+            "value": 10,
+          },
+          {
+            "label": "25W",
+            "value": 25,
+          },
+          {
+            "label": "50W",
+            "value": 50,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Inline ring-terminal power resistor for precharging motor controller capacitance",
+    "id": "precharge-resistor",
+    "name": "Precharge Resistor",
+    "tags": [
+      "precharge",
+      "resistor",
+      "inline",
+      "ring-terminal",
+      "contactor",
+      "ev",
+    ],
+  },
+  "pushbutton": {
+    "category": "relays",
+    "config": {
+      "buttonColor": {
+        "default": "#3498db",
+        "label": "Button Color",
+        "type": "color",
+      },
+      "label": {
+        "default": "",
+        "label": "Label",
+        "type": "string",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showLabel": {
+        "default": false,
+        "label": "Show Label",
+        "type": "boolean",
+      },
+      "type": {
+        "default": "NO",
+        "label": "Type",
+        "options": [
+          {
+            "label": "Normally Open",
+            "value": "NO",
+          },
+          {
+            "label": "Normally Closed",
+            "value": "NC",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Momentary pushbutton switch (NO/NC)",
+    "id": "pushbutton",
+    "name": "Pushbutton Switch",
+    "tags": [
+      "pushbutton",
+      "momentary",
+      "switch",
+      "button",
+    ],
+  },
+  "relay": {
+    "category": "relays",
+    "config": {
+      "amperage": {
+        "default": 40,
+        "description": "Rated contact current",
+        "label": "Amperage",
+        "options": [
+          {
+            "label": "20A",
+            "value": 20,
+          },
+          {
+            "label": "30A",
+            "value": 30,
+          },
+          {
+            "label": "40A",
+            "value": 40,
+          },
+          {
+            "label": "60A",
+            "value": 60,
+          },
+          {
+            "label": "80A",
+            "value": 80,
+          },
+        ],
+        "type": "select",
+      },
+      "bodyColor": {
+        "default": "#1a1a1a",
+        "description": "Color of relay housing",
+        "label": "Body Color",
+        "type": "color",
+      },
+      "label": {
+        "default": "RELAY",
+        "description": "Label printed on the relay",
+        "label": "Label",
+        "type": "string",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showSchematic": {
+        "default": true,
+        "description": "Display circuit schematic on top",
+        "label": "Show Schematic",
+        "type": "boolean",
+      },
+      "type": {
+        "default": "5-pin",
+        "description": "Relay configuration",
+        "label": "Type",
+        "options": [
+          {
+            "label": "4-Pin (SPST)",
+            "value": "4-pin",
+          },
+          {
+            "label": "5-Pin (SPDT)",
+            "value": "5-pin",
+          },
+        ],
+        "type": "select",
+      },
+      "voltage": {
+        "default": 12,
+        "description": "Rated coil voltage",
+        "label": "Voltage",
+        "options": [
+          {
+            "label": "12V",
+            "value": 12,
+          },
+          {
+            "label": "24V",
+            "value": 24,
+          },
+          {
+            "label": "48V",
+            "value": 48,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Configurable automotive relay (4-pin/5-pin)",
+    "id": "relay",
+    "name": "Automotive Relay",
+    "tags": [
+      "relay",
+      "switch",
+      "automotive",
+      "spst",
+      "spdt",
+    ],
+  },
+  "renogy-mppt": {
+    "category": "solar",
+    "config": {
+      "amperage": {
+        "default": 10,
+        "description": "Maximum charge current",
+        "label": "Amperage",
+        "options": [
+          {
+            "label": "10A",
+            "value": 10,
+          },
+          {
+            "label": "20A",
+            "value": 20,
+          },
+          {
+            "label": "30A",
+            "value": 30,
+          },
+          {
+            "label": "40A",
+            "value": 40,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Renogy Rover MPPT Solar Charge Controller",
+    "id": "renogy-mppt",
+    "name": "Renogy Rover MPPT",
+    "tags": [
+      "solar",
+      "mppt",
+      "charger",
+      "renogy",
+      "rover",
+    ],
+  },
+  "ring-terminal": {
+    "category": "connector",
+    "config": {
+      "insulation": {
+        "default": "vinyl",
+        "label": "Insulation",
+        "options": [
+          {
+            "label": "Bare",
+            "value": "bare",
+          },
+          {
+            "label": "Vinyl",
+            "value": "vinyl",
+          },
+          {
+            "label": "Heat Shrink",
+            "value": "heat-shrink",
+          },
+          {
+            "label": "Nylon",
+            "value": "nylon",
+          },
+        ],
+        "type": "select",
+      },
+      "insulationColor": {
+        "default": "#3498db",
+        "label": "Insulation Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "studSize": {
+        "default": 8,
+        "label": "Stud Size",
+        "options": [
+          {
+            "label": "M6",
+            "value": 6,
+          },
+          {
+            "label": "M8",
+            "value": 8,
+          },
+          {
+            "label": "M10",
+            "value": 10,
+          },
+        ],
+        "type": "select",
+      },
+      "wireGauge": {
+        "default": 10,
+        "label": "Wire Gauge",
+        "options": [
+          {
+            "label": "4 AWG",
+            "value": 4,
+          },
+          {
+            "label": "6 AWG",
+            "value": 6,
+          },
+          {
+            "label": "8 AWG",
+            "value": 8,
+          },
+          {
+            "label": "10 AWG",
+            "value": 10,
+          },
+          {
+            "label": "12 AWG",
+            "value": 12,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Crimp ring terminal / lug",
+    "id": "ring-terminal",
+    "name": "Ring Terminal",
+    "tags": [
+      "ring",
+      "terminal",
+      "crimp",
+      "lug",
+      "connector",
+    ],
+  },
+  "shca-1600-4": {
+    "category": "power",
+    "config": {
+      "modelLabel": {
+        "default": "SHCA-1600.4",
+        "label": "Model Label",
+        "type": "string",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showFanConnectors": {
+        "default": true,
+        "label": "Show Fan Connectors",
+        "type": "boolean",
+      },
+      "showLogo": {
+        "default": true,
+        "label": "Show Cross Logo",
+        "type": "boolean",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Sky High Car Audio SHCA-1600.4 4-channel amplifier (1600W RMS)",
+    "id": "shca-1600-4",
+    "name": "Sky High 1600.4",
+    "tags": [
+      "amplifier",
+      "amp",
+      "sky-high",
+      "shca",
+      "1600",
+      "4-channel",
+      "car-audio",
+    ],
+  },
+  "solar-panel": {
+    "category": "solar",
+    "config": {
+      "power": {
+        "default": 100,
+        "description": "Maximum power rating in Watts",
+        "label": "Power (Watts)",
+        "max": 600,
+        "min": 10,
+        "step": 10,
+        "type": "number",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "voltage": {
+        "default": 18,
+        "description": "Operating voltage (Vmpp)",
+        "label": "Voltage (V)",
+        "max": 60,
+        "min": 12,
+        "type": "number",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Photovoltaic solar module",
+    "id": "solar-panel",
+    "name": "Solar Panel",
+    "tags": [
+      "solar",
+      "pv",
+      "panel",
+      "module",
+      "renewable",
+      "charging",
+    ],
+  },
+  "spst-switch": {
+    "category": "relays",
+    "config": {
+      "leverColor": {
+        "default": "#888888",
+        "label": "Lever Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "state": {
+        "default": "open",
+        "label": "State",
+        "options": [
+          {
+            "label": "Open",
+            "value": "open",
+          },
+          {
+            "label": "Closed",
+            "value": "closed",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Generic single pole single throw switch",
+    "id": "spst-switch",
+    "name": "SPST Switch",
+    "tags": [
+      "switch",
+      "spst",
+      "toggle",
+      "single-pole",
+    ],
+  },
+  "terminal-block": {
+    "category": "connector",
+    "config": {
+      "bodyColor": {
+        "default": "#1a1a1a",
+        "description": "Plastic body color",
+        "label": "Body Color",
+        "type": "color",
+      },
+      "positions": {
+        "default": 4,
+        "label": "Positions",
+        "max": 16,
+        "min": 2,
+        "step": 1,
+        "type": "number",
+      },
+      "rows": {
+        "default": 2,
+        "description": "Single row or dual-row barrier block",
+        "label": "Rows",
+        "options": [
+          {
+            "label": "1 (single row)",
+            "value": 1,
+          },
+          {
+            "label": "2 (dual row)",
+            "value": 2,
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "screwColor": {
+        "default": "#cfd2d6",
+        "description": "Screw / hardware color (silver, brass, etc.)",
+        "label": "Screw Color",
+        "type": "color",
+      },
+      "showPositionNumbers": {
+        "default": true,
+        "label": "Show Numbers",
+        "type": "boolean",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Multi-position barrier-style terminal block with Phillips screws",
+    "id": "terminal-block",
+    "name": "Terminal Block (Barrier Strip)",
+    "tags": [
+      "terminal",
+      "block",
+      "screw",
+      "barrier",
+      "strip",
+      "distribution",
+      "wire",
+    ],
+  },
+  "toggle-switch": {
+    "category": "relays",
+    "config": {
+      "leverColor": {
+        "default": "#d32f2f",
+        "description": "Color of the toggle lever",
+        "label": "Lever Color",
+        "type": "color",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Simple toggle switch",
+    "id": "toggle-switch",
+    "name": "Toggle Switch",
+    "tags": [
+      "switch",
+      "toggle",
+      "manual",
+    ],
+  },
+  "wire-junction": {
+    "category": "distribution",
+    "config": {
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "showSolder": {
+        "default": true,
+        "label": "Show Solder",
+        "type": "boolean",
+      },
+      "type": {
+        "default": "T",
+        "label": "Type",
+        "options": [
+          {
+            "label": "T-Junction",
+            "value": "T",
+          },
+          {
+            "label": "Y-Junction",
+            "value": "Y",
+          },
+          {
+            "label": "Inline",
+            "value": "inline",
+          },
+          {
+            "label": "Tap",
+            "value": "tap",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "Wire splice / junction point",
+    "id": "wire-junction",
+    "name": "Wire Junction",
+    "tags": [
+      "junction",
+      "splice",
+      "wire",
+      "connection",
+      "tap",
+    ],
+  },
+  "xt-connector": {
+    "category": "connector",
+    "config": {
+      "gender": {
+        "default": "male",
+        "label": "Gender",
+        "options": [
+          {
+            "label": "Male",
+            "value": "male",
+          },
+          {
+            "label": "Female",
+            "value": "female",
+          },
+        ],
+        "type": "select",
+      },
+      "scale": {
+        "default": 1,
+        "description": "Display scale relative to the component's native size (100% = native)",
+        "label": "Scale",
+        "options": [
+          {
+            "label": "10%",
+            "value": 0.1,
+          },
+          {
+            "label": "20%",
+            "value": 0.2,
+          },
+          {
+            "label": "30%",
+            "value": 0.3,
+          },
+          {
+            "label": "40%",
+            "value": 0.4,
+          },
+          {
+            "label": "50%",
+            "value": 0.5,
+          },
+          {
+            "label": "60%",
+            "value": 0.6,
+          },
+          {
+            "label": "70%",
+            "value": 0.7,
+          },
+          {
+            "label": "80%",
+            "value": 0.8,
+          },
+          {
+            "label": "90%",
+            "value": 0.9,
+          },
+          {
+            "label": "100%",
+            "value": 1,
+          },
+        ],
+        "type": "select",
+      },
+      "size": {
+        "default": "XT60",
+        "label": "Size",
+        "options": [
+          {
+            "label": "XT60 (60A)",
+            "value": "XT60",
+          },
+          {
+            "label": "XT90 (90A)",
+            "value": "XT90",
+          },
+        ],
+        "type": "select",
+      },
+      "wiresOnTop": {
+        "default": true,
+        "description": "Render wires connected to this component above its body (so they're not hidden underneath)",
+        "label": "Wires on Top",
+        "type": "boolean",
+      },
+    },
+    "description": "XT-series power connector",
+    "id": "xt-connector",
+    "name": "XT60/XT90 Connector",
+    "tags": [
+      "xt60",
+      "xt90",
+      "connector",
+      "power",
+      "lipo",
+      "battery",
+    ],
+  },
+}
+`;
