@@ -202,20 +202,47 @@ describe('old duplicated blocks (copy ids, old labels)', () => {
     expect(points.find((p) => p.generatorId === 'j1-1')!.id).toBe('j1-1'); // regenerated fresh
   });
 
-  it('a removed terminal plus a colliding rename still lands on the right pin', () => {
+  it('a terminal removed after copying plus a colliding rename still lands on the right pin', () => {
     const old = oldPoints({ 'hall-a': 'Spare' }).filter((ep) => ep.id !== pid('j1-8'));
     expect(landsOn(reconcilePoints(g, old, g), wireOn('hall-a'))).toEqual({ port: 'hall-bus', pin: 'hall-a' });
   });
 
-  it('leaves a point unpaired when its evidence conflicts', () => {
+  it('when the last terminal is gone, a renamed pin is left for the user to confirm', () => {
+    const last = layout[layout.length - 1].id;
+    const old = oldPoints({ 'hall-a': 'Spare' }).filter((ep) => ep.id !== pid(last));
+    const points = reconcilePoints(g, old, g);
+    expect(reattachWires(wireOn('hall-a'), 'k', points).removed.map((w) => w.id)).toEqual(['w']);
+    expect(landsOn(reconcilePoints(g, oldPoints().filter((ep) => ep.id !== pid(last)), g), wireOn('hall-a'))).toEqual({ port: 'hall-bus', pin: 'hall-a' });
+  });
+
+  it.each(layout.map((cp) => cp.id))('a terminal (%s) removed before the block was copied does not shift the rest', (removedId) => {
+    // Copying renumbers what is left, so later ids no longer match the layout.
+    const old = oldPoints().filter((_ep, i) => layout[i].id !== removedId).map((ep, i) => ({ ...ep, id: `copy_pt_${i}` }));
+    const labelOf = new Map(oldPoints().map((ep, i) => [layout[i].id, ep.label]));
+    const points = reconcilePoints(g, old, g);
+    for (const ep of old) {
+      const paired = points.find((p) => p.id === ep.id);
+      if (paired) expect(labelOf.get(paired.generatorId!)).toBe(ep.label); // never on another pin's slot
+    }
+    // Unique labels are all recovered; repeated ones (Spare, Black GND) may be left for the user.
+    const hall = old.find((ep) => ep.label === 'J3-2');
+    if (hall) expect(points.find((p) => p.id === hall.id)?.generatorId).toBe('hall-b');
+  });
+
+  it('pairs the last point with the last slot, and only then', () => {
     // Ids that carry no position, one terminal renamed to a label three other pins have.
     const old = oldPoints({ 'hall-a': 'Spare' }).map((ep, i) => ({ ...ep, id: `opaque${i}x` }));
     const points = reconcilePoints(g, old, g);
     const renamed = `opaque${at('hall-a')}x`;
-    expect(points.some((p) => p.id === renamed)).toBe(false);
-    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: renamed, toBlockId: 'x', toPointId: 'p' }];
-    expect(reattachWires(wires, 'k', points).removed.map((w) => w.id)).toEqual(['w']); // caller asks first
+    // Everything else pairs by label, leaving one point for one slot.
+    expect(points.find((p) => p.id === renamed)).toMatchObject({ generatorId: 'hall-a', label: 'Spare' });
     expect(points.find((p) => p.generatorId === 'hall-b')!.id).toBe(`opaque${at('hall-b')}x`);
+    // With a second gap there is no longer one answer, so it is left alone.
+    const gappy = old.filter((ep) => ep.id !== `opaque${at('b-plus')}x`);
+    const unsure = reconcilePoints(g, gappy, g);
+    expect(unsure.some((p) => p.id === renamed)).toBe(false);
+    const wires = [{ id: 'w', fromBlockId: 'k', fromPointId: renamed, toBlockId: 'x', toPointId: 'p' }];
+    expect(reattachWires(wires, 'k', unsure).removed.map((w) => w.id)).toEqual(['w']); // caller asks first
   });
 
   it('does not trust copy positions on a block that was rearranged before copying', () => {
