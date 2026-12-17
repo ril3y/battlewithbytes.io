@@ -53,17 +53,15 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   // Initialize config with default values or existing config when component changes
   useEffect(() => {
     if (!component) return;
-    if (initialConfig) {
-      // Stored config may be out of range (hand-edited or imported); start the
-      // form from the same bounded values the generator will use.
-      setConfig(normalizeConfig(component.metadata.config, initialConfig));
-    } else {
-      const defaults: Record<string, unknown> = {};
-      Object.entries(component.metadata.config).forEach(([fieldName, fieldSchema]) => {
-        defaults[fieldName] = fieldSchema.default;
-      });
-      setConfig(defaults);
-    }
+    const defaults: Record<string, unknown> = {};
+    Object.entries(component.metadata.config).forEach(([fieldName, fieldSchema]) => {
+      defaults[fieldName] = fieldSchema.default;
+    });
+    // Stored config may be out of range (hand-edited or imported) or lack
+    // fields added since it was saved (older blocks have no `scale`): start
+    // the form from the defaults overlaid with the same bounded values the
+    // generator will use, so the dialog is valid without touching anything.
+    setConfig(initialConfig ? { ...defaults, ...normalizeConfig(component.metadata.config, initialConfig) } : defaults);
     // Initialize the block-name field — existing block label when editing,
     // otherwise the component's catalog name as a sensible default.
     setName(initialName ?? component.metadata.name);
