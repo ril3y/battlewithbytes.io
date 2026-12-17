@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import { WireWizardEditor } from '../Editor';
 
 beforeEach(() => {
@@ -42,5 +42,32 @@ describe('WireWizardEditor onChange', () => {
       view.rerender(<WireWizardEditor storageKey="ww-B" initialDiagram={empty} onChange={onChange} fullScreen={false} />);
     });
     expect(seen).toEqual(['A', 'B']);
+  });
+});
+
+describe('WireWizardEditor New and Clear', () => {
+  const diagram = {
+    blocks: [{ id: 'b', x: 0, y: 0, width: 100, height: 50, label: 'Keep me', color: '#123456', shape: 'rectangle' as const, connectionPoints: [] }],
+    wires: [],
+  };
+
+  it.each([
+    ['New', 'New diagram'],
+    ['Clear', 'Clear all'],
+  ])('%s asks once (its own dialog) and then clears', (toolbar, confirmLabel) => {
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
+    const seen: number[] = [];
+    render(
+      <WireWizardEditor
+        storageKey={null}
+        initialDiagram={diagram}
+        onChange={(d) => seen.push(d.blocks.length)}
+        fullScreen={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: toolbar }));
+    fireEvent.click(screen.getByRole('button', { name: confirmLabel }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(seen[seen.length - 1]).toBe(0);
   });
 });

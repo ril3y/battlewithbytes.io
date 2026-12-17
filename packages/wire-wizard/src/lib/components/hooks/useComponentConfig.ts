@@ -7,6 +7,7 @@
 import { useState, useCallback } from 'react';
 import type { Block, ConnectionPoint, Wire } from '../../core/types';
 import { snapToGrid } from '../../core/utils';
+import { viewportCenterInWorld, measureCanvas } from '../../canvas/viewportCenter';
 import { reconcilePoints, reattachWires } from '../reconcilePoints';
 import {
   generateComponent,
@@ -24,6 +25,8 @@ interface UseComponentConfigProps {
   pan: { x: number; y: number };
   zoom: number;
   GRID_SIZE: number;
+  /** The canvas element, measured to find the middle of what the user sees. */
+  canvasRef?: { current: { getBoundingClientRect: () => { width: number; height: number } } | null };
 }
 
 function defaultConfigFor(component: ComponentDefinition): Record<string, unknown> {
@@ -70,7 +73,11 @@ export function useComponentConfig({
   pan,
   zoom,
   GRID_SIZE,
+  canvasRef,
 }: UseComponentConfigProps) {
+  const viewportCenter = () =>
+    viewportCenterInWorld({ pan, zoom, size: measureCanvas(canvasRef?.current) });
+
   const [componentToConfig, setComponentToConfig] = useState<ComponentDefinition | null>(null);
   const [blockIdToEdit, setBlockIdToEdit] = useState<string | null>(null);
 
@@ -84,8 +91,7 @@ export function useComponentConfig({
     const { width, height } = result.dimensions;
     const { componentConfig, wiresOnTop } = partitionConfig(config);
 
-    const viewportCenterX = -pan.x + (window.innerWidth / 2) / zoom;
-    const viewportCenterY = -pan.y + (window.innerHeight / 2) / zoom;
+    const { x: viewportCenterX, y: viewportCenterY } = viewportCenter();
 
     const newBlock: Block = {
       id: `block_${Date.now()}`,
@@ -197,8 +203,7 @@ export function useComponentConfig({
       }
       setBlockIdToEdit(null);
     } else {
-      const viewportCenterX = -pan.x + (window.innerWidth / 2) / zoom;
-      const viewportCenterY = -pan.y + (window.innerHeight / 2) / zoom;
+      const { x: viewportCenterX, y: viewportCenterY } = viewportCenter();
       const width = dimensions?.width ?? 100;
       const height = dimensions?.height ?? 80;
       const { componentConfig, wiresOnTop } = partitionConfig(config);

@@ -1,54 +1,5 @@
 @import "tailwindcss";
-@import "../styles/design-system.css";
-
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --accent-primary: #00ff9d;
-  --accent-secondary: #0088ff;
-  --accent-purple: #c084fc;
-  --grid-color: rgba(0, 255, 157, 0.05);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  background-image: 
-    linear-gradient(var(--grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-  background-size: 30px 30px;
-  background-position: 0 0;
-  overflow-x: hidden;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #111111;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #333333;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary);
-}
-
-/* Selection styling */
-::selection {
-  background: var(--accent-primary);
-  color: #000000;
-}
+@import "@battlewithbytes/ui/theme.css";
 
 /* Terminal styling overrides */
 .react-console-emulator {
@@ -62,11 +13,6 @@ body {
 
 .react-console-emulator__input {
   caret-color: var(--accent-primary) !important;
-}
-
-/* Glowing text effect for headings */
-.glow-text {
-  text-shadow: 0 0 5px rgba(0, 255, 157, 0.5);
 }
 
 /* Code block styling */
@@ -90,57 +36,20 @@ pre code {
   padding: 0;
 }
 
-/* Link styling */
-a {
+/*
+ * Links in pages and posts. Shared components set data-ui and style their own.
+ */
+a:where(:not([data-ui])) {
   color: var(--accent-primary);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-a:hover, a:focus {
+a:where(:not([data-ui])):hover,
+a:where(:not([data-ui])):focus-visible {
   color: var(--accent-purple);
-  text-decoration-color: var(--accent-purple);
-}
-
-a:hover {
   text-decoration: underline;
-  text-shadow: 0 0 8px rgba(0, 255, 157, 0.7);
-}
-
-/* Button styling */
-button, .button {
-  background: transparent;
-  border: 1px solid var(--accent-primary);
-  color: var(--accent-primary);
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  transition: all 0.2s ease;
-}
-
-.button {
-  background: transparent;
-  border: 1px solid var(--accent-primary);
-  color: var(--accent-primary);
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  padding: 0.5rem 1.5rem;
-  border-radius: 0.375rem;
-  transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
-  box-shadow: 0 0 0 0 var(--accent-purple);
-}
-
-button:hover, .button:hover, button:focus, .button:focus {
-  background: var(--accent-primary);
-  color: #000000;
-  box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
-}
-
-.button:hover, .button:focus {
-  border-color: var(--accent-purple);
-  color: var(--accent-purple);
-  box-shadow: 0 0 0 2px var(--accent-purple), 0 2px 8px 0 var(--accent-purple);
-  outline: none;
+  text-decoration-color: var(--accent-purple);
 }
 
 /* Tabs Component Styling */
@@ -183,7 +92,11 @@ button:hover, .button:hover, button:focus, .button:focus {
 }
 
 .tab-button.active {
-  background: linear-gradient(90deg, var(--accent-primary) 60%, var(--accent-secondary) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--accent-primary) 60%,
+    var(--accent-secondary) 100%
+  );
   color: #111;
   box-shadow: 0 0 12px rgba(0, 255, 157, 0.5);
 }
@@ -194,8 +107,14 @@ button:hover, .button:hover, button:focus, .button:focus {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Packet Diagram Styling */
@@ -238,7 +157,9 @@ button:hover, .button:hover, button:focus, .button:focus {
   border-right: none;
   box-shadow: 0 0 16px rgba(0, 255, 157, 0.5);
   min-width: 240px;
-  text-shadow: 0 2px 8px #000, 0 0 2px var(--accent-primary);
+  text-shadow:
+    0 2px 8px #000,
+    0 0 2px var(--accent-primary);
 }
 
 .packet-segment.preamble .packet-label {
@@ -255,7 +176,9 @@ button:hover, .button:hover, button:focus, .button:focus {
   margin-left: -3px;
   box-shadow: 0 0 16px rgba(0, 136, 255, 0.5);
   min-width: 120px;
-  text-shadow: 0 2px 8px #000, 0 0 2px var(--accent-secondary);
+  text-shadow:
+    0 2px 8px #000,
+    0 0 2px var(--accent-secondary);
 }
 
 .packet-segment.sync-word .packet-label {
@@ -270,7 +193,9 @@ button:hover, .button:hover, button:focus, .button:focus {
   border-left: none;
   margin-left: -3px;
   min-width: 140px;
-  text-shadow: 0 2px 8px #000, 0 0 2px var(--accent-primary);
+  text-shadow:
+    0 2px 8px #000,
+    0 0 2px var(--accent-primary);
 }
 
 .packet-segment.payload .packet-label {

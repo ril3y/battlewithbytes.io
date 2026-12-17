@@ -1,11 +1,12 @@
 /**
  * Help Modal Component
- * Comprehensive modal showing features, about info, browser support, and usage tips
+ * What the tool is, what changed, what it can do, and what it needs
  */
 
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
+import { Button, Dialog } from "@battlewithbytes/ui";
 import { VERSION, VERSION_DATE, CHANGELOG } from "./version";
 
 interface HelpModalProps {
@@ -15,209 +16,115 @@ interface HelpModalProps {
 
 const features = [
   {
-    category: "Core Features",
+    category: "Core features",
     items: [
-      "Web Serial API - No drivers needed",
+      "Web Serial API: no drivers needed",
       "Full ANSI color support",
-      "Multiple view modes (ASCII, Hex, Mixed)",
+      "Multiple view modes (ASCII, hex, mixed)",
       "Custom baud rates up to 921600",
       "Unicode support (UTF-8)",
     ],
   },
   {
-    category: "Advanced Features",
+    category: "Advanced features",
     items: [
       "Quick send macros",
       "Command history",
-      "Save/export logs",
-      "Timestamps & statistics",
+      "Save and export logs",
+      "Timestamps and statistics",
       "Save configuration profiles",
-      "Context menu (copy/paste)",
+      "Context menu (copy and paste)",
       "TX/RX activity indicators",
       "Line numbers (optional)",
     ],
   },
 ];
 
-export default function HelpModal({ isOpen, onClose }: HelpModalProps) {
-  // Handle escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
+const tips = [
+  "Right-click in the terminal for copy and paste",
+  "The gear button opens the port and display settings",
+  "The TX and RX lights in the status bar blink with traffic",
+  "Turn on timestamps when debugging time-sensitive protocols",
+  "The download button saves the session log",
+];
 
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-      onClick={onClose}
-      aria-modal="true"
-      role="dialog"
-      aria-labelledby="help-modal-title"
+    <section>
+      <h3 className="mb-2 font-mono text-sm font-semibold text-ink">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function List({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="list-disc space-y-1 pl-5 text-sm text-ink-muted marker:text-ink-faint">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default function HelpModal({ isOpen, onClose }: HelpModalProps) {
+  return (
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title="Help"
+      description={`BattleTerm ${VERSION}, released ${VERSION_DATE}`}
+      size="md"
+      footer={
+        <Button variant="primary" onClick={onClose}>
+          Got it
+        </Button>
+      }
     >
-      <div
-        className="relative w-full max-w-2xl bg-gray-900 border-2 border-green-500/50 rounded-lg shadow-[0_0_30px_rgba(34,197,94,0.3)] animate-fadeIn"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-green-500/30">
-          <div>
-            <h2
-              id="help-modal-title"
-              className="text-2xl font-bold font-mono text-green-400"
-            >
-              <span className="text-green-500">?</span> Help & Information
-            </h2>
-            <p className="text-xs text-gray-400 font-mono mt-1">
-              BattleTerm v{VERSION} • {VERSION_DATE}
+      <div className="space-y-5">
+        <Section title="About">
+          <div className="space-y-2 text-sm text-ink-muted">
+            <p>
+              BattleTerm talks to serial devices straight from the browser
+              through the Web Serial API. No drivers and nothing to install:
+              connect and go.
+            </p>
+            <p>
+              Use it to debug embedded systems, talk to microcontrollers
+              (Arduino, ESP32 and others), test serial protocols, or reach
+              anything that speaks UART.
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-green-400 hover:bg-green-500/10 rounded transition-colors"
-            aria-label="Close help modal"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
+        </Section>
 
-        {/* Content */}
-        <div className="p-6 max-h-[70vh] overflow-y-auto">
-          <div className="space-y-6">
-            {/* About Section */}
-            <div>
-              <h3 className="text-lg font-bold text-green-400 font-mono mb-3">
-                About This Tool
-              </h3>
-              <div className="space-y-3 text-gray-300 text-sm font-mono">
-                <p>
-                  BattleTerm uses the Web Serial API to communicate directly
-                  with serial devices from your browser. No drivers, no software
-                  installation - just connect and go.
-                </p>
-                <p>
-                  Perfect for debugging embedded systems, communicating with
-                  microcontrollers (Arduino, ESP32, etc.), testing serial
-                  protocols, and interacting with any device that speaks UART.
-                </p>
-              </div>
-            </div>
+        <p className="rounded-control border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-ink">
+          <span className="font-mono font-semibold text-warn">
+            Browser support.
+          </span>{" "}
+          Web Serial works in Chrome, Edge and Opera. Firefox and Safari do not
+          support it yet.
+        </p>
 
-            {/* Changelog Section */}
-            <div>
-              <h3 className="text-lg font-bold text-cyan-400 font-mono mb-3">
-                📋 What&apos;s New in v{VERSION}
-              </h3>
-              <div className="space-y-2">
-                {CHANGELOG[0].changes.map((change, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-2 text-gray-300 font-mono text-sm"
-                  >
-                    <span className="text-cyan-400 mt-0.5">•</span>
-                    <span>{change}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <Section title={`New in ${VERSION}`}>
+          <List items={CHANGELOG[0].changes} />
+        </Section>
 
-            {/* Features Section */}
-            {features.map((section) => (
-              <div key={section.category}>
-                <h3 className="text-lg font-bold text-green-400 font-mono mb-3">
-                  {section.category}
-                </h3>
-                <div className="space-y-2">
-                  {section.items.map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-start gap-2 text-gray-300 font-mono text-sm"
-                    >
-                      <span className="text-green-400 mt-0.5">✓</span>
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+        {features.map((section) => (
+          <Section key={section.category} title={section.category}>
+            <List items={section.items} />
+          </Section>
+        ))}
 
-            {/* Browser Support Warning */}
-            <div className="p-4 bg-yellow-900/20 border border-yellow-600/30 rounded-lg">
-              <div className="font-bold text-yellow-400 mb-2 font-mono">
-                Browser Support
-              </div>
-              <div className="text-yellow-300/90 text-sm font-mono">
-                This tool requires the Web Serial API, which is currently
-                supported in Chrome, Edge, and Opera. Firefox and Safari do not
-                yet support this feature.
-              </div>
-            </div>
-
-            {/* Quick Tips */}
-            <div className="p-4 bg-green-900/20 border border-green-600/30 rounded-lg">
-              <div className="font-bold text-green-400 mb-2 font-mono">
-                Quick Tips
-              </div>
-              <ul className="text-green-300/90 text-sm font-mono space-y-1 list-disc list-inside">
-                <li>Right-click in terminal for copy/paste options</li>
-                <li>Use gear icon to access configuration settings</li>
-                <li>Watch TX/RX LEDs for data transmission activity</li>
-                <li>
-                  Enable timestamps for debugging time-sensitive protocols
-                </li>
-                <li>
-                  Download logs for later analysis using the download button
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t border-green-500/30">
-          <button
-            onClick={onClose}
-            className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-mono text-sm rounded transition-colors shadow-lg"
-          >
-            Got it!
-          </button>
-        </div>
+        <Section title="Tips">
+          <List items={tips} />
+        </Section>
       </div>
-
-      <style>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.2s ease-out;
-        }
-      `}</style>
-    </div>
+    </Dialog>
   );
 }

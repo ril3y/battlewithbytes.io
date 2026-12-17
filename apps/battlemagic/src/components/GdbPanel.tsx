@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { Button, Input, Menu, MenuItem } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 import { Target, ConnectionState } from "../lib/gdb/types";
 import DebugControlToolbar, { ExecutionState } from "./DebugControlToolbar";
@@ -60,7 +61,7 @@ export default function GdbPanel({
   // Subscribe to logs from store
   const gdbLogs = useLogStore((state) => state.gdbLogs);
   // Use props output if provided (legacy), otherwise use store logs
-  const displayLogs = output || gdbLogs.map(l => l.text);
+  const displayLogs = output || gdbLogs.map((l) => l.text);
 
   const isConnected = gdbClient?.isConnected() || false;
   const isAttached = gdbClient?.getState() === ConnectionState.ATTACHED;
@@ -344,27 +345,27 @@ export default function GdbPanel({
   };
 
   return (
-    <div className="h-full flex flex-col bg-black">
+    <div className="h-full flex flex-col bg-ground">
       {/* Panel Header */}
-      <div className="bg-gray-900 border-b border-gray-700 p-3 flex items-center justify-between flex-shrink-0">
+      <div className="bg-surface border-b border-line p-3 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2">
-          <span className="text-green-400 font-mono font-semibold">GDB</span>
-          <span className="text-gray-500">|</span>
+          <span className="text-accent font-mono font-semibold">GDB</span>
+          <span className="text-ink-faint">|</span>
           <span
-            className={`text-xs font-mono ${isConnected ? "text-green-400" : "text-red-400"}`}
+            className={`text-xs font-mono ${isConnected ? "text-accent" : "text-danger"}`}
           >
             {isConnected ? "Connected" : "Disconnected"}
           </span>
           {isAttached && (
             <>
-              <span className="text-gray-500">|</span>
-              <span className="text-xs font-mono text-blue-400">Attached</span>
+              <span className="text-ink-faint">|</span>
+              <span className="text-xs font-mono text-info">Attached</span>
             </>
           )}
           {currentPC !== undefined && (
             <>
-              <span className="text-gray-500">|</span>
-              <span className="text-xs font-mono text-purple-400">
+              <span className="text-ink-faint">|</span>
+              <span className="text-xs font-mono text-violet">
                 PC: 0x{currentPC.toString(16).toUpperCase().padStart(8, "0")}
               </span>
             </>
@@ -384,53 +385,55 @@ export default function GdbPanel({
 
       {/* Quick Actions - Show when connected */}
       {isConnected && (
-        <div className="bg-gray-900/50 border-b border-gray-700 p-2 flex gap-2 flex-wrap flex-shrink-0">
-          <button
+        <div className="bg-surface border-b border-line p-2 flex gap-2 flex-wrap flex-shrink-0">
+          <Button
+            size="xs"
             onClick={() => gdbClient?.sendCommand("qRcmd,76657273696f6e")}
-            className="px-2 py-1 text-xs rounded bg-blue-600/20 border border-blue-500/30 text-blue-300 hover:bg-blue-600/30 transition-colors font-mono"
             title="Get probe version"
           >
             Version
-          </button>
-          <button
+          </Button>
+          <Button
+            size="xs"
             onClick={() => onScanSwd?.()}
             disabled={!isConnected}
-            className="px-2 py-1 text-xs rounded bg-blue-600/20 border border-blue-500/30 text-blue-300 hover:bg-blue-600/30 disabled:bg-gray-700 disabled:text-gray-500 disabled:border-gray-600 transition-colors font-mono"
             title="Scan for SWD targets"
           >
             Scan SWD
-          </button>
-          <button
+          </Button>
+          <Button
+            size="xs"
             onClick={() => gdbClient?.sendCommand("qRcmd,6a7461675f7363616e")}
-            className="px-2 py-1 text-xs rounded bg-blue-600/20 border border-blue-500/30 text-blue-300 hover:bg-blue-600/30 transition-colors font-mono"
             title="Scan for JTAG targets"
           >
             Scan JTAG
-          </button>
-          <button
+          </Button>
+          <Button
+            size="xs"
             onClick={() => gdbClient?.sendCommand("g")}
-            className="px-2 py-1 text-xs rounded bg-purple-600/20 border border-purple-500/30 text-purple-300 hover:bg-purple-600/30 transition-colors font-mono"
             title="Read all registers"
           >
-            Read Regs
-          </button>
+            Read regs
+          </Button>
         </div>
       )}
 
       {/* Target List - Show when targets are available */}
       {targets.length > 0 && (
-        <div className="bg-gray-900/50 border-b border-gray-700 p-3 flex-shrink-0">
-          <div className="text-xs text-gray-400 mb-2">Available Targets:</div>
+        <div className="bg-surface border-b border-line p-3 flex-shrink-0">
+          <div className="text-xs text-ink-muted mb-2">Available targets:</div>
           <div className="space-y-1">
             {targets.map((target) => (
-              <button
+              <Button
                 key={target.id}
+                block
+                size="sm"
+                variant="outline"
+                className="justify-start"
                 onClick={() => onAttachTarget(target.id)}
-                className="w-full text-left px-3 py-2 text-xs rounded bg-green-600/10 border border-green-500/30 text-green-300 hover:bg-green-600/20 transition-colors font-mono"
               >
-                <span className="text-green-400">{target.id}:</span>{" "}
-                {target.description}
-              </button>
+                <span>{target.id}:</span> {target.description}
+              </Button>
             ))}
           </div>
         </div>
@@ -439,7 +442,7 @@ export default function GdbPanel({
       {/* Terminal Output */}
       <div
         ref={outputRef}
-        className="flex-1 overflow-auto p-4 font-mono text-sm bg-black relative"
+        className="flex-1 overflow-auto p-4 font-mono text-sm bg-ground relative"
         onContextMenu={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -460,19 +463,19 @@ export default function GdbPanel({
         }}
       >
         {displayLogs.length === 0 ? (
-          <div className="text-gray-400">
+          <div className="text-ink-muted">
             <div className="mb-4">
-              <span className="text-green-400">BattleMagic GDB Interface</span>
+              <span className="text-accent">BattleMagic GDB Interface</span>
             </div>
-            <div className="mb-2 text-gray-500">
+            <div className="mb-2 text-ink-faint">
               # Connect using the connection bar above
             </div>
-            <div className="mb-2 text-gray-500">
+            <div className="mb-2 text-ink-faint">
               # Use quick action buttons or enter raw GDB commands
             </div>
           </div>
         ) : (
-          <div className="text-gray-300 space-y-1">
+          <div className="text-ink space-y-1">
             {displayLogs.map((line, index) => (
               <div key={index} className="whitespace-pre-wrap break-words">
                 {line}
@@ -483,13 +486,14 @@ export default function GdbPanel({
 
         {/* Context Menu */}
         {showContextMenu && (
-          <div
-            className="fixed bg-gray-800 border border-gray-600 rounded shadow-lg py-1 z-50"
+          <Menu
+            aria-label="Console actions"
+            className="fixed z-50"
             style={{ left: contextMenuPos.x, top: contextMenuPos.y }}
             onClick={(e) => e.stopPropagation()}
           >
             {selectedText && (
-              <button
+              <MenuItem
                 onClick={async (e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -514,12 +518,11 @@ export default function GdbPanel({
                     }
                   }
                 }}
-                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 font-mono border-b border-gray-700"
               >
                 Copy ({selectedText.length} chars)
-              </button>
+              </MenuItem>
             )}
-            <button
+            <MenuItem
               onClick={async () => {
                 try {
                   const allText = displayLogs.join("\n");
@@ -529,46 +532,44 @@ export default function GdbPanel({
                   console.error("Failed to copy all:", err);
                 }
               }}
-              className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 font-mono border-b border-gray-700"
             >
-              Copy All
-            </button>
-            <button
+              Copy all
+            </MenuItem>
+            <MenuItem
               onClick={() => {
                 onClearOutput?.();
                 setShowContextMenu(false);
               }}
-              className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 font-mono"
             >
-              Clear Console
-            </button>
-          </div>
+              Clear console
+            </MenuItem>
+          </Menu>
         )}
       </div>
 
       {/* Command Input */}
-      <div className="bg-gray-900 border-t border-gray-700 p-3 flex-shrink-0">
+      <div className="bg-surface border-t border-line p-3 flex-shrink-0">
         <div className="flex items-center gap-2">
-          <span className="text-green-400 font-mono">(gdb)</span>
-          <input
+          <span className="text-accent font-mono">(gdb)</span>
+          <Input
             type="text"
+            aria-label="GDB command"
             value={command}
             onChange={(e) => setCommand(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Enter GDB command..."
             disabled={!isConnected}
-            className="flex-1 bg-gray-950 border border-gray-700 rounded px-3 py-2 text-sm font-mono text-white placeholder-gray-600 focus:outline-none focus:border-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1"
           />
-          <button
+          <Button
             onClick={handleSendCommand}
             disabled={!isConnected || !command.trim()}
-            className="px-4 py-2 text-sm bg-green-600/20 border border-green-500/30 text-green-300 hover:bg-green-600/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-mono"
           >
             Send
-          </button>
+          </Button>
         </div>
-        <div className="text-xs text-gray-500 mt-2">
-          Use ↑/↓ for command history
+        <div className="text-xs text-ink-faint mt-2">
+          Use up/down arrows for command history
         </div>
       </div>
     </div>

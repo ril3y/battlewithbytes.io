@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Block, ConnectionPoint, Conductor, Wire } from '../../lib/core/types';
-import { MODAL_OVERLAY_STYLE } from '../../lib/core/styles';
 import { ConnectorPinoutView, getPinCenterInContainer } from './ConnectorPinoutView';
 import { PinDetailPanel } from './PinDetailPanel';
 import { ConductorList } from './ConductorList';
 import { LayoutControls } from './LayoutControls';
 import { propagateAcrossNet } from '../../lib/pinout/netPropagation';
 import { defaultPinoutLayout } from '../../lib/pinout/pinoutLayout';
+import { Modal } from '../ui/primitives';
+import { theme } from '../ui/theme';
 
 /** Hex for an HSL color, so the value works in <input type="color"> too. */
 function hslToHex(h: number, s: number, l: number): string {
@@ -274,13 +275,17 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
     [wire.conductors, wire.id, writeConductors, ensureHistorySnapshot, allWires, setWires]
   );
 
+  // Escape (the dialog's cancel) first leaves wire-drawing, then closes.
+  const handleEscape = useCallback(() => {
+    if (wireStart) {
+      setWireStart(null);
+      return;
+    }
+    onClose();
+  }, [wireStart, onClose]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (wireStart) { setWireStart(null); return; }
-        onClose();
-        return;
-      }
       if ((e.key === 'Delete' || e.key === 'Backspace') && focusedConductorId) {
         // Don't intercept when the user is editing a text input
         const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
@@ -290,7 +295,7 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, wireStart, focusedConductorId, removeConductor]);
+  }, [focusedConductorId, removeConductor]);
 
   const selectedBlock = layout
     ? selectedSide === 'left'
@@ -413,64 +418,29 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
       : [[layout.right.pin.id, layout.right.pin]]
   );
 
-  return (
-    <div
-      style={{ ...MODAL_OVERLAY_STYLE, alignItems: 'stretch', justifyContent: 'stretch', padding: 24 }}
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          flex: 1,
-          background: '#0f0f0f',
-          border: '2px solid #00aaff',
-          borderRadius: 8,
-          display: 'flex',
-          flexDirection: 'column',
-          fontFamily: 'Roboto Mono, monospace',
-          color: '#e5e5e5',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '14px 20px',
-            borderBottom: '1px solid #1a1a1a',
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 10, color: '#666', letterSpacing: 2 }}>CABLE PINOUT</div>
-            <div style={{ fontSize: 18, color: '#00aaff', fontWeight: 'bold', letterSpacing: 1 }}>
-              {layout.left.block.label} · {layout.left.pin.label || 'Bus Port'}
-              <span style={{ color: '#666', margin: '0 10px' }}>→</span>
-              {layout.right.block.label}
-              {layout.right.isBusPort && ` · ${layout.right.pin.label}`}
-              <span style={{ fontSize: 12, marginLeft: 10, color: '#555' }}>
-                [{conductors.length} conductor{conductors.length === 1 ? '' : 's'}]
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            style={{
-              background: 'transparent',
-              border: '1px solid #444',
-              color: '#888',
-              padding: '6px 14px',
-              borderRadius: 4,
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-              fontSize: 11,
-            }}
-          >
-            Close · Esc
-          </button>
-        </div>
+  const route = (
+    <>
+      {layout.left.block.label} · {layout.left.pin.label || 'Bus port'}
+      <span style={{ color: theme.inkFaint, margin: '0 8px' }}>→</span>
+      {layout.right.block.label}
+      {layout.right.isBusPort && ` · ${layout.right.pin.label}`}
+      <span style={{ marginLeft: 8, color: theme.inkFaint }}>
+        [{conductors.length} conductor{conductors.length === 1 ? '' : 's'}]
+      </span>
+    </>
+  );
 
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      onEscape={handleEscape}
+      size="full"
+      flush
+      title="Cable pinout"
+      description={route}
+    >
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', fontFamily: theme.fontMono }}>
         {/* Body */}
         <div
           ref={wireLayerRef}
@@ -518,8 +488,8 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
           {/* Left connector */}
           <div ref={leftWrapRef} style={{ position: 'relative', zIndex: 1, maxWidth: 480 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 8, gap: 8 }}>
-              <div style={{ fontSize: 10, letterSpacing: 1.5, color: '#00ffa0' }}>
-                {`${layout.left.block.label} · ${layout.left.pin.label}`.toUpperCase()}
+              <div style={{ fontSize: 11, color: theme.ink, fontWeight: 600 }}>
+                {`${layout.left.block.label} · ${layout.left.pin.label}`}
               </div>
               <LayoutControls
                 pinCount={leftVirtualBlock.connectionPoints.length}
@@ -546,8 +516,8 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
                 pinout={layout.right.block.pinout}
                 onChange={(next) => { ensureHistorySnapshot(); updateBlock(layout.right!.block.id, { pinout: next }); }}
               />
-              <div style={{ fontSize: 10, letterSpacing: 1.5, color: '#00ffa0', textAlign: 'right' }}>
-                {`${layout.right.block.label} · ${layout.right.pin.label}`.toUpperCase()}
+              <div style={{ fontSize: 11, color: theme.ink, fontWeight: 600, textAlign: 'right' }}>
+                {`${layout.right.block.label} · ${layout.right.pin.label}`}
               </div>
             </div>
             <ConnectorPinoutView
@@ -589,6 +559,6 @@ export const BusPinoutModal: React.FC<BusPinoutModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

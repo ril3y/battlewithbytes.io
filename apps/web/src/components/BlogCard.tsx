@@ -21,13 +21,13 @@ export default function BlogCard({ post, formattedDate }: BlogCardProps) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="no-underline hover:no-underline text-decoration-none decoration-none group bg-black/50 border border-gray-800 rounded-lg overflow-hidden hover:border-green-400/50 transition-all duration-300 transform hover:-translate-y-1 block focus:outline-none focus:ring-2 focus:ring-green-400"
+      className="no-underline hover:no-underline text-decoration-none decoration-none group bg-black/50 border border-line rounded-lg overflow-hidden hover:border-accent/50 transition-all duration-300 transform hover:-translate-y-1 block focus:outline-none focus:ring-2 focus:ring-accent"
       style={{ textDecoration: "none" }}
       tabIndex={0}
       aria-label={post.title || "Blog post"}
     >
       {post.coverImage ? (
-        <div className="relative w-full h-56 md:h-64 overflow-hidden border-b border-gray-800">
+        <div className="relative w-full h-56 md:h-64 overflow-hidden border-b border-line">
           <Image
             src={post.coverImage}
             alt={post.title || "Blog post"}
@@ -37,8 +37,8 @@ export default function BlogCard({ post, formattedDate }: BlogCardProps) {
           />
         </div>
       ) : (
-        <div className="w-full h-56 md:h-64 bg-gray-900 flex items-center justify-center border-b border-gray-800">
-          <span className="text-green-400 font-mono text-xl">&lt;/&gt;</span>
+        <div className="w-full h-56 md:h-64 bg-surface flex items-center justify-center border-b border-line">
+          <span className="text-accent font-mono text-xl">&lt;/&gt;</span>
         </div>
       )}
       <div className="p-6">
@@ -59,10 +59,10 @@ export default function BlogCard({ post, formattedDate }: BlogCardProps) {
         </h2>
         {/* Excerpt section */}
         {post.excerpt && (
-          <p className="text-gray-400 mb-4 line-clamp-3">{post.excerpt}</p>
+          <p className="text-ink-muted mb-4 line-clamp-3">{post.excerpt}</p>
         )}
         {/* Author and date section */}
-        <div className="flex justify-between items-center text-sm text-gray-500">
+        <div className="flex justify-between items-center text-sm text-ink-faint">
           <span style={{ textDecoration: "none" }}>
             {post.author || "Anonymous"}
           </span>
@@ -78,13 +78,12 @@ function TagButton({ tag }: { tag: string }) {
   return (
     <button
       type="button"
-      className="no-underline hover:no-underline text-decoration-none decoration-none bg-gray-800 text-green-400 px-2 py-1 rounded-full text-xs font-mono hover:bg-gray-700 transition-colors"
-      style={{ textDecoration: "none" }}
+      data-ui="button"
+      className="rounded-full bg-surface-3 px-2 py-1 font-mono text-xs text-accent transition-colors hover:bg-line-strong"
       onClick={(e) => {
         e.stopPropagation();
         router.push(`/blog/tag/${tag}`);
       }}
-      tabIndex={0}
       aria-label={`View posts tagged ${tag}`}
     >
       #{tag}

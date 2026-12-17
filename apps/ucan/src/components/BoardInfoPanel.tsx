@@ -8,9 +8,28 @@
  */
 
 import React, { useState, useEffect } from "react";
+import {
+  Cpu,
+  Flame,
+  ListChecks,
+  Pencil,
+  Plug,
+  Plus,
+  Save,
+  Trash2,
+  TriangleAlert,
+  Zap,
+} from "lucide-react";
+import {
+  Badge,
+  Button,
+  IconButton,
+  Input,
+  Select,
+  Tooltip,
+} from "@battlewithbytes/ui";
 import { BoardCapabilities, SerialConfig, ActionRule } from "../types";
 import CollapsiblePanel from "./CollapsiblePanel";
-import Tooltip from "@battlewithbytes/utils/Tooltip";
 import {
   loadLastDevice,
   formatDeviceName,
@@ -108,36 +127,42 @@ export default function BoardInfoPanel({
 
   if (!isConnected) {
     return (
-      <div className="bg-gray-900 border border-gray-700 rounded-lg p-4 space-y-3">
+      <div className="bg-surface border border-line rounded-panel p-4 space-y-3">
         <div>
-          <p className="text-gray-500 text-sm font-medium">
+          <p className="text-ink-faint text-sm font-medium">
             No board connected
           </p>
-          <p className="text-gray-600 text-xs mt-1">
+          <p className="text-ink-faint text-xs mt-1">
             Connect to a uCAN device to view capabilities
           </p>
         </div>
 
         {/* Last Connected Device - Quick Connect */}
         {onConnect && lastDevice && lastDevicePort && (
-          <div className="p-3 bg-blue-600/10 border border-blue-500/30 rounded">
-            <p className="text-xs text-blue-400 mb-2">💾 Last Connected</p>
+          <div className="p-3 bg-info/10 border border-info/30 rounded-control">
+            <p className="mb-2 flex items-center gap-1.5 text-xs text-info">
+              <Save aria-hidden="true" className="size-3.5" />
+              Last connected
+            </p>
             <div className="space-y-2">
               <div>
-                <p className="text-sm text-white font-medium truncate">
+                <p className="text-sm text-ink font-medium truncate">
                   {formatDeviceName(lastDevice)}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-faint">
                   {new Date(lastDevice.lastConnected).toLocaleDateString()}
                 </p>
               </div>
-              <button
+              <Button
+                block
+                variant="primary"
+                size="sm"
+                loading={isConnecting}
+                icon={isConnecting ? undefined : <Zap aria-hidden="true" />}
                 onClick={() => handleQuickConnect(lastDevicePort)}
-                disabled={isConnecting}
-                className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded font-medium transition-colors text-sm"
               >
-                {isConnecting ? "⏳ Connecting..." : "⚡ Quick Connect"}
-              </button>
+                {isConnecting ? "Connecting..." : "Quick connect"}
+              </Button>
             </div>
           </div>
         )}
@@ -145,10 +170,10 @@ export default function BoardInfoPanel({
         {/* Other authorized ports */}
         {onConnect && authorizedPorts.length > 0 && (
           <div>
-            <p className="text-xs text-gray-500 mb-2">
+            <p className="text-xs text-ink-faint mb-2">
               {lastDevice && lastDevicePort
-                ? "Other Devices:"
-                : "Previously Connected:"}
+                ? "Other devices:"
+                : "Previously connected:"}
             </p>
             <div className="space-y-1">
               {authorizedPorts
@@ -158,11 +183,13 @@ export default function BoardInfoPanel({
                 .map((port, index) => {
                   const info = port.getInfo();
                   return (
-                    <button
+                    <Button
                       key={index}
+                      block
+                      size="xs"
+                      className="justify-start"
                       onClick={() => handleQuickConnect(port)}
                       disabled={isConnecting}
-                      className="w-full px-2 py-1.5 text-xs bg-gray-800 hover:bg-gray-700 disabled:bg-gray-700 disabled:cursor-not-allowed text-gray-300 rounded border border-gray-600 transition-colors text-left font-mono"
                     >
                       VID: 0x
                       {info.usbVendorId
@@ -174,7 +201,7 @@ export default function BoardInfoPanel({
                         ?.toString(16)
                         .toUpperCase()
                         .padStart(4, "0")}
-                    </button>
+                    </Button>
                   );
                 })}
             </div>
@@ -186,23 +213,25 @@ export default function BoardInfoPanel({
 
   if (!capabilities) {
     return (
-      <div className="bg-gray-900 border border-gray-700 rounded-lg p-4">
+      <div className="bg-surface border border-line rounded-panel p-4">
         <div className="flex items-center gap-2">
-          <span className="text-green-400 animate-pulse">🟢</span>
+          <Plug aria-hidden="true" className="size-4 text-accent" />
           <div>
-            <p className="text-green-400 text-sm font-medium">Connected</p>
-            <p className="text-gray-500 text-xs mt-1">
+            <p className="text-accent text-sm font-medium">Connected</p>
+            <p className="text-ink-faint text-xs mt-1">
               Loading board capabilities...
             </p>
           </div>
         </div>
         {onDisconnect && (
-          <button
+          <Button
+            block
+            variant="danger"
+            className="mt-3"
             onClick={onDisconnect}
-            className="w-full mt-3 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition-colors text-sm"
           >
             Disconnect
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -235,21 +264,23 @@ export default function BoardInfoPanel({
 
   return (
     <CollapsiblePanel
-      title="Board Information"
-      icon="💾"
+      title="Board information"
+      icon={<Cpu aria-hidden="true" className="size-4 text-ink-muted" />}
       defaultCollapsed={false}
     >
       <div className="space-y-4">
         {/* Device Name with Edit */}
-        <div className="bg-gray-950 border border-gray-800 rounded p-3">
-          <div className="text-xs text-gray-500 mb-2">Device Name</div>
+        <div className="bg-ground border border-line rounded-control p-3">
+          <div className="text-xs text-ink-faint mb-2">Device Name</div>
           {isEditingName ? (
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="text"
+                aria-label="Device name"
+                controlSize="sm"
                 value={deviceName}
                 onChange={(e) => setDeviceName(e.target.value)}
-                className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-white text-sm focus:outline-none focus:border-purple-500"
+                className="flex-1"
                 placeholder="Enter device name"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSaveName();
@@ -257,36 +288,31 @@ export default function BoardInfoPanel({
                 }}
                 autoFocus
               />
-              <button
-                onClick={handleSaveName}
-                className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded transition-colors"
-              >
+              <Button size="sm" variant="primary" onClick={handleSaveName}>
                 Save
-              </button>
-              <button
-                onClick={handleCancelEdit}
-                className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white text-sm rounded transition-colors"
-              >
+              </Button>
+              <Button size="sm" onClick={handleCancelEdit}>
                 Cancel
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-base font-semibold text-white">
+                <div className="text-base font-semibold text-ink">
                   {capabilities.board}
                 </div>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {capabilities.chip}
                 </p>
               </div>
               {onSendCommand && (
-                <button
+                <Button
+                  size="sm"
+                  icon={<Pencil aria-hidden="true" />}
                   onClick={handleEditName}
-                  className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm rounded transition-colors flex items-center gap-1"
                 >
-                  ✏️ Edit
-                </button>
+                  Edit
+                </Button>
               )}
             </div>
           )}
@@ -295,26 +321,27 @@ export default function BoardInfoPanel({
         {/* CAN Controller */}
         {capabilities.can && (
           <Tooltip
+            block
+            className="whitespace-pre-line"
             text={`CAN Controller Info
-━━━━━━━━━━━━━━━━━━━━
 Controllers: ${capabilities.can.controllers || 1}
 Max Bitrate: ${capabilities.can.max_bitrate ? `${capabilities.can.max_bitrate} bps` : "Unknown"}
 FD Capable: ${capabilities.can.fd_capable ? "Yes" : "No"}
 Filters: ${capabilities.can.filters || "N/A"}`}
             position="left"
           >
-            <div className="bg-gray-950 border border-gray-800 rounded p-3">
-              <div className="text-xs text-gray-500 mb-1">CAN Controller</div>
+            {/* Focusable so the details are reachable from the keyboard. */}
+            <div
+              tabIndex={0}
+              className="bg-ground border border-line rounded-control p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <div className="text-xs text-ink-faint mb-1">CAN Controller</div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-green-400">
+                <span className="text-sm font-medium text-accent">
                   {capabilities.can.controllers || 1} Controller
                   {(capabilities.can.controllers || 1) > 1 ? "s" : ""}
                 </span>
-                {capabilities.can.fd_capable && (
-                  <span className="text-xs bg-blue-600/20 text-blue-400 px-2 py-0.5 rounded">
-                    FD
-                  </span>
-                )}
+                {capabilities.can.fd_capable && <Badge tone="info">FD</Badge>}
               </div>
             </div>
           </Tooltip>
@@ -324,15 +351,15 @@ Filters: ${capabilities.can.filters || "N/A"}`}
         {onSendCommand && (
           <div className="space-y-3">
             {/* Bitrate */}
-            <div className="bg-gray-950 border border-gray-800 rounded p-3">
-              <div className="text-xs text-gray-500 mb-2">CAN Bitrate</div>
-              <select
+            <div className="bg-ground border border-line rounded-control p-3">
+              <div className="text-xs text-ink-faint mb-2">CAN Bitrate</div>
+              <Select
+                aria-label="CAN bitrate"
                 onChange={async (e) => {
                   if (e.target.value && onSendCommand) {
                     await onSendCommand(`config:baudrate:${e.target.value}`);
                   }
                 }}
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
                 defaultValue=""
               >
                 <option value="">Change bitrate...</option>
@@ -340,37 +367,42 @@ Filters: ${capabilities.can.filters || "N/A"}`}
                 <option value="250000">250 kbps</option>
                 <option value="500000">500 kbps (Default)</option>
                 <option value="1000000">1000 kbps (1 Mbps)</option>
-              </select>
-              <p className="text-xs text-gray-500 mt-2">
-                ⚠️ Changing bitrate will restart CAN bus
+              </Select>
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-faint">
+                <TriangleAlert
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0"
+                />
+                Changing bitrate will restart CAN bus
               </p>
             </div>
 
             {/* Hardware Filter */}
-            <div className="bg-gray-950 border border-gray-800 rounded p-3">
-              <div className="text-xs text-gray-500 mb-2">
+            <div className="bg-ground border border-line rounded-control p-3">
+              <div className="text-xs text-ink-faint mb-2">
                 Hardware CAN ID Filter
               </div>
               <div className="space-y-2">
                 <div>
-                  <input
+                  <Input
                     type="text"
+                    aria-label="Filter ID"
                     value={filterCanId}
                     onChange={(e) => setFilterCanId(e.target.value)}
                     placeholder="Filter ID (e.g., 0x500)"
-                    className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
                   />
                 </div>
                 <div>
-                  <input
+                  <Input
                     type="text"
+                    aria-label="Filter mask"
                     value={filterMask}
                     onChange={(e) => setFilterMask(e.target.value)}
                     placeholder="Mask (e.g., 0x700)"
-                    className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-white text-sm focus:outline-none focus:border-purple-500"
                   />
                 </div>
-                <button
+                <Button
+                  block
                   onClick={async () => {
                     if (filterCanId && filterMask && onSendCommand) {
                       await onSendCommand(
@@ -381,13 +413,12 @@ Filters: ${capabilities.can.filters || "N/A"}`}
                     }
                   }}
                   disabled={!filterCanId || !filterMask}
-                  className="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-700 disabled:cursor-not-allowed text-white text-sm rounded transition-colors"
                 >
-                  Apply Filter
-                </button>
+                  Apply filter
+                </Button>
               </div>
-              <p className="text-xs text-gray-500 mt-2">
-                🔧 Reduces CPU load by filtering in hardware
+              <p className="text-xs text-ink-faint mt-2">
+                Reduces CPU load by filtering in hardware
               </p>
             </div>
           </div>
@@ -395,29 +426,29 @@ Filters: ${capabilities.can.filters || "N/A"}`}
 
         {/* Hardware Resources */}
         <div>
-          <div className="text-xs text-gray-500 mb-2">Hardware Resources</div>
+          <div className="text-xs text-ink-faint mb-2">Hardware Resources</div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-gray-950 border border-gray-800 rounded p-2">
-              <div className="text-xs text-gray-500">GPIO Pins</div>
-              <div className="text-lg font-bold text-white">
+            <div className="bg-ground border border-line rounded-control p-2">
+              <div className="text-xs text-ink-faint">GPIO Pins</div>
+              <div className="text-lg font-bold text-ink">
                 {capabilities.gpio?.total || capabilities.gpioCount || 0}
               </div>
             </div>
-            <div className="bg-gray-950 border border-gray-800 rounded p-2">
-              <div className="text-xs text-gray-500">PWM Channels</div>
-              <div className="text-lg font-bold text-white">
+            <div className="bg-ground border border-line rounded-control p-2">
+              <div className="text-xs text-ink-faint">PWM Channels</div>
+              <div className="text-lg font-bold text-ink">
                 {capabilities.gpio?.pwm || capabilities.pwmCount || 0}
               </div>
             </div>
-            <div className="bg-gray-950 border border-gray-800 rounded p-2">
-              <div className="text-xs text-gray-500">ADC Channels</div>
-              <div className="text-lg font-bold text-white">
+            <div className="bg-ground border border-line rounded-control p-2">
+              <div className="text-xs text-ink-faint">ADC Channels</div>
+              <div className="text-lg font-bold text-ink">
                 {capabilities.gpio?.adc || capabilities.adcCount || 0}
               </div>
             </div>
-            <div className="bg-gray-950 border border-gray-800 rounded p-2">
-              <div className="text-xs text-gray-500">DAC Channels</div>
-              <div className="text-lg font-bold text-white">
+            <div className="bg-ground border border-line rounded-control p-2">
+              <div className="text-xs text-ink-faint">DAC Channels</div>
+              <div className="text-lg font-bold text-ink">
                 {capabilities.gpio?.dac || capabilities.dacCount || 0}
               </div>
             </div>
@@ -427,20 +458,20 @@ Filters: ${capabilities.can.filters || "N/A"}`}
         {/* Memory */}
         {(capabilities.flash_kb || capabilities.ram_kb) && (
           <div>
-            <div className="text-xs text-gray-500 mb-2">Memory</div>
+            <div className="text-xs text-ink-faint mb-2">Memory</div>
             <div className="space-y-1">
               {capabilities.flash_kb && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">Flash:</span>
-                  <span className="text-white font-mono">
+                  <span className="text-ink-muted">Flash:</span>
+                  <span className="text-ink font-mono">
                     {capabilities.flash_kb} KB
                   </span>
                 </div>
               )}
               {capabilities.ram_kb && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">RAM:</span>
-                  <span className="text-white font-mono">
+                  <span className="text-ink-muted">RAM:</span>
+                  <span className="text-ink font-mono">
                     {capabilities.ram_kb} KB
                   </span>
                 </div>
@@ -451,11 +482,9 @@ Filters: ${capabilities.can.filters || "N/A"}`}
 
         {/* NeoPixel (if available) */}
         {capabilities.neopixel && capabilities.neopixelPin !== undefined && (
-          <div className="bg-purple-600/10 border border-purple-500/30 rounded p-3">
-            <div className="text-xs text-purple-400 mb-1">
-              Built-in NeoPixel
-            </div>
-            <div className="text-sm text-gray-300">
+          <div className="bg-violet/10 border border-violet/30 rounded-control p-3">
+            <div className="text-xs text-violet mb-1">Built-in NeoPixel</div>
+            <div className="text-sm text-ink">
               Data Pin: {capabilities.neopixelPin}
             </div>
           </div>
@@ -464,81 +493,99 @@ Filters: ${capabilities.can.filters || "N/A"}`}
         {/* Active Rules List */}
         {((rules && rules.length > 0) || onCreateRule) && (
           <CollapsiblePanel
-            title={`Active Rules (${rules?.length || 0} / ${capabilities.max_rules || "?"})`}
-            icon="📋"
+            title={`Active rules (${rules?.length || 0} / ${capabilities.max_rules || "?"})`}
+            icon={
+              <ListChecks
+                aria-hidden="true"
+                className="size-4 text-ink-muted"
+              />
+            }
             defaultCollapsed={false}
             headerActions={
               <div className="flex items-center gap-2">
                 {onCreateRule && (
-                  <button
+                  <Button
+                    size="xs"
+                    icon={<Plus aria-hidden="true" />}
                     onClick={(e) => {
                       e.stopPropagation();
                       onCreateRule();
                     }}
                     disabled={!isConnected}
-                    className="text-xs bg-green-600/20 hover:bg-green-600/30 disabled:bg-gray-700 disabled:cursor-not-allowed text-green-400 disabled:text-gray-500 px-2 py-1 rounded transition-colors flex items-center gap-1"
                     title="Create new rule"
                   >
-                    <span>+</span>
-                    <span>New</span>
-                  </button>
+                    New
+                  </Button>
                 )}
                 {onClearAllRules && rules && rules.length > 0 && (
-                  <button
+                  <Button
+                    size="xs"
+                    variant="danger"
                     onClick={async (e) => {
                       e.stopPropagation();
                       if (window.confirm(`Clear all ${rules.length} rules?`)) {
                         await onClearAllRules();
                       }
                     }}
-                    className="text-xs bg-red-600/20 hover:bg-red-600/30 text-red-400 px-2 py-1 rounded transition-colors"
                     title="Clear all rules"
                   >
-                    Clear All
-                  </button>
+                    Clear all
+                  </Button>
                 )}
               </div>
             }
           >
             <div className="space-y-1">
               {!rules || rules.length === 0 ? (
-                <div className="text-center py-4 text-gray-500 text-sm">
-                  No active rules. Click &quot;+ New&quot; to create one.
+                <div className="text-center py-4 text-ink-faint text-sm">
+                  No active rules. Click &quot;New&quot; to create one.
                 </div>
               ) : (
                 rules.map((rule) => {
                   const isFiring = isRuleRecentlyFired(rule.id);
-                  const tooltipText = `Rule #${rule.id}: ${rule.actionType}
-━━━━━━━━━━━━━━━━━━━━
-Trigger: CAN ID 0x${rule.canId.toString(16).toUpperCase()}
-Mask: 0x${rule.canMask.toString(16).toUpperCase()}
-${rule.dataPattern ? `Data: ${rule.dataPattern}` : ""}
-${rule.dataLength > 0 ? `Length: ${rule.dataLength} bytes` : ""}
-━━━━━━━━━━━━━━━━━━━━
-Status: ${isFiring ? "🔥 FIRING NOW!" : "⚡ Armed & Ready"}
-Mode: ${rule.paramSource}
-${rule.params ? `Params: ${rule.params.join(", ")}` : ""}`;
+                  const tooltipText = [
+                    `Rule #${rule.id}: ${rule.actionType}`,
+                    `Trigger: CAN ID 0x${rule.canId.toString(16).toUpperCase()}`,
+                    `Mask: 0x${rule.canMask.toString(16).toUpperCase()}`,
+                    rule.dataPattern ? `Data: ${rule.dataPattern}` : "",
+                    rule.dataLength > 0
+                      ? `Length: ${rule.dataLength} bytes`
+                      : "",
+                    `Status: ${isFiring ? "Firing now" : "Armed and ready"}`,
+                    `Mode: ${rule.paramSource}`,
+                    rule.params ? `Params: ${rule.params.join(", ")}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
 
                   return (
-                    <Tooltip key={rule.id} text={tooltipText} position="left">
+                    <Tooltip
+                      key={rule.id}
+                      block
+                      className="whitespace-pre-line"
+                      text={tooltipText}
+                      position="left"
+                    >
                       <div
-                        className={`w-full px-3 py-2 text-sm rounded border flex items-center justify-between group transition-all duration-100 ${
+                        className={`w-full px-3 py-2 text-sm rounded-control border flex items-center justify-between group transition-all duration-100 ${
                           isFiring
-                            ? "bg-orange-600/20 border-orange-500/50 shadow-lg shadow-orange-500/20"
-                            : "bg-gray-800 border-gray-600"
+                            ? "bg-warn/10 border-warn/50"
+                            : "bg-surface-2 border-line-strong"
                         }`}
                       >
                         <button
+                          type="button"
+                          data-ui="button"
                           onClick={() => onEditRule?.(rule)}
-                          className="flex-1 min-w-0 text-left hover:text-purple-400 transition-colors"
+                          className="min-w-0 flex-1 cursor-pointer text-left hover:text-violet"
                         >
                           <div
-                            className={`font-medium truncate transition-colors duration-100 ${isFiring ? "text-orange-300" : "text-gray-300"}`}
+                            className={`font-medium truncate transition-colors duration-100 ${isFiring ? "text-warn" : "text-ink"}`}
                           >
                             {rule.name}
                           </div>
                           <div
-                            className={`text-xs truncate mt-0.5 transition-colors duration-100 ${isFiring ? "text-orange-400" : "text-gray-500"}`}
+                            className={`text-xs truncate mt-0.5 transition-colors duration-100 ${isFiring ? "text-warn" : "text-ink-faint"}`}
                           >
                             CAN ID: 0x
                             {rule.canId
@@ -549,25 +596,27 @@ ${rule.params ? `Params: ${rule.params.join(", ")}` : ""}`;
                           </div>
                         </button>
                         <div className="flex items-center gap-1 ml-2 flex-shrink-0">
-                          {/* Always show flame, greyed out when not firing */}
-                          <span
-                            className={`text-base transition-all duration-100 ${
+                          {/* Always show flame, dimmed when not firing */}
+                          <Flame
+                            aria-hidden="true"
+                            className={`size-4 ${
                               isFiring
-                                ? "opacity-100 scale-110 animate-pulse"
-                                : "opacity-30 grayscale"
+                                ? "text-warn"
+                                : "text-ink-faint opacity-40"
                             }`}
-                          >
-                            🔥
-                          </span>
-                          <button
+                          />
+                          <IconButton
+                            label="Edit rule"
+                            size="xs"
                             onClick={() => onEditRule?.(rule)}
-                            className="p-1 text-gray-600 hover:text-purple-400 transition-colors"
-                            title="Edit rule"
                           >
-                            ✏️
-                          </button>
+                            <Pencil aria-hidden="true" />
+                          </IconButton>
                           {onDeleteRule && (
-                            <button
+                            <IconButton
+                              label="Delete rule"
+                              size="xs"
+                              className="hover:text-danger"
                               onClick={async (e) => {
                                 e.stopPropagation();
                                 if (
@@ -576,11 +625,9 @@ ${rule.params ? `Params: ${rule.params.join(", ")}` : ""}`;
                                   await onDeleteRule(rule.id);
                                 }
                               }}
-                              className="p-1 text-gray-600 hover:text-red-400 transition-colors"
-                              title="Delete rule"
                             >
-                              🗑️
-                            </button>
+                              <Trash2 aria-hidden="true" />
+                            </IconButton>
                           )}
                         </div>
                       </div>
@@ -595,12 +642,12 @@ ${rule.params ? `Params: ${rule.params.join(", ")}` : ""}`;
         {/* Features */}
         {capabilities.features && capabilities.features.length > 0 && (
           <div>
-            <div className="text-xs text-gray-500 mb-2">Features</div>
+            <div className="text-xs text-ink-faint mb-2">Features</div>
             <div className="flex flex-wrap gap-1.5">
               {capabilities.features.map((feature) => (
                 <span
                   key={feature}
-                  className="text-xs bg-gray-800 text-gray-300 px-2 py-1 rounded border border-gray-700"
+                  className="text-xs bg-surface-2 text-ink px-2 py-1 rounded-control border border-line"
                 >
                   {feature}
                 </span>
@@ -611,13 +658,14 @@ ${rule.params ? `Params: ${rule.params.join(", ")}` : ""}`;
 
         {/* Disconnect Button */}
         {onDisconnect && (
-          <button
+          <Button
+            block
+            variant="danger"
+            icon={<Plug aria-hidden="true" />}
             onClick={onDisconnect}
-            className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded font-semibold transition-colors flex items-center justify-center gap-2"
           >
-            <span>🔌</span>
             Disconnect
-          </button>
+          </Button>
         )}
       </div>
     </CollapsiblePanel>

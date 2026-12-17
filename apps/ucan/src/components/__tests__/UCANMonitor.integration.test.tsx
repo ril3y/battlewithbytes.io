@@ -277,9 +277,9 @@ describe("UCANMonitor Integration Tests", () => {
     test("shows default statistics", () => {
       render(<UCANMonitor />);
 
-      expect(screen.getByText(/RX:/)).toBeInTheDocument();
-      expect(screen.getByText(/TX:/)).toBeInTheDocument();
-      expect(screen.getByText(/ERR:/)).toBeInTheDocument();
+      expect(screen.getByText("RX")).toBeInTheDocument();
+      expect(screen.getByText("TX")).toBeInTheDocument();
+      expect(screen.getByText("ERR")).toBeInTheDocument();
     });
   });
 
@@ -298,11 +298,13 @@ describe("UCANMonitor Integration Tests", () => {
 
       // Switch to hex view
       await user.click(hexButton);
-      expect(hexButton).toHaveClass("bg-green-600");
+      expect(hexButton).toHaveAttribute("aria-pressed", "true");
+      expect(listButton).toHaveAttribute("aria-pressed", "false");
 
       // Switch to stats view
       await user.click(statsButton);
-      expect(statsButton).toHaveClass("bg-green-600");
+      expect(statsButton).toHaveAttribute("aria-pressed", "true");
+      expect(hexButton).toHaveAttribute("aria-pressed", "false");
     });
   });
 
@@ -360,10 +362,8 @@ describe("UCANMonitor Integration Tests", () => {
     test("shows export options", () => {
       render(<UCANMonitor />);
 
-      // "📥 Import CSV" also matches /CSV/i, so target the export button name.
-      expect(
-        screen.getByRole("button", { name: "📄 CSV" }),
-      ).toBeInTheDocument();
+      // "Import CSV" also matches /CSV/i, so target the export button name.
+      expect(screen.getByRole("button", { name: "CSV" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /JSON/i })).toBeInTheDocument();
     });
 
@@ -373,7 +373,7 @@ describe("UCANMonitor Integration Tests", () => {
 
       render(<UCANMonitor />);
 
-      const csvButton = screen.getByRole("button", { name: "📄 CSV" });
+      const csvButton = screen.getByRole("button", { name: "CSV" });
       await user.click(csvButton);
 
       expect(exportMessagesSpy).toHaveBeenCalledWith(
@@ -444,12 +444,19 @@ describe("UCANMonitor Integration Tests", () => {
   });
 
   describe("Navigation", () => {
-    test("displays back to home link", () => {
+    test("links back to the site's tools page, not to itself", () => {
       render(<UCANMonitor />);
 
-      const homeLink = screen.getByRole("link", { name: /Back to Home/i });
-      expect(homeLink).toBeInTheDocument();
-      expect(homeLink).toHaveAttribute("href", "/");
+      const toolsLink = screen.getByRole("link", { name: "Tools" });
+      expect(toolsLink).toHaveAttribute("href", "/tools");
+    });
+
+    test("shows the build version in the status bar", () => {
+      const { container } = render(<UCANMonitor />);
+
+      expect(container.querySelector('[data-ui="version"]')).toHaveTextContent(
+        /\S/,
+      );
     });
   });
 
@@ -488,14 +495,14 @@ describe("UCANMonitor Integration Tests", () => {
       expect(mockSerialBridge.disconnect).toHaveBeenCalled();
     });
 
-    test("removes beforeunload listener on unmount", () => {
+    test("removes its pagehide listener on unmount", () => {
       const removeEventListenerSpy = jest.spyOn(window, "removeEventListener");
 
       const { unmount } = render(<UCANMonitor />);
       unmount();
 
       expect(removeEventListenerSpy).toHaveBeenCalledWith(
-        "beforeunload",
+        "pagehide",
         expect.any(Function),
       );
 

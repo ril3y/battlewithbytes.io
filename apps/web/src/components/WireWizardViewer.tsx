@@ -10,33 +10,36 @@
 // and lets us style the wrapper (e.g. with margin / a caption) without
 // touching the package.
 
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import {
   WireWizardViewer as PackageViewer,
   type WireWizardViewerProps,
   type DiagramData,
-} from '@battlewithbytes/wire-wizard';
-import '@battlewithbytes/wire-wizard/styles/editor.css';
+} from "@battlewithbytes/wire-wizard";
+import "@battlewithbytes/wire-wizard/styles/editor.css";
 
 export interface MdxWireWizardViewerProps extends WireWizardViewerProps {
   /** Optional caption rendered below the diagram (italic, dim). */
   caption?: string;
 }
 
-export function WireWizardViewer({ caption, ...props }: MdxWireWizardViewerProps) {
+export function WireWizardViewer({
+  caption,
+  ...props
+}: MdxWireWizardViewerProps) {
   return (
-    <figure style={{ margin: '24px 0' }}>
+    <figure style={{ margin: "24px 0" }}>
       <PackageViewer {...props} />
       {caption && (
         <figcaption
           style={{
-            color: 'var(--text-muted, #888)',
+            color: "var(--color-ink-muted)",
             fontSize: 13,
-            fontStyle: 'italic',
+            fontStyle: "italic",
             marginTop: 8,
-            textAlign: 'center',
+            textAlign: "center",
           }}
         >
           {caption}

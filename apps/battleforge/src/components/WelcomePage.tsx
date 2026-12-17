@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Folder, Trash2 } from "lucide-react";
+import { Button, Dialog, IconButton } from "@battlewithbytes/ui";
 import { withBasePath } from "@battlewithbytes/utils";
 
 interface WelcomePageProps {
@@ -39,13 +41,32 @@ export function WelcomePage({
   };
 
   const hasRecentProjects = recentProjects.length > 0;
+  const pendingDelete = recentProjects.find((p) => p.id === confirmDelete);
+
+  const steps = [
+    {
+      title: "Create or open a project",
+      description:
+        "Start a new firmware project or continue working on an existing one",
+    },
+    {
+      title: "Write your C code",
+      description:
+        "Use our Monaco-based editor with syntax highlighting and autocomplete",
+    },
+    {
+      title: "Compile to ARM firmware",
+      description:
+        "Build and download ELF binaries ready to flash to your device",
+    },
+  ];
 
   return (
-    <div className="welcome-page">
-      <div className="welcome-container">
+    <div className="flex h-full w-full justify-center overflow-y-auto bg-ground px-4 py-10 text-ink md:px-5 md:py-[60px]">
+      <div className="flex w-full max-w-[900px] flex-col gap-12">
         {/* Main Welcome Section */}
-        <div className="welcome-hero">
-          <div className="welcome-logo">
+        <div className="px-5 py-10 text-center">
+          <div className="mb-8 flex items-center justify-center">
             <Image
               src={withBasePath("/battleforge.png")}
               alt="BattleForge Logo"
@@ -54,19 +75,27 @@ export function WelcomePage({
               priority
             />
           </div>
-          <h1 className="welcome-title">Welcome to BattleForge</h1>
-          <p className="welcome-subtitle">
+          <h2 className="mb-3 font-mono text-3xl font-bold tracking-tight text-ink md:text-4xl">
+            Welcome to BattleForge
+          </h2>
+          <p className="mb-10 text-base text-ink-muted md:text-lg">
             Browser-based embedded firmware development
           </p>
 
-          {/* Primary Action Buttons */}
-          <div className="welcome-actions">
-            <button className="btn-primary" onClick={onCreateProject}>
-              Create New Project
-            </button>
+          <div className="flex flex-col items-center justify-center gap-4 md:flex-row">
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={onCreateProject}
+              className="w-full md:w-auto"
+            >
+              Create new project
+            </Button>
             {hasRecentProjects && (
-              <button
-                className="btn-secondary"
+              <Button
+                variant="secondary"
+                size="lg"
+                className="w-full md:w-auto"
                 onClick={() => {
                   // Open the most recent project
                   if (recentProjects[0]) {
@@ -74,49 +103,56 @@ export function WelcomePage({
                   }
                 }}
               >
-                Open Project
-              </button>
+                Open project
+              </Button>
             )}
           </div>
         </div>
 
         {/* Recent Projects Section */}
         {hasRecentProjects && (
-          <div className="recent-projects-section">
-            <h2 className="section-title">Recent Projects</h2>
-            <div className="recent-projects-grid">
+          <div className="flex flex-col gap-5">
+            <h2 className="border-b border-line pb-3 font-mono text-xl font-semibold text-ink">
+              Recent projects
+            </h2>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
               {recentProjects.slice(0, 6).map((project) => (
                 <div
                   key={project.id}
-                  className="project-card"
-                  onClick={() => onOpenProject(project.id)}
+                  className="group relative rounded-panel border border-line bg-surface transition-colors hover:border-line-strong hover:bg-surface-2"
                 >
-                  <div className="project-card-header">
-                    <div className="project-icon">📁</div>
-                    <div className="project-info">
-                      <div className="project-name">{project.name}</div>
-                      <div className="project-meta">
+                  <button
+                    type="button"
+                    data-ui="button"
+                    onClick={() => onOpenProject(project.id)}
+                    className="flex w-full cursor-pointer items-start gap-3 rounded-panel p-4 pr-12 text-left"
+                  >
+                    <Folder
+                      aria-hidden="true"
+                      className="size-7 shrink-0 text-ink-muted"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="mb-1.5 block truncate font-mono text-base font-semibold text-ink">
+                        {project.name}
+                      </span>
+                      <span className="flex flex-col gap-1 text-xs text-ink-faint">
                         {project.platformId && (
-                          <span className="project-platform">
+                          <span className="w-fit rounded-[4px] bg-surface-3 px-2 py-0.5 font-mono text-ink-muted">
                             {project.deviceId || project.platformId}
                           </span>
                         )}
-                        <span className="project-time">
-                          {formatLastModified(project.updatedAt)}
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      className="delete-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDelete(project.id);
-                      }}
-                      title="Delete project"
-                    >
-                      🗑️
-                    </button>
-                  </div>
+                        <span>{formatLastModified(project.updatedAt)}</span>
+                      </span>
+                    </span>
+                  </button>
+                  <IconButton
+                    label="Delete project"
+                    size="sm"
+                    onClick={() => setConfirmDelete(project.id)}
+                    className="absolute right-3 top-3 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </IconButton>
                 </div>
               ))}
             </div>
@@ -124,451 +160,65 @@ export function WelcomePage({
         )}
 
         {/* Delete Confirmation Dialog */}
-        {confirmDelete && (
-          <div
-            className="confirm-overlay"
-            onClick={() => setConfirmDelete(null)}
-          >
-            <div
-              className="confirm-dialog"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="confirm-title">Delete Project?</div>
-              <div className="confirm-message">
-                Are you sure you want to delete &quot;
-                {recentProjects.find((p) => p.id === confirmDelete)?.name}&quot;?
-                This action cannot be undone.
-              </div>
-              <div className="confirm-actions">
-                <button
-                  className="btn-cancel"
-                  onClick={() => setConfirmDelete(null)}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="btn-delete"
-                  onClick={() => {
-                    onDeleteProject(confirmDelete);
-                    setConfirmDelete(null);
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <Dialog
+          open={confirmDelete !== null}
+          onClose={() => setConfirmDelete(null)}
+          title="Delete project?"
+          size="sm"
+          footer={
+            <>
+              <Button
+                data-autofocus
+                variant="ghost"
+                onClick={() => setConfirmDelete(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  if (confirmDelete) onDeleteProject(confirmDelete);
+                  setConfirmDelete(null);
+                }}
+              >
+                Delete
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm leading-relaxed text-ink-muted">
+            Are you sure you want to delete &quot;{pendingDelete?.name}&quot;?
+            This action cannot be undone.
+          </p>
+        </Dialog>
 
         {/* Quick Start Guide */}
-        <div className="quick-start-section">
-          <h2 className="section-title">Quick Start</h2>
-          <div className="quick-start-steps">
-            <div className="quick-start-step">
-              <div className="step-number">1</div>
-              <div className="step-content">
-                <div className="step-title">Create or open a project</div>
-                <div className="step-description">
-                  Start a new firmware project or continue working on an
-                  existing one
+        <div className="flex flex-col gap-5">
+          <h2 className="border-b border-line pb-3 font-mono text-xl font-semibold text-ink">
+            Quick start
+          </h2>
+          <div className="flex flex-col gap-4">
+            {steps.map((step, i) => (
+              <div
+                key={step.title}
+                className="flex flex-col items-start gap-4 rounded-panel border border-line bg-surface p-5 md:flex-row"
+              >
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-accent/10 font-mono text-lg font-bold text-accent">
+                  {i + 1}
+                </div>
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <div className="font-mono text-base font-semibold text-ink">
+                    {step.title}
+                  </div>
+                  <div className="text-sm leading-normal text-ink-muted">
+                    {step.description}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="quick-start-step">
-              <div className="step-number">2</div>
-              <div className="step-content">
-                <div className="step-title">Write your C code</div>
-                <div className="step-description">
-                  Use our Monaco-based editor with syntax highlighting and
-                  autocomplete
-                </div>
-              </div>
-            </div>
-            <div className="quick-start-step">
-              <div className="step-number">3</div>
-              <div className="step-content">
-                <div className="step-title">Compile to ARM firmware</div>
-                <div className="step-description">
-                  Build and download ELF binaries ready to flash to your device
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        .welcome-page {
-          width: 100%;
-          height: 100%;
-          background: #0a0a0a;
-          color: #ededed;
-          overflow-y: auto;
-          display: flex;
-          justify-content: center;
-          padding: 60px 20px;
-        }
-
-        .welcome-container {
-          max-width: 900px;
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          gap: 48px;
-        }
-
-        /* Hero Section */
-        .welcome-hero {
-          text-align: center;
-          padding: 40px 20px;
-        }
-
-        .welcome-logo {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          margin-bottom: 32px;
-        }
-
-        .welcome-title {
-          margin: 0 0 12px 0;
-          font-size: 2.5rem;
-          font-weight: 700;
-          color: #fff;
-          letter-spacing: -0.5px;
-        }
-
-        .welcome-subtitle {
-          margin: 0 0 40px 0;
-          font-size: 1.1rem;
-          color: #888;
-          font-weight: 400;
-        }
-
-        /* Action Buttons */
-        .welcome-actions {
-          display: flex;
-          gap: 16px;
-          justify-content: center;
-          align-items: center;
-        }
-
-        .btn-primary {
-          padding: 16px 32px;
-          background: linear-gradient(135deg, #00ff9d 0%, #00cc7d 100%);
-          border: none;
-          border-radius: 8px;
-          color: #000;
-          font-size: 1rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          box-shadow: 0 4px 12px rgba(0, 255, 157, 0.2);
-        }
-
-        .btn-primary:hover {
-          filter: brightness(1.1);
-          transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(0, 255, 157, 0.3);
-        }
-
-        .btn-primary:active {
-          transform: translateY(0);
-        }
-
-        .btn-secondary {
-          padding: 16px 32px;
-          background: transparent;
-          border: 2px solid #333;
-          border-radius: 8px;
-          color: #ededed;
-          font-size: 1rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .btn-secondary:hover {
-          border-color: #00ff9d;
-          background: rgba(0, 255, 157, 0.05);
-        }
-
-        /* Recent Projects Section */
-        .recent-projects-section {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-
-        .section-title {
-          margin: 0;
-          font-size: 1.5rem;
-          font-weight: 600;
-          color: #fff;
-          padding-bottom: 12px;
-          border-bottom: 1px solid #222;
-        }
-
-        .recent-projects-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          gap: 16px;
-        }
-
-        .project-card {
-          background: #111;
-          border: 1px solid #222;
-          border-radius: 8px;
-          padding: 16px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .project-card:hover {
-          border-color: #00ff9d;
-          background: #141414;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0, 255, 157, 0.1);
-        }
-
-        .project-card-header {
-          display: flex;
-          gap: 12px;
-          align-items: flex-start;
-        }
-
-        .project-icon {
-          font-size: 2rem;
-          flex-shrink: 0;
-        }
-
-        .project-info {
-          flex: 1;
-          min-width: 0;
-        }
-
-        .project-name {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #fff;
-          margin-bottom: 6px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .project-meta {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-          font-size: 0.75rem;
-          color: #666;
-        }
-
-        .project-platform {
-          color: #888;
-          background: #1a1a1a;
-          padding: 2px 8px;
-          border-radius: 4px;
-          display: inline-block;
-          width: fit-content;
-        }
-
-        .project-time {
-          color: #666;
-        }
-
-        /* Quick Start Section */
-        .quick-start-section {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-
-        .quick-start-steps {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
-
-        .quick-start-step {
-          display: flex;
-          gap: 16px;
-          padding: 20px;
-          background: #111;
-          border: 1px solid #222;
-          border-radius: 8px;
-          transition: all 0.2s ease;
-        }
-
-        .quick-start-step:hover {
-          border-color: #333;
-          background: #141414;
-        }
-
-        .step-number {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: rgba(0, 255, 157, 0.15);
-          border: 2px solid rgba(0, 255, 157, 0.3);
-          color: #00ff9d;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 1.1rem;
-          font-weight: 700;
-          flex-shrink: 0;
-        }
-
-        .step-content {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-
-        .step-title {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #fff;
-        }
-
-        .step-description {
-          font-size: 0.9rem;
-          color: #888;
-          line-height: 1.5;
-        }
-
-        /* Delete Button */
-        .delete-btn {
-          background: transparent;
-          border: none;
-          cursor: pointer;
-          font-size: 1rem;
-          padding: 4px 8px;
-          border-radius: 4px;
-          opacity: 0;
-          transition: all 0.2s ease;
-          flex-shrink: 0;
-        }
-
-        .project-card:hover .delete-btn {
-          opacity: 0.6;
-        }
-
-        .delete-btn:hover {
-          opacity: 1 !important;
-          background: rgba(255, 100, 100, 0.2);
-        }
-
-        /* Confirmation Dialog */
-        .confirm-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(0, 0, 0, 0.85);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 1000;
-          backdrop-filter: blur(4px);
-        }
-
-        .confirm-dialog {
-          background: #1a1a1a;
-          border: 1px solid #333;
-          border-radius: 12px;
-          padding: 24px;
-          max-width: 400px;
-          width: 90%;
-        }
-
-        .confirm-title {
-          font-size: 1.25rem;
-          font-weight: 600;
-          color: #fff;
-          margin-bottom: 12px;
-        }
-
-        .confirm-message {
-          font-size: 0.9rem;
-          color: #888;
-          line-height: 1.5;
-          margin-bottom: 24px;
-        }
-
-        .confirm-actions {
-          display: flex;
-          gap: 12px;
-          justify-content: flex-end;
-        }
-
-        .btn-cancel {
-          padding: 10px 20px;
-          background: transparent;
-          border: 1px solid #333;
-          border-radius: 6px;
-          color: #888;
-          font-size: 0.9rem;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .btn-cancel:hover {
-          background: #222;
-          color: #fff;
-        }
-
-        .btn-delete {
-          padding: 10px 20px;
-          background: #ff4444;
-          border: none;
-          border-radius: 6px;
-          color: #fff;
-          font-size: 0.9rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .btn-delete:hover {
-          background: #ff5555;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-          .welcome-page {
-            padding: 40px 16px;
-          }
-
-          .welcome-title {
-            font-size: 2rem;
-          }
-
-          .welcome-subtitle {
-            font-size: 1rem;
-          }
-
-          .welcome-actions {
-            flex-direction: column;
-            width: 100%;
-          }
-
-          .btn-primary,
-          .btn-secondary {
-            width: 100%;
-          }
-
-          .recent-projects-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .quick-start-step {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-        }
-      `}</style>
     </div>
   );
 }

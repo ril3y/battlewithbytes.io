@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * FunctionCallGraph Component
@@ -16,8 +16,9 @@
  * - Zoom and pan controls
  */
 
-import React, { useMemo, useState } from 'react';
-import { useAnalysis, type FunctionInfo } from '../lib/context/AnalysisContext';
+import React, { useMemo, useState } from "react";
+import { Button, Input } from "@battlewithbytes/ui";
+import { useAnalysis, type FunctionInfo } from "../lib/context/AnalysisContext";
 
 interface CallEdge {
   from: number;
@@ -25,7 +26,7 @@ interface CallEdge {
   fromName: string;
   toName: string;
   callAddress: number;
-  argAnnotation?: NonNullable<FunctionInfo['arg_annotations']>[number];
+  argAnnotation?: NonNullable<FunctionInfo["arg_annotations"]>[number];
 }
 
 interface FunctionCallGraphProps {
@@ -37,11 +38,11 @@ interface FunctionCallGraphProps {
 export function FunctionCallGraph({
   focusFunction,
   maxDepth = 3,
-  onFunctionClick
+  onFunctionClick,
 }: FunctionCallGraphProps) {
   const { functions } = useAnalysis();
   const [selectedEdge, setSelectedEdge] = useState<CallEdge | null>(null);
-  const [filterText, setFilterText] = useState('');
+  const [filterText, setFilterText] = useState("");
 
   // Build call graph edges with argument annotations
   const callEdges = useMemo(() => {
@@ -49,7 +50,10 @@ export function FunctionCallGraph({
 
     for (const func of functions.values()) {
       // Skip if we're filtering and this function doesn't match
-      if (filterText && !func.name.toLowerCase().includes(filterText.toLowerCase())) {
+      if (
+        filterText &&
+        !func.name.toLowerCase().includes(filterText.toLowerCase())
+      ) {
         continue;
       }
 
@@ -59,11 +63,13 @@ export function FunctionCallGraph({
         if (!calleeFunc) continue;
 
         // Find the call address by looking at arg_annotations
-        let argAnnotation: CallEdge['argAnnotation'] = undefined;
+        let argAnnotation: CallEdge["argAnnotation"] = undefined;
         let callAddress = 0;
 
         if (func.arg_annotations) {
-          const annotation = func.arg_annotations.find(ann => ann.function_target === calleeAddr);
+          const annotation = func.arg_annotations.find(
+            (ann) => ann.function_target === calleeAddr,
+          );
           if (annotation) {
             argAnnotation = annotation;
             callAddress = annotation.call_address;
@@ -76,7 +82,7 @@ export function FunctionCallGraph({
           fromName: func.name,
           toName: calleeFunc.name,
           callAddress,
-          argAnnotation
+          argAnnotation,
         });
       }
     }
@@ -90,7 +96,9 @@ export function FunctionCallGraph({
 
     // BFS to find all functions within maxDepth
     const visited = new Set<number>();
-    const queue: Array<{ addr: number; depth: number }> = [{ addr: focusFunction, depth: 0 }];
+    const queue: Array<{ addr: number; depth: number }> = [
+      { addr: focusFunction, depth: 0 },
+    ];
     visited.add(focusFunction);
 
     while (queue.length > 0) {
@@ -119,44 +127,52 @@ export function FunctionCallGraph({
     }
 
     // Filter edges to only include visited functions
-    return callEdges.filter(edge => visited.has(edge.from) && visited.has(edge.to));
+    return callEdges.filter(
+      (edge) => visited.has(edge.from) && visited.has(edge.to),
+    );
   }, [callEdges, focusFunction, maxDepth, functions]);
 
   // Get unique functions from visible edges
   const visibleFunctions = useMemo(() => {
     const funcSet = new Set<number>();
-    visibleEdges.forEach(edge => {
+    visibleEdges.forEach((edge) => {
       funcSet.add(edge.from);
       funcSet.add(edge.to);
     });
-    return Array.from(funcSet).map(addr => functions.get(addr)!).filter(Boolean);
+    return Array.from(funcSet)
+      .map((addr) => functions.get(addr)!)
+      .filter(Boolean);
   }, [visibleEdges, functions]);
 
   if (functions.size === 0) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500">
+      <div className="flex items-center justify-center h-full text-ink-faint">
         <div className="text-center">
           <div className="text-lg mb-2">No Analysis Data</div>
-          <div className="text-sm">Run firmware analysis to see function call graph</div>
+          <div className="text-sm">
+            Run firmware analysis to see function call graph
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-full flex flex-col bg-gray-950 text-gray-300">
+    <div className="h-full flex flex-col bg-ground text-ink">
       {/* Header */}
-      <div className="p-3 bg-gray-900 border-b border-gray-700">
+      <div className="p-3 bg-surface border-b border-line">
         <div className="flex items-center gap-3">
-          <h2 className="text-sm font-bold text-white">Function Call Graph</h2>
-          <input
+          <h2 className="text-sm font-bold text-ink">Function Call Graph</h2>
+          <Input
+            controlSize="sm"
             type="text"
+            aria-label="Filter functions"
             placeholder="Filter functions..."
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            className="px-2 py-1 text-xs bg-gray-800 text-white rounded border border-gray-700 focus:border-blue-500 outline-none"
+            className="w-56"
           />
-          <div className="ml-auto text-xs text-gray-500">
+          <div className="ml-auto text-xs text-ink-faint">
             {visibleFunctions.length} functions, {visibleEdges.length} calls
           </div>
         </div>
@@ -167,25 +183,29 @@ export function FunctionCallGraph({
         <div className="space-y-4">
           {/* Simple list view for now - can be replaced with actual graph rendering */}
           {visibleFunctions.length === 0 ? (
-            <div className="text-center text-gray-500 mt-8">
+            <div className="text-center text-ink-faint mt-8">
               No functions match filter
             </div>
           ) : (
-            visibleFunctions.map(func => {
-              const outgoingCalls = visibleEdges.filter(e => e.from === func.address);
-              const incomingCalls = visibleEdges.filter(e => e.to === func.address);
+            visibleFunctions.map((func) => {
+              const outgoingCalls = visibleEdges.filter(
+                (e) => e.from === func.address,
+              );
+              const incomingCalls = visibleEdges.filter(
+                (e) => e.to === func.address,
+              );
 
               return (
                 <div
                   key={func.address}
-                  className="bg-gray-900 border border-gray-700 rounded-lg p-3 hover:border-blue-500 transition-colors"
+                  className="bg-surface border border-line rounded-lg p-3 hover:border-accent transition-colors"
                 >
                   <div
-                    className="font-mono text-sm font-bold text-cyan-400 mb-2 cursor-pointer hover:text-cyan-300"
+                    className="font-mono text-sm font-bold text-info mb-2 cursor-pointer hover:text-ink"
                     onClick={() => onFunctionClick?.(func.address)}
                   >
                     {func.name}
-                    <span className="text-gray-500 ml-2 text-xs">
+                    <span className="text-ink-faint ml-2 text-xs">
                       @ 0x{func.address.toString(16).toUpperCase()}
                     </span>
                   </div>
@@ -193,17 +213,19 @@ export function FunctionCallGraph({
                   {/* Incoming calls */}
                   {incomingCalls.length > 0 && (
                     <div className="mb-2">
-                      <div className="text-xs text-gray-500 mb-1">Called by:</div>
+                      <div className="text-xs text-ink-faint mb-1">
+                        Called by:
+                      </div>
                       <div className="ml-2 space-y-1">
                         {incomingCalls.map((edge, idx) => (
                           <div
                             key={idx}
-                            className="text-xs text-gray-400 hover:text-white cursor-pointer"
+                            className="text-xs text-ink-muted hover:text-ink cursor-pointer"
                             onClick={() => setSelectedEdge(edge)}
                           >
                             ← {edge.fromName}
                             {edge.argAnnotation && (
-                              <span className="ml-2 text-green-400">
+                              <span className="ml-2 text-accent">
                                 ({edge.argAnnotation.args.length} args)
                               </span>
                             )}
@@ -216,25 +238,31 @@ export function FunctionCallGraph({
                   {/* Outgoing calls */}
                   {outgoingCalls.length > 0 && (
                     <div>
-                      <div className="text-xs text-gray-500 mb-1">Calls:</div>
+                      <div className="text-xs text-ink-faint mb-1">Calls:</div>
                       <div className="ml-2 space-y-1">
                         {outgoingCalls.map((edge, idx) => (
                           <div
                             key={idx}
-                            className="text-xs hover:bg-gray-800 rounded px-1 cursor-pointer"
+                            className="text-xs hover:bg-surface-2 rounded px-1 cursor-pointer"
                             onClick={() => setSelectedEdge(edge)}
                           >
-                            <span className="text-gray-400">→ </span>
-                            <span className="text-blue-400">{edge.toName}</span>
+                            <span className="text-ink-muted">→ </span>
+                            <span className="text-info">{edge.toName}</span>
                             {edge.argAnnotation && (
-                              <div className="ml-4 mt-1 text-gray-500">
-                                {edge.argAnnotation.args.map(([argNum, location]) => (
-                                  <div key={argNum}>
-                                    <span className="text-white font-mono">r{argNum}</span>
-                                    <span> = </span>
-                                    <span className="text-cyan-400">{location}</span>
-                                  </div>
-                                ))}
+                              <div className="ml-4 mt-1 text-ink-faint">
+                                {edge.argAnnotation.args.map(
+                                  ([argNum, location]) => (
+                                    <div key={argNum}>
+                                      <span className="text-ink font-mono">
+                                        r{argNum}
+                                      </span>
+                                      <span> = </span>
+                                      <span className="text-info">
+                                        {location}
+                                      </span>
+                                    </div>
+                                  ),
+                                )}
                               </div>
                             )}
                           </div>
@@ -251,30 +279,33 @@ export function FunctionCallGraph({
 
       {/* Selected edge details panel */}
       {selectedEdge && (
-        <div className="border-t border-gray-700 bg-gray-900 p-3">
+        <div className="border-t border-line bg-surface p-3">
           <div className="flex items-start justify-between mb-2">
-            <div className="text-sm font-bold text-white">Call Details</div>
-            <button
+            <div className="text-sm font-bold text-ink">Call Details</div>
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={() => setSelectedEdge(null)}
-              className="text-gray-500 hover:text-white text-xs"
             >
               Close
-            </button>
+            </Button>
           </div>
 
           <div className="space-y-2 text-xs">
             <div>
-              <span className="text-gray-500">From:</span>{' '}
-              <span className="text-cyan-400 font-mono">{selectedEdge.fromName}</span>
+              <span className="text-ink-faint">From:</span>{" "}
+              <span className="text-info font-mono">
+                {selectedEdge.fromName}
+              </span>
             </div>
             <div>
-              <span className="text-gray-500">To:</span>{' '}
-              <span className="text-blue-400 font-mono">{selectedEdge.toName}</span>
+              <span className="text-ink-faint">To:</span>{" "}
+              <span className="text-info font-mono">{selectedEdge.toName}</span>
             </div>
             {selectedEdge.callAddress > 0 && (
               <div>
-                <span className="text-gray-500">Call Address:</span>{' '}
-                <span className="text-yellow-400 font-mono">
+                <span className="text-ink-faint">Call Address:</span>{" "}
+                <span className="text-warn font-mono">
                   0x{selectedEdge.callAddress.toString(16).toUpperCase()}
                 </span>
               </div>
@@ -282,13 +313,13 @@ export function FunctionCallGraph({
 
             {selectedEdge.argAnnotation && (
               <div>
-                <div className="text-gray-500 mb-1">Arguments:</div>
-                <div className="ml-2 space-y-1 bg-gray-950 rounded p-2 font-mono">
+                <div className="text-ink-faint mb-1">Arguments:</div>
+                <div className="ml-2 space-y-1 bg-ground rounded p-2 font-mono">
                   {selectedEdge.argAnnotation.args.map(([argNum, location]) => (
                     <div key={argNum}>
-                      <span className="text-white font-bold">r{argNum}</span>
-                      <span className="text-gray-500"> = </span>
-                      <span className="text-cyan-400">{location}</span>
+                      <span className="text-ink font-bold">r{argNum}</span>
+                      <span className="text-ink-faint"> = </span>
+                      <span className="text-info">{location}</span>
                     </div>
                   ))}
                 </div>

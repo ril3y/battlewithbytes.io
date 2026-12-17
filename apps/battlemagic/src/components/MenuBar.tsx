@@ -8,6 +8,15 @@
  */
 
 import React, { useState, useRef, useEffect } from "react";
+import { Check, Circle } from "lucide-react";
+import {
+  Button,
+  Dialog,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  versionDetail,
+} from "@battlewithbytes/ui";
 import { ConnectionState } from "../lib/gdb/types";
 
 interface MenuBarProps {
@@ -67,6 +76,7 @@ export default function MenuBar({
   hasCachedFirmware = false,
 }: MenuBarProps) {
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu when clicking outside
@@ -109,394 +119,304 @@ export default function MenuBar({
     switch (state) {
       case ConnectionState.CONNECTED:
       case ConnectionState.ATTACHED:
-        return "text-green-500";
+        return "text-accent";
       case ConnectionState.CONNECTING:
-        return "text-amber-500";
+        return "text-warn";
       default:
-        return "text-gray-500";
+        return "text-ink-faint";
     }
   };
 
   const getUartStatusColor = () => {
-    return uartConnected ? "text-green-500" : "text-gray-500";
+    return uartConnected ? "text-accent" : "text-ink-faint";
   };
+
+  const trigger = (
+    key: Exclude<MenuKey, null>,
+    label: string,
+    disabled = false,
+  ) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => handleMenuClick(key)}
+      disabled={disabled}
+      aria-haspopup="menu"
+      aria-expanded={openMenu === key}
+      data-menu-trigger={key}
+      className={openMenu === key ? "bg-surface-2 text-ink" : undefined}
+    >
+      {label}
+    </Button>
+  );
+
+  // Focus moves into the menu when it opens; Escape closes it and hands
+  // focus back to the button that opened it.
+  const dropdown = (children: React.ReactNode) => (
+    <Menu
+      focusFirst
+      onClose={() => {
+        const opener = document.querySelector<HTMLElement>(
+          `[data-menu-trigger="${openMenu}"]`,
+        );
+        setOpenMenu(null);
+        opener?.focus();
+      }}
+      className="absolute left-0 top-full z-50 mt-1"
+    >
+      {children}
+    </Menu>
+  );
+
+  const pick = (action?: () => void) => () =>
+    handleMenuItemClick(() => action?.());
+
+  const viewItem = (view: string, label: string) => (
+    <MenuItem
+      onClick={pick(() => onViewToggle?.(view))}
+      icon={
+        activeView === view ? (
+          <Check aria-hidden="true" className="text-accent" />
+        ) : (
+          <span aria-hidden="true" className="size-3.5" />
+        )
+      }
+    >
+      {label}
+    </MenuItem>
+  );
+
+  const panelItem = (
+    panel: "console" | "registers" | "stack" | "memory",
+    label: string,
+  ) => (
+    <MenuItem
+      role="menuitemcheckbox"
+      aria-checked={visiblePanels[panel]}
+      onClick={pick(() => onPanelToggle?.(panel))}
+      icon={
+        visiblePanels[panel] ? (
+          <Check aria-hidden="true" className="text-accent" />
+        ) : (
+          <span aria-hidden="true" className="size-3.5" />
+        )
+      }
+    >
+      {label}
+    </MenuItem>
+  );
+
+  const connectionTitle =
+    gdbState === ConnectionState.DISCONNECTED
+      ? "Connect to GDB"
+      : gdbState === ConnectionState.CONNECTING
+        ? "Connecting to GDB..."
+        : gdbState === ConnectionState.CONNECTED
+          ? "Connected to GDB"
+          : "Attached to target";
 
   return (
     <div
       ref={menuRef}
-      className="bg-gray-900 border-b border-gray-700 flex items-center text-sm font-mono relative z-50 h-12 px-2"
+      className="relative z-50 flex h-11 items-center border-b border-line bg-surface px-2 font-mono text-sm"
     >
-      {/* Title */}
-      <div className="flex items-center mr-2">
-        <span className="text-gray-200 font-semibold text-base">
-          BattleMagic
-        </span>
-      </div>
-
-      {/* Menu Items */}
-      <div className="flex items-center">
+      <div className="flex items-center gap-0.5">
         {/* File Menu */}
         <div className="relative">
-          <button
-            onClick={() => handleMenuClick("file")}
-            className={`px-3 h-12 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors border-0 outline-none ${
-              openMenu === "file" ? "bg-gray-800 text-white" : ""
-            }`}
-          >
-            File
-          </button>
-          {openMenu === "file" && (
-            <div className="absolute top-full left-0 bg-gray-800 border border-gray-700 shadow-lg min-w-[200px] py-1">
-              <button
-                onClick={() => handleMenuItemClick(() => onNewProject?.())}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center"
-              >
-                <span>New Project</span>
-                <span className="text-gray-500 text-xs">Ctrl+N</span>
-              </button>
-              <button
-                onClick={() => {
-                  const input = document.createElement("input");
-                  input.type = "file";
-                  input.accept = ".bmproj";
-                  input.onchange = handleFileInputChange;
-                  input.click();
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center"
-              >
-                <span>Load Project</span>
-                <span className="text-gray-500 text-xs">Ctrl+O</span>
-              </button>
-              <button
-                onClick={() => handleMenuItemClick(() => onSaveProject?.())}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center"
-              >
-                <span>Save Project</span>
-                <span className="text-gray-500 text-xs">Ctrl+S</span>
-              </button>
-              <button
-                onClick={() => handleMenuItemClick(() => onExportProject?.())}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Export Project (.bmproj)
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button
-                onClick={() => handleMenuItemClick(() => onExportDatabase?.())}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Export Analysis (.mdb)
-              </button>
-              <button
-                onClick={() => {
-                  const input = document.createElement("input");
-                  input.type = "file";
-                  input.accept = ".mdb";
-                  input.onchange = (e) => {
-                    const target = e.target as HTMLInputElement;
-                    const file = target.files?.[0];
-                    if (file && onImportDatabase) {
-                      onImportDatabase(file);
-                    }
-                    setOpenMenu(null);
-                  };
-                  input.click();
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Import Analysis (.mdb)
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button
-                onClick={() => handleMenuItemClick(() => onDisconnect?.())}
-                disabled={!isConnected}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Disconnect
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => (window.location.href = "/tools"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Exit to Tools
-              </button>
-            </div>
-          )}
+          {trigger("file", "File")}
+          {openMenu === "file" &&
+            dropdown(
+              <>
+                <MenuItem shortcut="Ctrl+N" onClick={pick(onNewProject)}>
+                  New project
+                </MenuItem>
+                <MenuItem
+                  shortcut="Ctrl+O"
+                  onClick={() => {
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = ".bmproj";
+                    input.onchange = handleFileInputChange;
+                    input.click();
+                  }}
+                >
+                  Load project
+                </MenuItem>
+                <MenuItem shortcut="Ctrl+S" onClick={pick(onSaveProject)}>
+                  Save project
+                </MenuItem>
+                <MenuItem onClick={pick(onExportProject)}>
+                  Export project (.bmproj)
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onClick={pick(onExportDatabase)}>
+                  Export analysis (.mdb)
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = ".mdb";
+                    input.onchange = (e) => {
+                      const target = e.target as HTMLInputElement;
+                      const file = target.files?.[0];
+                      if (file && onImportDatabase) {
+                        onImportDatabase(file);
+                      }
+                      setOpenMenu(null);
+                    };
+                    input.click();
+                  }}
+                >
+                  Import analysis (.mdb)
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onClick={pick(onDisconnect)} disabled={!isConnected}>
+                  Disconnect
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem
+                  onClick={pick(() => {
+                    window.location.href = "/tools";
+                  })}
+                >
+                  Exit to tools
+                </MenuItem>
+              </>,
+            )}
         </div>
 
         {/* View Menu */}
         <div className="relative">
-          <button
-            onClick={() => handleMenuClick("view")}
-            className={`px-3 h-12 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors border-0 outline-none ${
-              openMenu === "view" ? "bg-gray-800 text-white" : ""
-            }`}
-          >
-            View
-          </button>
-          {openMenu === "view" && (
-            <div className="absolute top-full left-0 bg-gray-800 border border-gray-700 shadow-lg min-w-[200px] py-1">
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onViewToggle?.("debugger"))
-                }
-                className={`w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2 ${
-                  activeView === "debugger" ? "text-green-400" : ""
-                }`}
-              >
-                <span>{activeView === "debugger" ? "✓" : " "}</span>
-                <span>Debugger View</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onViewToggle?.("memory"))
-                }
-                className={`w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2 ${
-                  activeView === "memory" ? "text-green-400" : ""
-                }`}
-              >
-                <span>{activeView === "memory" ? "✓" : " "}</span>
-                <span>Memory View</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onViewToggle?.("analysis"))
-                }
-                className={`w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2 ${
-                  activeView === "analysis" ? "text-green-400" : ""
-                }`}
-              >
-                <span>{activeView === "analysis" ? "✓" : " "}</span>
-                <span>Analysis</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onViewToggle?.("vector-table"))
-                }
-                className={`w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2 ${
-                  activeView === "vector-table" ? "text-green-400" : ""
-                }`}
-              >
-                <span>{activeView === "vector-table" ? "✓" : " "}</span>
-                <span>Vector Table</span>
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <div className="px-4 py-1 text-xs text-gray-500">Panels</div>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onPanelToggle?.("console"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2"
-              >
-                <span>{visiblePanels.console ? "☑" : "☐"}</span>
-                <span>Console</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onPanelToggle?.("registers"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2"
-              >
-                <span>{visiblePanels.registers ? "☑" : "☐"}</span>
-                <span>Registers</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onPanelToggle?.("stack"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2"
-              >
-                <span>{visiblePanels.stack ? "☑" : "☐"}</span>
-                <span>Stack</span>
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onPanelToggle?.("memory"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center gap-2"
-              >
-                <span>{visiblePanels.memory ? "☑" : "☐"}</span>
-                <span>Memory</span>
-              </button>
-            </div>
-          )}
+          {trigger("view", "View")}
+          {openMenu === "view" &&
+            dropdown(
+              <>
+                {viewItem("debugger", "Debugger view")}
+                {viewItem("memory", "Memory view")}
+                {viewItem("analysis", "Analysis")}
+                {viewItem("vector-table", "Vector table")}
+                <MenuSeparator />
+                <div className="px-3 py-1 text-[11px] text-ink-faint">
+                  Panels
+                </div>
+                {panelItem("console", "Console")}
+                {panelItem("registers", "Registers")}
+                {panelItem("stack", "Stack")}
+                {panelItem("memory", "Memory")}
+              </>,
+            )}
         </div>
 
         {/* Debug Menu */}
         <div className="relative">
-          <button
-            onClick={() => handleMenuClick("debug")}
-            className={`px-3 h-12 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors border-0 outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
-              openMenu === "debug" ? "bg-gray-800 text-white" : ""
-            }`}
-            disabled={!isAttached}
-          >
-            Debug
-          </button>
-          {openMenu === "debug" && (
-            <div className="absolute top-full left-0 bg-gray-800 border border-gray-700 shadow-lg min-w-[200px] py-1">
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center">
-                <span>Continue</span>
-                <span className="text-gray-500 text-xs">F5</span>
-              </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center">
-                <span>Pause</span>
-                <span className="text-gray-500 text-xs">F6</span>
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center">
-                <span>Step Into</span>
-                <span className="text-gray-500 text-xs">F7</span>
-              </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center">
-                <span>Step Over</span>
-                <span className="text-gray-500 text-xs">F8</span>
-              </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700 flex justify-between items-center">
-                <span>Step Out</span>
-                <span className="text-gray-500 text-xs">F9</span>
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700">
-                Reset
-              </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700">
-                Restart
-              </button>
-            </div>
-          )}
+          {trigger("debug", "Debug", !isAttached)}
+          {openMenu === "debug" &&
+            dropdown(
+              <>
+                {/* Not wired to the debugger yet: the commands are the
+                    buttons in the GDB panel. Listed with their real keys. */}
+                <MenuItem disabled shortcut="F5">
+                  Continue
+                </MenuItem>
+                <MenuItem disabled shortcut="F6">
+                  Pause
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem disabled shortcut="F11">
+                  Step into
+                </MenuItem>
+                <MenuItem disabled shortcut="F10">
+                  Step over
+                </MenuItem>
+                <MenuItem disabled shortcut="Shift+F11">
+                  Step out
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem disabled>Reset</MenuItem>
+                <MenuItem disabled shortcut="Ctrl+Shift+F5">
+                  Restart
+                </MenuItem>
+              </>,
+            )}
         </div>
 
         {/* Tools Menu */}
         <div className="relative">
-          <button
-            onClick={() => handleMenuClick("tools")}
-            className={`px-3 h-12 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors border-0 outline-none ${
-              openMenu === "tools" ? "bg-gray-800 text-white" : ""
-            }`}
-          >
-            Tools
-          </button>
-          {openMenu === "tools" && (
-            <div className="absolute top-full left-0 bg-gray-800 border border-gray-700 shadow-lg min-w-[200px] py-1">
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("flash"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Flash Programmer
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("firmware-dump"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Firmware Dump & Analysis
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("memorymap"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Memory Map Viewer
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("breakpoints"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Breakpoints Manager
-              </button>
-              <button
-                onClick={() => handleMenuItemClick(() => onToolSelect?.("swo"))}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                SWO Viewer
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("analysis"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Binary Analysis
-              </button>
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("xrefs"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Cross-References
-              </button>
-              <button
-                onClick={() => handleMenuItemClick(() => onReAnalyze?.())}
-                disabled={!hasCachedFirmware}
-                className="w-full text-left px-4 py-2 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                title={
-                  hasCachedFirmware
-                    ? "Re-analyze cached firmware (preserves comments and renames)"
-                    : "No cached firmware available"
-                }
-              >
-                Re-analyze Firmware
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button
-                onClick={() =>
-                  handleMenuItemClick(() => onToolSelect?.("chip-settings"))
-                }
-                className="w-full text-left px-4 py-2 hover:bg-gray-700"
-              >
-                Chip Database
-              </button>
-            </div>
-          )}
+          {trigger("tools", "Tools")}
+          {openMenu === "tools" &&
+            dropdown(
+              <>
+                <MenuItem onClick={pick(() => onToolSelect?.("flash"))}>
+                  Flash programmer
+                </MenuItem>
+                <MenuItem onClick={pick(() => onToolSelect?.("firmware-dump"))}>
+                  Firmware dump & analysis
+                </MenuItem>
+                <MenuItem onClick={pick(() => onToolSelect?.("memorymap"))}>
+                  Memory map viewer
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onClick={pick(() => onToolSelect?.("breakpoints"))}>
+                  Breakpoints manager
+                </MenuItem>
+                <MenuItem onClick={pick(() => onToolSelect?.("swo"))}>
+                  SWO viewer
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onClick={pick(() => onToolSelect?.("analysis"))}>
+                  Binary analysis
+                </MenuItem>
+                <MenuItem onClick={pick(() => onToolSelect?.("xrefs"))}>
+                  Cross-references
+                </MenuItem>
+                <MenuItem
+                  onClick={pick(onReAnalyze)}
+                  disabled={!hasCachedFirmware}
+                  title={
+                    hasCachedFirmware
+                      ? "Re-analyze cached firmware (preserves comments and renames)"
+                      : "No cached firmware available"
+                  }
+                >
+                  Re-analyze firmware
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onClick={pick(() => onToolSelect?.("chip-settings"))}>
+                  Chip database
+                </MenuItem>
+              </>,
+            )}
         </div>
 
         {/* Help Menu */}
         <div className="relative">
-          <button
-            onClick={() => handleMenuClick("help")}
-            className={`px-3 h-12 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors border-0 outline-none ${
-              openMenu === "help" ? "bg-gray-800 text-white" : ""
-            }`}
-          >
-            Help
-          </button>
-          {openMenu === "help" && (
-            <div className="absolute top-full left-0 bg-gray-800 border border-gray-700 shadow-lg min-w-[200px] py-1">
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700">
-                Documentation
-              </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700">
-                Keyboard Shortcuts
-              </button>
-              <div className="border-t border-gray-700 my-1" />
-              <button className="w-full text-left px-4 py-2 hover:bg-gray-700">
-                About BattleMagic
-              </button>
-            </div>
-          )}
+          {trigger("help", "Help")}
+          {openMenu === "help" &&
+            dropdown(
+              <>
+                <MenuItem disabled>Documentation</MenuItem>
+                <MenuItem disabled>Keyboard shortcuts</MenuItem>
+                <MenuSeparator />
+                <MenuItem
+                  onClick={pick(() => {
+                    setAboutOpen(true);
+                  })}
+                >
+                  About BattleMagic
+                </MenuItem>
+              </>,
+            )}
         </div>
       </div>
 
-      {/* Spacer - pushes connection controls to the right */}
       <div className="flex-1" />
 
       {/* Connection Controls */}
-      <div className="flex items-center gap-2 border-l border-gray-700 pl-4">
-        {/* GDB Connection */}
-        <button
+      <div className="flex items-center gap-1 border-l border-line pl-3">
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             if (gdbState === ConnectionState.DISCONNECTED) {
               onConnectGdb?.();
@@ -504,25 +424,17 @@ export default function MenuBar({
               onDisconnectGdb?.();
             }
           }}
-          className="flex items-center gap-2 px-3 py-1.5 rounded hover:bg-gray-800 transition-colors"
-          title={
-            gdbState === ConnectionState.DISCONNECTED
-              ? "Connect to GDB"
-              : gdbState === ConnectionState.CONNECTING
-                ? "Connecting to GDB..."
-                : gdbState === ConnectionState.CONNECTED
-                  ? "Connected to GDB"
-                  : "Attached to target"
-          }
+          title={connectionTitle}
         >
-          <span className="text-gray-300 text-xs">GDB</span>
-          <span className={`text-lg leading-none ${getStatusColor(gdbState)}`}>
-            ●
-          </span>
-        </button>
-
-        {/* UART Connection */}
-        <button
+          GDB
+          <Circle
+            aria-hidden="true"
+            className={`fill-current ${getStatusColor(gdbState)}`}
+          />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             if (uartConnected) {
               onDisconnectUart?.();
@@ -530,15 +442,30 @@ export default function MenuBar({
               onConnectUart?.();
             }
           }}
-          className="flex items-center gap-2 px-3 py-1.5 rounded hover:bg-gray-800 transition-colors"
           title={uartConnected ? "UART Connected" : "Connect UART"}
         >
-          <span className="text-gray-300 text-xs">UART</span>
-          <span className={`text-lg leading-none ${getUartStatusColor()}`}>
-            ●
-          </span>
-        </button>
+          UART
+          <Circle
+            aria-hidden="true"
+            className={`fill-current ${getUartStatusColor()}`}
+          />
+        </Button>
       </div>
+
+      <Dialog
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title="About BattleMagic"
+        size="sm"
+        footer={<Button onClick={() => setAboutOpen(false)}>Close</Button>}
+      >
+        <p className="text-sm text-ink-muted">
+          Firmware analysis, disassembly and GDB debugging in the browser.
+        </p>
+        <p className="mt-3 font-mono text-xs text-ink-faint">
+          {versionDetail()}
+        </p>
+      </Dialog>
     </div>
   );
 }

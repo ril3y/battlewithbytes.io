@@ -8,6 +8,8 @@
  */
 
 import React, { useState, useCallback, useEffect, useRef } from "react";
+import { Maximize2, RefreshCw } from "lucide-react";
+import { IconButton } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 import RegistersPanel, { RegisterValue } from "./RegistersPanel";
 import MemoryPanel from "./MemoryPanel";
@@ -231,34 +233,62 @@ export default function DebuggerView({
     panelKey: MaximizedPanel;
     onRefresh?: () => void;
   }) => (
-    <div className="flex items-center justify-between bg-gray-900 border-b border-gray-700 px-3 py-1.5">
-      <h3 className="text-xs font-mono text-green-400 font-bold">{title}</h3>
+    <div className="flex items-center justify-between bg-surface border-b border-line px-3 py-1.5">
+      <h3 className="text-xs font-mono text-accent font-bold">{title}</h3>
       <div className="flex items-center gap-2">
         {onRefresh && (
-          <button
+          <IconButton
+            size="xs"
+            label="Refresh"
             onClick={onRefresh}
             disabled={!isConnected}
-            className="text-xs px-2 py-0.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Refresh"
           >
-            ⟳
-          </button>
+            <RefreshCw aria-hidden="true" />
+          </IconButton>
         )}
-        <button
+        <IconButton
+          size="xs"
+          label="Maximize"
           onClick={() => toggleMaximize(panelKey)}
-          className="text-xs px-2 py-0.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded"
-          title="Maximize"
         >
-          ⛶
-        </button>
+          <Maximize2 aria-hidden="true" />
+        </IconButton>
       </div>
+    </div>
+  );
+
+  // Stack / Functions tab strip
+  const StackTabs = () => (
+    <div className="flex border-b border-line bg-surface" role="tablist">
+      {(
+        [
+          ["stack", "Stack"],
+          ["functions", "Functions"],
+        ] as const
+      ).map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          data-ui="button"
+          role="tab"
+          aria-selected={stackPanelTab === key}
+          onClick={() => setStackPanelTab(key)}
+          className={`px-4 py-2 text-xs font-mono transition-colors border-b-2 ${
+            stackPanelTab === key
+              ? "bg-ground text-accent border-accent"
+              : "text-ink-muted border-transparent hover:text-ink"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 
   // Divider component
   const HorizontalDivider = ({ onMouseDown }: { onMouseDown: () => void }) => (
     <div
-      className="h-1 w-full bg-gray-700 hover:bg-green-500 cursor-row-resize transition-colors flex-shrink-0"
+      className="h-1 w-full bg-surface-3 hover:bg-accent cursor-row-resize transition-colors flex-shrink-0"
       onMouseDown={onMouseDown}
       role="separator"
       aria-orientation="horizontal"
@@ -267,7 +297,7 @@ export default function DebuggerView({
 
   const VerticalDivider = ({ onMouseDown }: { onMouseDown: () => void }) => (
     <div
-      className="w-1 h-full bg-gray-700 hover:bg-green-500 cursor-col-resize transition-colors flex-shrink-0"
+      className="w-1 h-full bg-surface-3 hover:bg-accent cursor-col-resize transition-colors flex-shrink-0"
       onMouseDown={onMouseDown}
       role="separator"
       aria-orientation="vertical"
@@ -277,7 +307,7 @@ export default function DebuggerView({
   // If a panel is maximized, show only that panel
   if (maximizedPanel) {
     return (
-      <div className="flex flex-col h-full bg-gray-950">
+      <div className="flex flex-col h-full bg-ground">
         <PanelHeader
           title={maximizedPanel.toUpperCase()}
           panelKey={maximizedPanel}
@@ -316,28 +346,7 @@ export default function DebuggerView({
           {maximizedPanel === "stack" && visiblePanels.stack && (
             <div className="flex flex-col h-full">
               {/* Tabs */}
-              <div className="flex border-b border-gray-700 bg-gray-900">
-                <button
-                  onClick={() => setStackPanelTab("stack")}
-                  className={`px-4 py-2 text-xs font-mono transition-colors ${
-                    stackPanelTab === "stack"
-                      ? "bg-gray-950 text-green-400 border-b-2 border-green-400"
-                      : "text-gray-400 hover:text-gray-300"
-                  }`}
-                >
-                  STACK
-                </button>
-                <button
-                  onClick={() => setStackPanelTab("functions")}
-                  className={`px-4 py-2 text-xs font-mono transition-colors ${
-                    stackPanelTab === "functions"
-                      ? "bg-gray-950 text-green-400 border-b-2 border-green-400"
-                      : "text-gray-400 hover:text-gray-300"
-                  }`}
-                >
-                  FUNCTIONS
-                </button>
-              </div>
+              <StackTabs />
               {/* Tab Content */}
               <div className="flex-1 overflow-hidden">
                 {stackPanelTab === "stack" && (
@@ -369,7 +378,7 @@ export default function DebuggerView({
 
   // Default multi-panel layout with resizable dividers
   return (
-    <div ref={containerRef} className="flex flex-col h-full bg-gray-950">
+    <div ref={containerRef} className="flex flex-col h-full bg-ground">
       {/* Top Row: Disassembly | Registers */}
       <div className="flex" style={{ height: `${horizontalSplit}%` }}>
         {/* Disassembly Panel */}
@@ -451,28 +460,7 @@ export default function DebuggerView({
                 }
               />
               {/* Tabs */}
-              <div className="flex border-b border-gray-700 bg-gray-900">
-                <button
-                  onClick={() => setStackPanelTab("stack")}
-                  className={`px-4 py-2 text-xs font-mono transition-colors ${
-                    stackPanelTab === "stack"
-                      ? "bg-gray-950 text-green-400 border-b-2 border-green-400"
-                      : "text-gray-400 hover:text-gray-300"
-                  }`}
-                >
-                  STACK
-                </button>
-                <button
-                  onClick={() => setStackPanelTab("functions")}
-                  className={`px-4 py-2 text-xs font-mono transition-colors ${
-                    stackPanelTab === "functions"
-                      ? "bg-gray-950 text-green-400 border-b-2 border-green-400"
-                      : "text-gray-400 hover:text-gray-300"
-                  }`}
-                >
-                  FUNCTIONS
-                </button>
-              </div>
+              <StackTabs />
               {/* Tab Content */}
               <div className="flex-1 overflow-hidden">
                 {stackPanelTab === "stack" && (

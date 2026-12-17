@@ -106,6 +106,8 @@ export interface ConnectionPanelProps {
   onClear: () => void;
   onDownloadLog: () => void;
   logo?: string;
+  /** Inside another page: no link back to the site's tools. */
+  embedded?: boolean;
 }
 
 export interface ConfigurationPanelProps {
@@ -136,7 +138,8 @@ export interface StatusBarProps {
   onViewModeToggle: () => void;
   rxActive?: boolean;
   txActive?: boolean;
-  isStandalone?: boolean;
+  /** Inside another page: no link to the site. */
+  embedded?: boolean;
   autoScroll?: boolean;
   onAutoScrollToggle?: () => void;
 }

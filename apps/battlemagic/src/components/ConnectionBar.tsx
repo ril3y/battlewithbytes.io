@@ -8,6 +8,8 @@
  */
 
 import React from "react";
+import { Pause, Play, RotateCcw, StepForward } from "lucide-react";
+import { Button, Select } from "@battlewithbytes/ui";
 import { ConnectionState, BmpVersion } from "../lib/gdb/types";
 import { versionManager } from "../lib/version/VersionManager";
 
@@ -85,63 +87,64 @@ export default function ConnectionBar({
     const display = versionManager.getDisplayVersion();
 
     const colorClasses = {
-      green: "bg-green-600/20 border-green-500/50 text-green-300",
-      yellow: "bg-yellow-600/20 border-yellow-500/50 text-yellow-300",
-      red: "bg-red-600/20 border-red-500/50 text-red-300",
+      green: "bg-accent/10 border-accent/40 text-accent",
+      yellow: "bg-warn/10 border-warn/40 text-warn",
+      red: "bg-danger/10 border-danger/40 text-danger",
     };
 
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs font-mono text-gray-400">BMP:</span>
+        <span className="text-xs font-mono text-ink-muted">BMP:</span>
         <span
-          className={`px-2 py-0.5 text-xs rounded border ${colorClasses[color]}`}
+          className={`px-2 py-0.5 text-xs font-mono rounded-control border ${colorClasses[color]}`}
         >
           {display}
         </span>
         {color !== "green" && onCheckVersion && (
-          <button
-            onClick={onCheckVersion}
-            className="text-xs text-blue-400 hover:text-blue-300 underline"
-          >
+          <Button variant="ghost" size="xs" onClick={onCheckVersion}>
             Check
-          </button>
+          </Button>
         )}
       </div>
     );
   };
 
+  const sep = <span aria-hidden="true" className="h-4 w-px bg-line" />;
+
   return (
-    <div className="bg-gray-900 border-b border-gray-700 p-3 flex items-center justify-between flex-shrink-0">
+    <div className="bg-surface border-b border-line p-3 flex items-center justify-between flex-shrink-0">
       {/* Connection Controls */}
       <div className="flex items-center gap-4">
         {/* GDB Connection */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-gray-400">GDB:</span>
-          <div className="flex items-center gap-1">
+          <span className="text-xs font-mono text-ink-muted">GDB:</span>
+          <div className="flex items-center gap-1.5">
             <span
               className={`w-2 h-2 rounded-full ${
                 gdbState === ConnectionState.CONNECTED
-                  ? "bg-green-400"
+                  ? "bg-accent"
                   : gdbState === ConnectionState.ATTACHED
-                    ? "bg-blue-400"
+                    ? "bg-info"
                     : gdbState === ConnectionState.CONNECTING
-                      ? "bg-yellow-400 animate-pulse"
+                      ? // Pulses because something is in progress.
+                        "bg-warn motion-safe:animate-pulse"
                       : gdbState === ConnectionState.ERROR
-                        ? "bg-red-400"
-                        : "bg-gray-600"
+                        ? "bg-danger"
+                        : "bg-line-strong"
               }`}
               title={gdbState}
             />
-            <button
+            <Button
+              size="sm"
+              variant={
+                gdbConnected
+                  ? "danger"
+                  : hasStoredGdbPort
+                    ? "secondary"
+                    : "outline"
+              }
               onClick={gdbConnected ? onDisconnectGdb : onConnectGdb}
               disabled={isConnecting}
-              className={`px-3 py-1 text-xs rounded border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                gdbConnected
-                  ? "bg-red-600/20 border-red-500/50 text-red-300 hover:bg-red-600/30"
-                  : hasStoredGdbPort
-                    ? "bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30"
-                    : "bg-green-600/20 border-green-500/50 text-green-300 hover:bg-green-600/30"
-              }`}
               title={
                 hasStoredGdbPort
                   ? "Quick connect to last used port (hold Shift to select new port)"
@@ -153,32 +156,33 @@ export default function ConnectionBar({
                 : gdbConnected
                   ? "Disconnect"
                   : hasStoredGdbPort
-                    ? "Quick Connect"
+                    ? "Quick connect"
                     : "Connect"}
-            </button>
+            </Button>
           </div>
         </div>
 
-        <span className="text-gray-600">|</span>
+        {sep}
 
         {/* UART Connection */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-gray-400">UART:</span>
-          <div className="flex items-center gap-1">
+          <span className="text-xs font-mono text-ink-muted">UART:</span>
+          <div className="flex items-center gap-1.5">
             <span
               className={`w-2 h-2 rounded-full ${
-                uartConnected ? "bg-green-400" : "bg-gray-600"
+                uartConnected ? "bg-accent" : "bg-line-strong"
               }`}
             />
-            <button
-              onClick={uartConnected ? onDisconnectUart : onConnectUart}
-              className={`px-3 py-1 text-xs rounded border transition-colors ${
+            <Button
+              size="sm"
+              variant={
                 uartConnected
-                  ? "bg-red-600/20 border-red-500/50 text-red-300 hover:bg-red-600/30"
+                  ? "danger"
                   : hasStoredUartPort
-                    ? "bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30"
-                    : "bg-green-600/20 border-green-500/50 text-green-300 hover:bg-green-600/30"
-              }`}
+                    ? "secondary"
+                    : "outline"
+              }
+              onClick={uartConnected ? onDisconnectUart : onConnectUart}
               title={
                 hasStoredUartPort
                   ? "Quick connect to last used port"
@@ -188,48 +192,51 @@ export default function ConnectionBar({
               {uartConnected
                 ? "Disconnect"
                 : hasStoredUartPort
-                  ? "Quick Connect"
+                  ? "Quick connect"
                   : "Connect"}
-            </button>
+            </Button>
           </div>
         </div>
 
-        <span className="text-gray-600">|</span>
+        {sep}
 
         {/* Baudrate Selector */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-gray-400">Baud:</span>
-          <select
+          <span className="text-xs font-mono text-ink-muted">Baud:</span>
+          <Select
+            controlSize="sm"
+            aria-label="Baud rate"
+            wrapperClassName="w-auto"
             value={baudRate}
             onChange={(e) => onBaudRateChange(Number(e.target.value))}
-            className="px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-green-500"
           >
             {BAUD_RATES.map((rate) => (
               <option key={rate} value={rate}>
                 {rate.toLocaleString()} {rate === 230400 ? "(USB CDC)" : ""}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {/* Clear Saved Ports Button */}
         {(hasStoredGdbPort || hasStoredUartPort) && onClearSavedPorts && (
           <>
-            <span className="text-gray-600">|</span>
-            <button
+            {sep}
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={onClearSavedPorts}
-              className="px-2 py-1 text-xs rounded border bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700 transition-colors"
               title="Clear saved port connections"
             >
-              Clear Saved
-            </button>
+              Clear saved
+            </Button>
           </>
         )}
 
         {/* Version Badge */}
         {gdbConnected && (
           <>
-            <span className="text-gray-600">|</span>
+            {sep}
             {getVersionBadge()}
           </>
         )}
@@ -237,48 +244,53 @@ export default function ConnectionBar({
         {/* Scan Targets Button */}
         {gdbConnected && !targetAttached && (
           <>
-            <span className="text-gray-600">|</span>
-            <button
-              onClick={onScanTargets}
-              className="px-3 py-1 text-xs rounded border bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30 transition-colors"
-            >
-              Scan Targets
-            </button>
+            {sep}
+            <Button size="sm" variant="outline" onClick={onScanTargets}>
+              Scan targets
+            </Button>
           </>
         )}
       </div>
 
       {/* Target Control Buttons */}
       {targetAttached && (
-        <div className="flex items-center gap-2">
-          <button
+        <div className="flex items-center gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
             onClick={onHalt}
-            className="px-3 py-1 text-xs rounded border bg-yellow-600/20 border-yellow-500/50 text-yellow-300 hover:bg-yellow-600/30 transition-colors font-mono"
+            icon={<Pause aria-hidden="true" />}
             title="Halt target execution (Ctrl+C)"
           >
-            ⏸ Halt
-          </button>
-          <button
+            Halt
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
             onClick={onRun}
-            className="px-3 py-1 text-xs rounded border bg-green-600/20 border-green-500/50 text-green-300 hover:bg-green-600/30 transition-colors font-mono"
+            icon={<Play aria-hidden="true" />}
             title="Resume target execution"
           >
-            ▶ Run
-          </button>
-          <button
+            Run
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
             onClick={onStep}
-            className="px-3 py-1 text-xs rounded border bg-blue-600/20 border-blue-500/50 text-blue-300 hover:bg-blue-600/30 transition-colors font-mono"
+            icon={<StepForward aria-hidden="true" />}
             title="Step one instruction"
           >
-            ⏭ Step
-          </button>
-          <button
+            Step
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
             onClick={onReset}
-            className="px-3 py-1 text-xs rounded border bg-red-600/20 border-red-500/50 text-red-300 hover:bg-red-600/30 transition-colors font-mono"
+            icon={<RotateCcw aria-hidden="true" />}
             title="Reset target device"
           >
-            ↻ Reset
-          </button>
+            Reset
+          </Button>
         </div>
       )}
     </div>

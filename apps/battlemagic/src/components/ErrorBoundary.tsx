@@ -6,6 +6,8 @@
  */
 
 import React, { Component, ReactNode, ErrorInfo } from "react";
+import { TriangleAlert } from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -153,44 +155,32 @@ export class ErrorBoundary extends Component<
         <div
           className={`error-boundary-fallback ${isolate ? "isolated" : "full"}`}
         >
-          <div className="bg-red-900 border border-red-500 rounded-lg p-4 m-4">
+          <div className="bg-danger/10 border border-danger/50 rounded-panel p-4 m-4">
             <div className="flex items-start gap-3">
-              <svg
-                className="w-6 h-6 text-red-400 mt-0.5 flex-shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                />
-              </svg>
+              <TriangleAlert
+                aria-hidden="true"
+                className="mt-0.5 size-6 shrink-0 text-danger"
+              />
               <div className="flex-1">
-                <h3 className="text-red-400 font-bold mb-1">
+                <h3 className="text-danger font-bold mb-1">
                   {componentName
                     ? `Error in ${componentName}`
                     : "Component Error"}
                 </h3>
-                <p className="text-red-300 text-sm mb-2">{error.message}</p>
-                <details className="text-xs text-red-200 mb-3">
-                  <summary className="cursor-pointer hover:text-red-100">
-                    Technical Details
+                <p className="text-ink-muted text-sm mb-2">{error.message}</p>
+                <details className="text-xs text-ink-muted mb-3">
+                  <summary className="cursor-pointer hover:text-ink">
+                    Technical details
                   </summary>
                   <pre className="mt-2 p-2 bg-black/30 rounded overflow-auto max-h-40">
                     {error.stack}
                   </pre>
                 </details>
-                <button
-                  onClick={this.resetError}
-                  className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-sm rounded transition-colors"
-                >
-                  Try Again
-                </button>
+                <Button size="sm" variant="danger" onClick={this.resetError}>
+                  Try again
+                </Button>
                 {this.state.errorCount > 1 && (
-                  <span className="ml-2 text-xs text-red-300">
+                  <span className="ml-2 text-xs text-ink-muted">
                     (Error count: {this.state.errorCount})
                   </span>
                 )}

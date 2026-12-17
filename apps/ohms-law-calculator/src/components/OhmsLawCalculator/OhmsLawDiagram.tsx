@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Panel } from "@battlewithbytes/ui";
 import type { OhmsLawValues } from "@/types/tools";
 import {
   parseFieldValue,
@@ -74,8 +75,8 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
     property: "voltage" | "current" | "resistance" | "power",
   ) => {
     return calculatedProperty === property
-      ? "#00ff9d" // Highlight calculated property
-      : "#ffffff"; // Normal color for other properties
+      ? "var(--color-accent)" // Highlight calculated property
+      : "var(--color-ink)"; // Normal color for other properties
   };
 
   // Format display values with appropriate units
@@ -85,12 +86,8 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
   const powerDisplay = formatDisplayValue(values.power, "power");
 
   return (
-    <div className="ohms-law-diagram">
-      <div className="bg-black/30 border border-gray-800 rounded-lg p-6 mb-6">
-        <div className="text-sm text-[#00ff9d] font-mono mb-4">
-          OHM&apos;S LAW DIAGRAM
-        </div>
-
+    <Panel title="Diagram" bodyClassName="p-5">
+      <div>
         <div className="w-full max-w-md mx-auto">
           <svg viewBox="0 0 400 400" className="w-full h-auto">
             {/* Circle */}
@@ -99,7 +96,7 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
               cy="200"
               r="150"
               fill="none"
-              stroke="#333"
+              stroke="var(--color-line-strong)"
               strokeWidth="1"
             />
 
@@ -109,7 +106,7 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
               y1="200"
               x2="350"
               y2="200"
-              stroke="#333"
+              stroke="var(--color-line-strong)"
               strokeWidth="1"
             />
             <line
@@ -117,18 +114,24 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
               y1="50"
               x2="200"
               y2="350"
-              stroke="#333"
+              stroke="var(--color-line-strong)"
               strokeWidth="1"
             />
 
             {/* Voltage (Top) */}
             <g>
-              <circle cx="200" cy="80" r="30" fill="#111" stroke="#444" />
+              <circle
+                cx="200"
+                cy="80"
+                r="30"
+                fill="var(--color-surface-2)"
+                stroke="var(--color-line-strong)"
+              />
               <text
                 x="200"
                 y="85"
                 textAnchor="middle"
-                fill="#888"
+                fill="var(--color-ink-faint)"
                 fontSize="14"
               >
                 V
@@ -148,12 +151,18 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
 
             {/* Current (Left) */}
             <g>
-              <circle cx="80" cy="200" r="30" fill="#111" stroke="#444" />
+              <circle
+                cx="80"
+                cy="200"
+                r="30"
+                fill="var(--color-surface-2)"
+                stroke="var(--color-line-strong)"
+              />
               <text
                 x="80"
                 y="205"
                 textAnchor="middle"
-                fill="#888"
+                fill="var(--color-ink-faint)"
                 fontSize="14"
               >
                 I
@@ -173,12 +182,18 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
 
             {/* Resistance (Right) */}
             <g>
-              <circle cx="320" cy="200" r="30" fill="#111" stroke="#444" />
+              <circle
+                cx="320"
+                cy="200"
+                r="30"
+                fill="var(--color-surface-2)"
+                stroke="var(--color-line-strong)"
+              />
               <text
                 x="320"
                 y="205"
                 textAnchor="middle"
-                fill="#888"
+                fill="var(--color-ink-faint)"
                 fontSize="14"
               >
                 R
@@ -198,12 +213,18 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
 
             {/* Power (Bottom) */}
             <g>
-              <circle cx="200" cy="320" r="30" fill="#111" stroke="#444" />
+              <circle
+                cx="200"
+                cy="320"
+                r="30"
+                fill="var(--color-surface-2)"
+                stroke="var(--color-line-strong)"
+              />
               <text
                 x="200"
                 y="325"
                 textAnchor="middle"
-                fill="#888"
+                fill="var(--color-ink-faint)"
                 fontSize="14"
               >
                 P
@@ -228,14 +249,14 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
                 y="170"
                 width="100"
                 height="60"
-                fill="#111"
-                stroke="#333"
+                fill="var(--color-surface-2)"
+                stroke="var(--color-line-strong)"
               />
               <text
                 x="200"
                 y="190"
                 textAnchor="middle"
-                fill="#00ff9d"
+                fill="var(--color-accent)"
                 fontSize="10"
               >
                 V = I × R
@@ -244,7 +265,7 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
                 x="200"
                 y="205"
                 textAnchor="middle"
-                fill="#00ff9d"
+                fill="var(--color-accent)"
                 fontSize="10"
               >
                 I = V ÷ R
@@ -253,7 +274,7 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
                 x="200"
                 y="220"
                 textAnchor="middle"
-                fill="#00ff9d"
+                fill="var(--color-accent)"
                 fontSize="10"
               >
                 P = V × I
@@ -262,7 +283,7 @@ const OhmsLawDiagram: React.FC<OhmsLawDiagramProps> = ({
           </svg>
         </div>
       </div>
-    </div>
+    </Panel>
   );
 };
 

@@ -29,7 +29,11 @@ import { WasmPackageManager } from "./WasmPackageManager";
 import { isBinaryContent } from "./HexViewer";
 
 // Compiler/linker
-import { executeClang, getCompilerArchForPlatform, type CompilerArch } from "../lib/compiler/EmscriptenClangLoader";
+import {
+  executeClang,
+  getCompilerArchForPlatform,
+  type CompilerArch,
+} from "../lib/compiler/EmscriptenClangLoader";
 import { executeLld } from "../lib/compiler/EmscriptenLldLoader";
 import { getLibraryManager } from "../lib/library";
 
@@ -160,7 +164,7 @@ function BattleForgeIDEContent() {
         addFile(headerPath, content, false);
       }
     },
-    [addFile]
+    [addFile],
   );
 
   const {
@@ -185,7 +189,7 @@ function BattleForgeIDEContent() {
     async (platform: SelectedPlatform | null) => {
       await platformSelect(platform, compilerReady);
     },
-    [platformSelect, compilerReady]
+    [platformSelect, compilerReady],
   );
 
   // Initialize from project when it loads
@@ -238,13 +242,10 @@ function BattleForgeIDEContent() {
         : "none";
       const boardInfo = platform?.boardId || "generic";
 
-      log(
-        `Project "${currentProject.metadata.name}" loaded`,
-        "success"
-      );
+      log(`Project "${currentProject.metadata.name}" loaded`, "success");
       log(
         `  Platform: ${platformInfo} | Board: ${boardInfo} | Arch: ${platform?.architecture || "unknown"}`,
-        "info"
+        "info",
       );
 
       // Trigger auto-load of compiler if project has platform
@@ -317,12 +318,12 @@ function BattleForgeIDEContent() {
           }
           log(
             `Loaded ${libraryFiles.size} files for ${projectLibraries.length} project libraries`,
-            "info"
+            "info",
           );
           if (configTemplatesCopied > 0) {
             log(
               `Copied ${configTemplatesCopied} config template(s) to /src`,
-              "info"
+              "info",
             );
           }
         }
@@ -344,9 +345,10 @@ function BattleForgeIDEContent() {
       const prevFileData = getFile(prevFile);
       // Only save if the file is editable (user files, not headers)
       if (prevFileData?.editable) {
-        const prevContent = typeof prevFileData.content === "string"
-          ? prevFileData.content
-          : new TextDecoder().decode(prevFileData.content);
+        const prevContent =
+          typeof prevFileData.content === "string"
+            ? prevFileData.content
+            : new TextDecoder().decode(prevFileData.content);
         // Only update if content actually changed
         if (editorContentRef.current !== prevContent) {
           updateFile(prevFile, editorContentRef.current);
@@ -389,7 +391,7 @@ function BattleForgeIDEContent() {
         setEditorContent(textContent);
       }
     },
-    []
+    [],
   );
 
   // Get files for intellisense
@@ -429,7 +431,7 @@ function BattleForgeIDEContent() {
       const startupFile = await platformManager.loadStartupFile(
         selectedPlatform.platformId,
         selectedPlatform.family.id,
-        selectedPlatform.device.id
+        selectedPlatform.device.id,
       );
       if (startupFile) {
         log(`Loaded startup file from platform sources`, "info");
@@ -452,7 +454,7 @@ function BattleForgeIDEContent() {
       const systemFile = await platformManager.loadSystemFile(
         selectedPlatform.platformId,
         selectedPlatform.family.id,
-        selectedPlatform.device.id
+        selectedPlatform.device.id,
       );
       if (systemFile) {
         log(`Loaded system file from platform sources`, "info");
@@ -481,7 +483,7 @@ function BattleForgeIDEContent() {
         selectedPlatform.platformId,
         family.id,
         device.linkerScript || "",
-        device.id
+        device.id,
       );
       log(`Loaded linker script for ${device.name}`, "info");
       return linkerScript;
@@ -510,9 +512,10 @@ function BattleForgeIDEContent() {
     if (state.activeFile && editorContentRef.current) {
       const currentFile = getFile(state.activeFile);
       if (currentFile?.editable) {
-        const currentContent = typeof currentFile.content === "string"
-          ? currentFile.content
-          : new TextDecoder().decode(currentFile.content);
+        const currentContent =
+          typeof currentFile.content === "string"
+            ? currentFile.content
+            : new TextDecoder().decode(currentFile.content);
         if (editorContentRef.current !== currentContent) {
           updateFile(state.activeFile, editorContentRef.current);
           log(`Auto-saved ${state.activeFile}`, "info");
@@ -526,7 +529,7 @@ function BattleForgeIDEContent() {
         "-mcpu=cortex-m3",
         "-mthumb",
         "-nostdlib",
-        "-nostdinc",  // Don't search Clang's built-in include paths (not available in WASM)
+        "-nostdinc", // Don't search Clang's built-in include paths (not available in WASM)
         "-ffreestanding",
       ];
 
@@ -543,12 +546,17 @@ function BattleForgeIDEContent() {
 
       // For Arduino projects, remove -nostdinc to allow Clang's built-in headers (stdint.h, etc.)
       if (isArduino) {
-        platformFlags = platformFlags.filter(flag => flag !== "-nostdinc");
+        platformFlags = platformFlags.filter((flag) => flag !== "-nostdinc");
         // Suppress C++17 register keyword warnings from STM32 HAL driver files
         // Suppress macro redefined warnings (cached framework config may have __GNUC__ defines)
         // Override NULL to 0 for C++ (Clang's built-in stddef.h defines NULL as (void*)0 which doesn't
         // implicitly convert to other pointer types in C++, unlike literal 0 which is a null pointer constant)
-        platformFlags = [...platformFlags, "-Wno-register", "-Wno-macro-redefined", "-DNULL=0"];
+        platformFlags = [
+          ...platformFlags,
+          "-Wno-register",
+          "-Wno-macro-redefined",
+          "-DNULL=0",
+        ];
       }
 
       const archName = selectedPlatform?.family.architecture || "cortex-m3";
@@ -822,7 +830,11 @@ namespace __cxxabiv1 {
         }
 
         // Detect source files by extension
-        if (path.endsWith(".c") || path.endsWith(".cpp") || path.endsWith(".cc")) {
+        if (
+          path.endsWith(".c") ||
+          path.endsWith(".cpp") ||
+          path.endsWith(".cc")
+        ) {
           userSourceFiles.push(path);
         } else if (path.endsWith(".ino")) {
           inoFiles.push(path);
@@ -831,7 +843,8 @@ namespace __cxxabiv1 {
 
       // Arduino preprocessing: convert .ino files to .cpp
       if (isArduino && inoFiles.length > 0) {
-        const { ArduinoPreprocessor } = await import("../lib/compiler/ArduinoPreprocessor");
+        const { ArduinoPreprocessor } =
+          await import("../lib/compiler/ArduinoPreprocessor");
         const preprocessor = new ArduinoPreprocessor();
 
         // Collect .ino file contents
@@ -839,9 +852,10 @@ namespace __cxxabiv1 {
         for (const inoPath of inoFiles) {
           const fileName = inoPath.substring(inoPath.lastIndexOf("/") + 1);
           const fileData = vfsFiles[inoPath];
-          const content = typeof fileData === "string"
-            ? fileData
-            : new TextDecoder().decode(fileData as Uint8Array);
+          const content =
+            typeof fileData === "string"
+              ? fileData
+              : new TextDecoder().decode(fileData as Uint8Array);
           inoContents.set(fileName, content);
         }
 
@@ -855,7 +869,10 @@ namespace __cxxabiv1 {
         userSourceFiles.push("/build/sketch.cpp", "/build/main.cpp");
 
         // Log preprocessing results
-        log(`Preprocessed ${inoFiles.length} .ino file(s) to sketch.cpp + main.cpp`, "info");
+        log(
+          `Preprocessed ${inoFiles.length} .ino file(s) to sketch.cpp + main.cpp`,
+          "info",
+        );
         if (result.warnings.length > 0) {
           for (const warning of result.warnings) {
             log(`Arduino warning: ${warning}`, "warning");
@@ -887,7 +904,10 @@ namespace __cxxabiv1 {
         // Always add CRT stubs for -nostdlib builds
         platformSourceFiles.push("/crt_stubs.c");
       } else {
-        log("Arduino project: using Arduino core instead of platform startup files", "info");
+        log(
+          "Arduino project: using Arduino core instead of platform startup files",
+          "info",
+        );
         // Arduino still needs CRT and C++ ABI stubs for some symbols
         platformSourceFiles.push("/crt_stubs.c");
         platformSourceFiles.push("/cxxabi_stubs.cpp");
@@ -899,10 +919,15 @@ namespace __cxxabiv1 {
         const { platformId, familyId, deviceId } = currentProject.platform;
 
         try {
-          const { frameworkManager } = await import("../lib/framework/FrameworkManager");
+          const { frameworkManager } =
+            await import("../lib/framework/FrameworkManager");
 
           // Try to load Arduino framework definition
-          const framework = await frameworkManager.loadFramework("arduino", platformId, familyId);
+          const framework = await frameworkManager.loadFramework(
+            "arduino",
+            platformId,
+            familyId,
+          );
 
           if (framework && framework.coreUrl && framework.coreChecksum) {
             log("Loading Arduino core files...", "info");
@@ -914,7 +939,7 @@ namespace __cxxabiv1 {
               familyId,
               (progress) => {
                 log(`Arduino core: ${progress.message}`, "info");
-              }
+              },
             );
 
             // Add core files to VFS
@@ -937,18 +962,29 @@ namespace __cxxabiv1 {
               // - system/Drivers/.../Src/ - HAL/LL driver sources (included by SrcWrapper/src/HAL/*.c)
               // - system/STM32F1xx/ - system init sources (included by SrcWrapper/src/stm32/system_stm32yyxx.c)
               const isSystemSource = corePath.includes("/system/");
-              if ((corePath.endsWith(".c") || corePath.endsWith(".cpp") || corePath.endsWith(".cc")) && !isSystemSource) {
+              if (
+                (corePath.endsWith(".c") ||
+                  corePath.endsWith(".cpp") ||
+                  corePath.endsWith(".cc")) &&
+                !isSystemSource
+              ) {
                 arduinoCoreSourceFiles.push(vfsPath);
               }
             }
 
-            log(`Loaded ${coreFiles.size} Arduino core files (${arduinoCoreSourceFiles.length} source files)`, "info");
+            log(
+              `Loaded ${coreFiles.size} Arduino core files (${arduinoCoreSourceFiles.length} source files)`,
+              "info",
+            );
 
             // Add Arduino include paths (from framework definition)
             if (framework.includePaths) {
               for (const path of framework.includePaths) {
                 // Replace ${DEVICE} with actual device ID
-                const resolvedPath = path.replace("${DEVICE}", deviceId.toUpperCase());
+                const resolvedPath = path.replace(
+                  "${DEVICE}",
+                  deviceId.toUpperCase(),
+                );
                 includePaths.push(`-I/framework/arduino${resolvedPath}`);
               }
             }
@@ -956,54 +992,47 @@ namespace __cxxabiv1 {
             // Ensure SrcWrapper inc directory is included (for clock.h, dwt.h)
             // This is a fallback until arduino.json is updated on GitHub
             if (
-              !includePaths.some((p) =>
-                p.includes("/libraries/SrcWrapper/inc")
-              )
+              !includePaths.some((p) => p.includes("/libraries/SrcWrapper/inc"))
             ) {
-              includePaths.push("-I/framework/arduino/libraries/SrcWrapper/inc");
+              includePaths.push(
+                "-I/framework/arduino/libraries/SrcWrapper/inc",
+              );
             }
 
             // Ensure system/STM32F1xx is included (for stm32f1xx_hal_conf.h)
-            if (
-              !includePaths.some((p) =>
-                p.includes("/system/STM32F1xx")
-              )
-            ) {
+            if (!includePaths.some((p) => p.includes("/system/STM32F1xx"))) {
               includePaths.push("-I/framework/arduino/system/STM32F1xx");
             }
 
             // Ensure HAL source directory is included (SrcWrapper uses #include "stm32f1xx_hal.c")
             if (
-              !includePaths.some((p) =>
-                p.includes("STM32F1xx_HAL_Driver/Src")
-              )
+              !includePaths.some((p) => p.includes("STM32F1xx_HAL_Driver/Src"))
             ) {
-              includePaths.push("-I/framework/arduino/system/Drivers/STM32F1xx_HAL_Driver/Src");
+              includePaths.push(
+                "-I/framework/arduino/system/Drivers/STM32F1xx_HAL_Driver/Src",
+              );
             }
 
             // Ensure SrcWrapper/inc/LL directory is included (lock_resource.h includes stm32yyxx_ll_hsem.h)
-            if (
-              !includePaths.some((p) =>
-                p.includes("SrcWrapper/inc/LL")
-              )
-            ) {
-              includePaths.push("-I/framework/arduino/libraries/SrcWrapper/inc/LL");
+            if (!includePaths.some((p) => p.includes("SrcWrapper/inc/LL"))) {
+              includePaths.push(
+                "-I/framework/arduino/libraries/SrcWrapper/inc/LL",
+              );
             }
 
             // Ensure variant folder with correct path (T-U suffix) is included
-            if (
-              !includePaths.some((p) =>
-                p.includes("F103C8T_F103CB(T-U)")
-              )
-            ) {
+            if (!includePaths.some((p) => p.includes("F103C8T_F103CB(T-U)"))) {
               // Replace old variant path with correct one
-              const idx = includePaths.findIndex((p) =>
-                p.includes("F103C8T_F103CB") && !p.includes("(T-U)")
+              const idx = includePaths.findIndex(
+                (p) => p.includes("F103C8T_F103CB") && !p.includes("(T-U)"),
               );
               if (idx >= 0) {
-                includePaths[idx] = "-I/framework/arduino/variants/STM32F1xx/F103C8T_F103CB(T-U)";
+                includePaths[idx] =
+                  "-I/framework/arduino/variants/STM32F1xx/F103C8T_F103CB(T-U)";
               } else {
-                includePaths.push("-I/framework/arduino/variants/STM32F1xx/F103C8T_F103CB(T-U)");
+                includePaths.push(
+                  "-I/framework/arduino/variants/STM32F1xx/F103C8T_F103CB(T-U)",
+                );
               }
             }
 
@@ -1019,8 +1048,16 @@ namespace __cxxabiv1 {
             if (framework.compilerFlags && framework.compilerFlags.length > 0) {
               platformFlags = framework.compilerFlags;
               // Still add warning suppressions for Arduino
-              platformFlags = [...platformFlags, "-Wno-register", "-Wno-macro-redefined", "-DNULL=0"];
-              log(`Using framework compiler flags: ${framework.compilerFlags.join(" ")}`, "info");
+              platformFlags = [
+                ...platformFlags,
+                "-Wno-register",
+                "-Wno-macro-redefined",
+                "-DNULL=0",
+              ];
+              log(
+                `Using framework compiler flags: ${framework.compilerFlags.join(" ")}`,
+                "info",
+              );
             }
 
             // Ensure the board-specific define is present for generic_clock.c to compile SystemClock_Config
@@ -1034,11 +1071,20 @@ namespace __cxxabiv1 {
               defines.push('-DVARIANT_H="variant_generic.h"');
             }
           } else {
-            log("Arduino framework not available for this platform - building without core", "warning");
+            log(
+              "Arduino framework not available for this platform - building without core",
+              "warning",
+            );
           }
         } catch (frameworkError) {
-          log(`Warning: Could not load Arduino framework: ${frameworkError}`, "warning");
-          log("Building without Arduino core files - sketch may fail to link", "warning");
+          log(
+            `Warning: Could not load Arduino framework: ${frameworkError}`,
+            "warning",
+          );
+          log(
+            "Building without Arduino core files - sketch may fail to link",
+            "warning",
+          );
         }
 
         // Add minimal libc headers for Arduino builds
@@ -1911,12 +1957,17 @@ namespace std {
         includePaths.unshift("-I/libc");
       }
 
-      const allSourceFiles = [...userSourceFiles, ...arduinoCoreSourceFiles, ...librarySourceFiles, ...platformSourceFiles];
+      const allSourceFiles = [
+        ...userSourceFiles,
+        ...arduinoCoreSourceFiles,
+        ...librarySourceFiles,
+        ...platformSourceFiles,
+      ];
 
       const coreCount = arduinoCoreSourceFiles.length;
       log(
         `Step 1: Compiling ${userSourceFiles.length} user + ${coreCount > 0 ? coreCount + " arduino core + " : ""}${librarySourceFiles.length} library + ${platformSourceFiles.length} platform source file(s) for ARM ${archName}...`,
-        "info"
+        "info",
       );
       if (includePaths.length > 0) {
         log(`Include paths: ${includePaths.join(" ")}`, "info");
@@ -1955,7 +2006,9 @@ namespace std {
 
         // Filter flags for assembly files (remove C-only flags and defines)
         const filteredPlatformFlags = isAssembly
-          ? platformFlags.filter((flag) => !cOnlyFlags.has(flag) && !flag.startsWith("-std="))
+          ? platformFlags.filter(
+              (flag) => !cOnlyFlags.has(flag) && !flag.startsWith("-std="),
+            )
           : platformFlags;
         const filteredDefines = isAssembly ? [] : defines;
 
@@ -1980,13 +2033,13 @@ namespace std {
           (text) => {
             if (text.trim()) log(text.trim(), "warning");
           },
-          compilerArch
+          compilerArch,
         );
 
         if (!compileResult.success) {
           log(
             `Compilation of ${srcPath} failed with exit code ${compileResult.exitCode}`,
-            "error"
+            "error",
           );
           if (compileResult.stderr) {
             compileResult.stderr.split("\n").forEach((line) => {
@@ -2000,7 +2053,7 @@ namespace std {
         if (!objFile) {
           log(
             `Compilation of ${srcPath} completed but no object file generated`,
-            "error"
+            "error",
           );
           return;
         }
@@ -2008,7 +2061,7 @@ namespace std {
         objectFiles.set(objPath, objFile);
         log(
           `Compiled ${srcPath} -> ${objPath} (${objFile.length} bytes)`,
-          "success"
+          "success",
         );
 
         addFile(objPath, objFile, false);
@@ -2021,7 +2074,7 @@ namespace std {
 
       log(
         `Compilation successful! ${objectFiles.size} object file(s)`,
-        "success"
+        "success",
       );
 
       log("Step 2: Linking with LLD...", "info");
@@ -2030,7 +2083,7 @@ namespace std {
       if (selectedPlatform) {
         log(
           `Using linker script: ${selectedPlatform.device.linkerScript}`,
-          "info"
+          "info",
         );
       }
 
@@ -2055,7 +2108,7 @@ namespace std {
 
       log(
         `Linking ${objPaths.length} object file(s): ${objPaths.join(", ")}`,
-        "info"
+        "info",
       );
 
       const linkResult = await executeLld(
@@ -2066,7 +2119,7 @@ namespace std {
         },
         (text) => {
           if (text.trim()) log(text.trim(), "warning");
-        }
+        },
       );
 
       if (!linkResult.success) {
@@ -2139,7 +2192,7 @@ namespace std {
     } catch (error) {
       log(
         `Build error: ${error instanceof Error ? error.message : "Unknown error"}`,
-        "error"
+        "error",
       );
     } finally {
       setIsCompiling(false);
@@ -2268,8 +2321,11 @@ namespace std {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+        // Works inside the editor (a field), never through an open dialog.
+        const blocked = document.querySelector("dialog[open]") !== null;
+        // Always stop the browser's own "save page".
         e.preventDefault();
-        if (canSave) {
+        if (!blocked && canSave) {
           handleSave();
         }
       }
@@ -2312,11 +2368,11 @@ namespace std {
       if (configTemplatesCopied > 0) {
         log(
           `Copied ${configTemplatesCopied} config template(s) to /src - customize as needed`,
-          "info"
+          "info",
         );
       }
     },
-    [addFile, log]
+    [addFile, log],
   );
 
   // Library uninstalled handler
@@ -2326,7 +2382,7 @@ namespace std {
       deleteDirectory(libPath);
       log(`Removed ${name} from /libs`, "info");
     },
-    [deleteDirectory, log]
+    [deleteDirectory, log],
   );
 
   return (

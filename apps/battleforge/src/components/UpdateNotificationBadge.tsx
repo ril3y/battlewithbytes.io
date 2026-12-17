@@ -6,6 +6,8 @@ import {
   type UpdateNotification,
   type CompilerId,
 } from "../lib/wasm";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 
 interface UpdateNotificationBadgeProps {
   onOpenWasmManager?: () => void;
@@ -100,51 +102,24 @@ export function UpdateNotificationBadge({
   }
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className="relative">
       {/* Badge Button */}
-      <button
+      <Button
+        size="sm"
+        variant="secondary"
         onClick={() => setIsExpanded(!isExpanded)}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          padding: "6px 12px",
-          backgroundColor: "var(--warning-bg, #854d0e)",
-          border: "1px solid var(--warning-color, #f59e0b)",
-          borderRadius: "4px",
-          color: "var(--warning-text, #fde047)",
-          fontSize: "12px",
-          fontWeight: 500,
-          cursor: "pointer",
-          transition: "all 0.2s ease",
-        }}
+        aria-expanded={isExpanded}
+        className="border-warn/60 text-warn"
       >
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "18px",
-            height: "18px",
-            backgroundColor: "var(--warning-color, #f59e0b)",
-            color: "black",
-            borderRadius: "50%",
-            fontSize: "11px",
-            fontWeight: "bold",
-          }}
-        >
+        <span className="inline-flex size-4 items-center justify-center rounded-full bg-warn text-[11px] font-bold text-ground">
           {notifications.length}
         </span>
-        <span>Update{notifications.length > 1 ? "s" : ""} Available</span>
-        <span
-          style={{
-            transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-            transition: "transform 0.2s ease",
-          }}
-        >
-          ▼
-        </span>
-      </button>
+        <span>Update{notifications.length > 1 ? "s" : ""} available</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={isExpanded ? "rotate-180" : undefined}
+        />
+      </Button>
 
       {/* Dropdown */}
       {isExpanded && (
@@ -152,209 +127,94 @@ export function UpdateNotificationBadge({
           {/* Backdrop */}
           <div
             onClick={() => setIsExpanded(false)}
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 99,
-            }}
+            className="fixed inset-0 z-[99]"
           />
 
           {/* Dropdown Content */}
-          <div
-            style={{
-              position: "absolute",
-              top: "calc(100% + 8px)",
-              right: 0,
-              width: "320px",
-              backgroundColor: "var(--bg-primary, #1e1e1e)",
-              border: "1px solid var(--border-color, #333)",
-              borderRadius: "8px",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4)",
-              zIndex: 100,
-              overflow: "hidden",
-            }}
-          >
+          <div className="absolute right-0 top-[calc(100%+8px)] z-[100] w-80 overflow-hidden rounded-panel border border-line-strong bg-surface">
             {/* Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "12px 16px",
-                borderBottom: "1px solid var(--border-color, #333)",
-                backgroundColor: "var(--bg-secondary, #252526)",
-              }}
-            >
-              <span
-                style={{
-                  fontWeight: 600,
-                  fontSize: "14px",
-                  color: "var(--text-primary, #d4d4d4)",
-                }}
-              >
-                Available Updates
+            <div className="flex items-center justify-between border-b border-line bg-surface-2 px-4 py-3">
+              <span className="font-mono text-sm font-semibold text-ink">
+                Available updates
               </span>
               {notifications.length > 1 && (
-                <button
+                <Button
+                  size="xs"
+                  variant="secondary"
                   onClick={handleUpdateAll}
                   disabled={isUpdating.size > 0}
-                  style={{
-                    padding: "4px 8px",
-                    backgroundColor: "var(--accent-color, #0ea5e9)",
-                    border: "none",
-                    borderRadius: "4px",
-                    color: "white",
-                    fontSize: "11px",
-                    cursor: isUpdating.size > 0 ? "wait" : "pointer",
-                    opacity: isUpdating.size > 0 ? 0.6 : 1,
-                  }}
                 >
-                  Update All
-                </button>
+                  Update all
+                </Button>
               )}
             </div>
 
             {/* Notification List */}
-            <div style={{ maxHeight: "300px", overflow: "auto" }}>
+            <div className="max-h-[300px] overflow-auto">
               {notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
-                    padding: "12px 16px",
-                    borderBottom: "1px solid var(--border-color, #2a2a2a)",
-                  }}
+                  className="flex items-start justify-between border-b border-line px-4 py-3"
                 >
-                  <div style={{ flex: 1 }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        marginBottom: "4px",
-                      }}
-                    >
+                  <div className="flex-1">
+                    <div className="mb-1 flex items-center gap-2">
                       <span
-                        style={{
-                          padding: "2px 6px",
-                          backgroundColor:
-                            notification.type === "compiler"
-                              ? "var(--compiler-bg, #1e3a5f)"
-                              : "var(--header-bg, #1e401e)",
-                          borderRadius: "3px",
-                          fontSize: "10px",
-                          color:
-                            notification.type === "compiler"
-                              ? "var(--accent-color, #0ea5e9)"
-                              : "var(--success-color, #22c55e)",
-                          textTransform: "uppercase",
-                        }}
+                        className={`rounded-control bg-surface-3 px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                          notification.type === "compiler"
+                            ? "text-info"
+                            : "text-accent"
+                        }`}
                       >
                         {notification.type}
                       </span>
-                      <span
-                        style={{
-                          fontWeight: 500,
-                          color: "var(--text-primary, #d4d4d4)",
-                          fontSize: "13px",
-                        }}
-                      >
+                      <span className="font-mono text-[13px] font-medium text-ink">
                         {notification.id}
                       </span>
                     </div>
 
-                    <div
-                      style={{
-                        fontSize: "12px",
-                        color: "var(--text-secondary, #888)",
-                      }}
-                    >
+                    <div className="font-mono text-xs text-ink-muted">
                       v{notification.currentVersion} → v
                       {notification.availableVersion}
                     </div>
 
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        color: "var(--text-tertiary, #666)",
-                        marginTop: "4px",
-                      }}
-                    >
+                    <div className="mt-1 text-[11px] text-ink-faint">
                       Download size: {formatBytes(notification.size)}
                     </div>
 
                     {notification.message && (
-                      <div
-                        style={{
-                          fontSize: "11px",
-                          color: "var(--text-secondary, #888)",
-                          marginTop: "4px",
-                          fontStyle: "italic",
-                        }}
-                      >
+                      <div className="mt-1 text-[11px] italic text-ink-muted">
                         {notification.message}
                       </div>
                     )}
                   </div>
 
-                  <button
+                  <Button
+                    size="xs"
+                    variant="secondary"
                     onClick={() => handleUpdateOne(notification)}
                     disabled={isUpdating.has(notification.id)}
-                    style={{
-                      padding: "6px 12px",
-                      backgroundColor: isUpdating.has(notification.id)
-                        ? "var(--disabled-bg, #333)"
-                        : "var(--accent-color, #0ea5e9)",
-                      border: "none",
-                      borderRadius: "4px",
-                      color: "white",
-                      fontSize: "11px",
-                      cursor: isUpdating.has(notification.id)
-                        ? "wait"
-                        : "pointer",
-                      marginLeft: "12px",
-                      flexShrink: 0,
-                    }}
+                    className="ml-3"
                   >
                     {isUpdating.has(notification.id) ? "Updating..." : "Update"}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
 
             {/* Footer */}
             {onOpenWasmManager && (
-              <div
-                style={{
-                  padding: "8px 16px",
-                  borderTop: "1px solid var(--border-color, #333)",
-                  backgroundColor: "var(--bg-secondary, #252526)",
-                  textAlign: "center",
-                }}
-              >
-                <button
+              <div className="border-t border-line bg-surface-2 px-4 py-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  block
                   onClick={() => {
                     setIsExpanded(false);
                     onOpenWasmManager();
                   }}
-                  style={{
-                    padding: "6px 12px",
-                    backgroundColor: "transparent",
-                    border: "1px solid var(--border-color, #444)",
-                    borderRadius: "4px",
-                    color: "var(--text-secondary, #888)",
-                    fontSize: "12px",
-                    cursor: "pointer",
-                    width: "100%",
-                  }}
                 >
-                  Open WASM Manager
-                </button>
+                  Open WASM manager
+                </Button>
               </div>
             )}
           </div>

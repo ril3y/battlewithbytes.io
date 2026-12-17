@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { AppFooter, AppHeader } from "@battlewithbytes/ui";
+import battleforgeLogo from "../battleforge.png";
 import { useProject, ProjectProvider } from "../lib/project/ProjectContext";
 import type { Project } from "../lib/project/types";
 import { WelcomePage } from "./WelcomePage";
@@ -21,8 +23,8 @@ function LoadingScreen() {
       <style jsx>{`
         .loading-screen {
           width: 100%;
-          height: 100vh;
-          background: #0a0a0a;
+          height: 100%;
+          background: var(--color-ground);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -38,8 +40,8 @@ function LoadingScreen() {
         .loading-spinner {
           width: 48px;
           height: 48px;
-          border: 4px solid #222;
-          border-top-color: #00ff9d;
+          border: 4px solid var(--color-line);
+          border-top-color: var(--color-accent);
           border-radius: 50%;
           animation: spin 1s linear infinite;
         }
@@ -52,7 +54,7 @@ function LoadingScreen() {
 
         .loading-text {
           font-size: 1rem;
-          color: #888;
+          color: var(--color-ink-muted);
           font-weight: 500;
         }
       `}</style>
@@ -137,7 +139,21 @@ function BattleForgeAppContent() {
 export function BattleForgeApp() {
   return (
     <ProjectProvider>
-      <BattleForgeAppContent />
+      <div className="flex h-dvh flex-col">
+        <AppHeader
+          name={
+            <>
+              <span className="text-accent">Battle</span>Forge
+            </>
+          }
+          tagline="Embedded firmware IDE in the browser"
+          logoSrc={battleforgeLogo.src}
+        />
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <BattleForgeAppContent />
+        </div>
+        <AppFooter />
+      </div>
     </ProjectProvider>
   );
 }

@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useId } from 'react';
 import type { ComponentDefinition } from '../../lib/component-library';
 import { generateComponent, normalizeConfig } from '../../lib/component-library';
 import { ConfigFormField, type ConfigFieldValue } from './ConfigFormField';
 import type { ConnectionPoint } from '../../lib/core/types';
 import { reconcilePoints } from '../../lib/components/reconcilePoints';
+import { Button, FieldLabel, Modal, TextInput } from './primitives';
+import { theme } from './theme';
 
 interface ComponentConfigModalProps {
   component: ComponentDefinition | null;
@@ -40,6 +42,7 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   existingConnectionPoints,
   existingFlip,
 }) => {
+  const nameId = useId();
   const [config, setConfig] = useState<Record<string, unknown>>({});
   const [name, setName] = useState<string>('');
   const [previewSVG, setPreviewSVG] = useState<string>('');
@@ -145,176 +148,92 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(0, 0, 0, 0.85)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 3000,
-      }}
-      onClick={onClose}
-      onWheel={(e) => e.stopPropagation()}
-    >
-      <div
-        style={{
-          background: '#0a0a0a',
-          border: '2px solid #00ffa0',
-          borderRadius: '8px',
-          width: '90%',
-          maxWidth: '900px',
-          maxHeight: '85vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          boxShadow: '0 10px 50px rgba(0, 255, 160, 0.3)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid #333', background: '#111' }}>
-          <h2 style={{ margin: 0, color: '#00ffa0', fontSize: '20px', fontFamily: 'monospace', fontWeight: 'bold' }}>
-            Configure: {component.metadata.name}
-          </h2>
-          <p style={{ margin: '8px 0 0 0', color: '#888', fontSize: '13px', lineHeight: '1.5' }}>
-            {component.metadata.description}
-          </p>
-        </div>
-
-        <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-          <div style={{ flex: 1, padding: '24px', overflowY: 'auto', borderRight: '1px solid #333' }}>
-            {/* Block name — visible label on the canvas. Lives on the block, not in componentConfig. */}
-            <div style={{ marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid #2a2a2a' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  color: '#00ffa0',
-                  fontSize: '13px',
-                  fontWeight: 'bold',
-                  fontFamily: 'monospace',
-                }}
-              >
-                Name
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  background: '#1a1a1a',
-                  border: '1px solid #333',
-                  borderRadius: '4px',
-                  color: '#fff',
-                  fontSize: '14px',
-                  fontFamily: 'monospace',
-                }}
-              />
-              <div style={{ marginTop: '6px', color: '#888', fontSize: '11px', lineHeight: '1.4' }}>
-                The label rendered on the canvas (also editable inline by double-clicking it).
-              </div>
-            </div>
-
-            {Object.keys(component.metadata.config).length === 0 ? (
-              <div style={{ color: '#888', textAlign: 'center', padding: '40px' }}>
-                No configuration required
-              </div>
-            ) : (
-              Object.entries(component.metadata.config).map(([fieldName, fieldSchema]) => {
-                let syncValue: number | undefined = undefined;
-                if (fieldSchema.syncWithField && config[fieldSchema.syncWithField] !== undefined) {
-                  syncValue = Number(config[fieldSchema.syncWithField]);
-                }
-                return (
-                  <ConfigFormField
-                    key={fieldName}
-                    fieldName={fieldName}
-                    fieldSchema={fieldSchema}
-                    value={config[fieldName] as ConfigFieldValue}
-                    onChange={(value) => handleFieldChange(fieldName, value)}
-                    syncValue={syncValue}
-                  />
-                );
-              })
-            )}
-          </div>
-
-          <div style={{ width: '400px', padding: '24px', display: 'flex', flexDirection: 'column', background: '#0f0f0f' }}>
-            <h3 style={{ margin: '0 0 16px 0', color: '#00ffa0', fontSize: '14px', fontFamily: 'monospace', fontWeight: 'bold' }}>
-              PREVIEW
-            </h3>
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: '#1a1a1a',
-                borderRadius: '8px',
-                border: '1px solid #333',
-                padding: '20px',
-              }}
-            >
-              <div
-                style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                dangerouslySetInnerHTML={{ __html: previewSVG }}
-              />
-            </div>
-            {generationError && (
-              <div role="alert" style={{ marginTop: '16px', color: '#ff6b6b', fontSize: '12px', fontFamily: 'monospace' }}>
-                Cannot render this configuration: {generationError}
-              </div>
-            )}
-            {generatedPoints.length > 0 && (
-              <div style={{ marginTop: '16px', color: '#888', fontSize: '12px', fontFamily: 'monospace' }}>
-                Connection Points: <span style={{ color: '#00ffa0' }}>{generatedPoints.length}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div style={{ padding: '16px 24px', borderTop: '1px solid #333', display: 'flex', justifyContent: 'flex-end', gap: '12px', background: '#111' }}>
-          <button
-            onClick={onClose}
-            style={{
-              padding: '10px 24px',
-              background: '#333',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              fontSize: '14px',
-              fontWeight: 'bold',
-              fontFamily: 'monospace',
-            }}
-          >
+    <Modal
+      open
+      onClose={onClose}
+      size="xl"
+      flush
+      title={`Configure: ${component.metadata.name}`}
+      description={component.metadata.description}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            onClick={handleConfirm}
-            disabled={!canConfirm}
+          </Button>
+          <Button variant="primary" onClick={handleConfirm} disabled={!canConfirm}>
+            {initialConfig ? 'Update component' : 'Add to canvas'}
+          </Button>
+        </>
+      }
+    >
+      <div style={{ flex: 1, display: 'flex', minHeight: 0, overflow: 'hidden' }}>
+        <div style={{ flex: 1, padding: 20, overflowY: 'auto', borderRight: `1px solid ${theme.line}` }}>
+          {/* Block name — visible label on the canvas. Lives on the block, not in componentConfig. */}
+          <div style={{ marginBottom: 20, paddingBottom: 16, borderBottom: `1px solid ${theme.line}` }}>
+            <FieldLabel htmlFor={nameId}>Name</FieldLabel>
+            <TextInput id={nameId} type="text" value={name} onChange={(e) => setName(e.target.value)} />
+            <div style={{ marginTop: 6, color: theme.inkFaint, fontSize: 11, lineHeight: 1.4 }}>
+              The label rendered on the canvas (also editable inline by double-clicking it).
+            </div>
+          </div>
+
+          {Object.keys(component.metadata.config).length === 0 ? (
+            <div style={{ color: theme.inkMuted, textAlign: 'center', padding: 40, fontSize: 13 }}>
+              No configuration required
+            </div>
+          ) : (
+            Object.entries(component.metadata.config).map(([fieldName, fieldSchema]) => {
+              let syncValue: number | undefined = undefined;
+              if (fieldSchema.syncWithField && config[fieldSchema.syncWithField] !== undefined) {
+                syncValue = Number(config[fieldSchema.syncWithField]);
+              }
+              return (
+                <ConfigFormField
+                  key={fieldName}
+                  fieldName={fieldName}
+                  fieldSchema={fieldSchema}
+                  value={config[fieldName] as ConfigFieldValue}
+                  onChange={(value) => handleFieldChange(fieldName, value)}
+                  syncValue={syncValue}
+                />
+              );
+            })
+          )}
+        </div>
+
+        <div style={{ width: 360, flexShrink: 0, padding: 20, display: 'flex', flexDirection: 'column', background: theme.ground }}>
+          <h3 style={{ margin: '0 0 12px 0', color: theme.inkMuted, fontSize: 12, fontFamily: theme.fontMono, fontWeight: 600 }}>
+            Preview
+          </h3>
+          <div
             style={{
-              padding: '10px 24px',
-              background: canConfirm ? '#00ffa0' : '#2a4d3a',
-              color: canConfirm ? '#000' : '#666',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: canConfirm ? 'pointer' : 'not-allowed',
-              fontSize: '14px',
-              fontWeight: 'bold',
-              fontFamily: 'monospace',
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: theme.surface2,
+              borderRadius: theme.radiusPanel,
+              border: `1px solid ${theme.line}`,
+              padding: 20,
             }}
           >
-            {initialConfig ? 'Update Component' : 'Add to Canvas'}
-          </button>
+            <div
+              style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              dangerouslySetInnerHTML={{ __html: previewSVG }}
+            />
+          </div>
+          {generationError && (
+            <div role="alert" style={{ marginTop: 16, color: theme.danger, fontSize: 12, fontFamily: theme.fontMono }}>
+              Cannot render this configuration: {generationError}
+            </div>
+          )}
+          {generatedPoints.length > 0 && (
+            <div style={{ marginTop: 16, color: theme.inkMuted, fontSize: 12, fontFamily: theme.fontMono }}>
+              Connection points: <span style={{ color: theme.accent }}>{generatedPoints.length}</span>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

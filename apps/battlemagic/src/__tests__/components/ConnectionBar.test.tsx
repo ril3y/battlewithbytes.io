@@ -68,7 +68,7 @@ describe("ConnectionBar Component", () => {
         />,
       );
       const statusIndicator = screen.getByTitle(ConnectionState.CONNECTED);
-      expect(statusIndicator).toHaveClass("bg-green-400");
+      expect(statusIndicator).toHaveClass("bg-accent");
     });
 
     it("should show blue indicator when target is attached", () => {
@@ -76,10 +76,10 @@ describe("ConnectionBar Component", () => {
         <ConnectionBar {...defaultProps} gdbState={ConnectionState.ATTACHED} />,
       );
       const statusIndicator = screen.getByTitle(ConnectionState.ATTACHED);
-      expect(statusIndicator).toHaveClass("bg-blue-400");
+      expect(statusIndicator).toHaveClass("bg-info");
     });
 
-    it("should show yellow pulsing indicator when connecting", () => {
+    it("should show yellow indicator when connecting", () => {
       render(
         <ConnectionBar
           {...defaultProps}
@@ -87,8 +87,8 @@ describe("ConnectionBar Component", () => {
         />,
       );
       const statusIndicator = screen.getByTitle(ConnectionState.CONNECTING);
-      expect(statusIndicator).toHaveClass("bg-yellow-400");
-      expect(statusIndicator).toHaveClass("animate-pulse");
+      expect(statusIndicator).toHaveClass("bg-warn");
+      expect(statusIndicator).toHaveClass("motion-safe:animate-pulse");
     });
 
     it("should show red indicator when in error state", () => {
@@ -96,13 +96,13 @@ describe("ConnectionBar Component", () => {
         <ConnectionBar {...defaultProps} gdbState={ConnectionState.ERROR} />,
       );
       const statusIndicator = screen.getByTitle(ConnectionState.ERROR);
-      expect(statusIndicator).toHaveClass("bg-red-400");
+      expect(statusIndicator).toHaveClass("bg-danger");
     });
 
     it("should show gray indicator when disconnected", () => {
       render(<ConnectionBar {...defaultProps} />);
       const statusIndicator = screen.getByTitle(ConnectionState.DISCONNECTED);
-      expect(statusIndicator).toHaveClass("bg-gray-600");
+      expect(statusIndicator).toHaveClass("bg-line-strong");
     });
   });
 

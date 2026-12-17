@@ -3,9 +3,11 @@
  * Shows detailed list of wires within a bus group
  */
 
-import React from 'react';
+import React, { useId } from 'react';
 import type { Wire, Block } from '../../../lib/core/types';
 import { BusWireItem } from './BusWireItem';
+import { TextInput } from '../primitives';
+import { theme } from '../theme';
 
 interface BusWiresListProps {
   currentWireId: string;
@@ -43,17 +45,20 @@ export const BusWiresList: React.FC<BusWiresListProps> = ({
   saveToHistory,
   updateWireAndConnectionColors
 }) => {
+  const nameId = useId();
   return (
     <div style={{
-      background: '#1a2a3a',
-      padding: '10px',
-      borderRadius: '5px',
-      marginBottom: '10px',
-      border: '1px solid #00aaff'
+      background: theme.surface,
+      padding: 10,
+      borderRadius: theme.radiusPanel,
+      marginBottom: 10,
+      border: `1px solid ${theme.line}`
     }}>
-      <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#00aaff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <span>Bus:</span>
-        <input
+      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: theme.ink, display: 'flex', alignItems: 'center', gap: 8, fontFamily: theme.fontMono }}>
+        <label htmlFor={nameId}>Bus:</label>
+        <TextInput
+          id={nameId}
+          controlSize="sm"
           type="text"
           value={busGroups[busGroupId]?.name || 'Unnamed'}
           onChange={(e) => {
@@ -64,20 +69,10 @@ export const BusWiresList: React.FC<BusWiresListProps> = ({
             });
           }}
           onBlur={() => saveToHistory()}
-          style={{
-            background: '#0a1a2a',
-            border: '1px solid #00aaff',
-            color: '#00aaff',
-            padding: '4px 8px',
-            borderRadius: '3px',
-            fontSize: '11px',
-            fontWeight: 'bold',
-            flex: 1,
-            fontFamily: 'monospace'
-          }}
+          style={{ flex: 1 }}
           onClick={(e) => e.stopPropagation()}
         />
-        <span style={{ whiteSpace: 'nowrap' }}>[{busGroupWires.length} wires]</span>
+        <span style={{ whiteSpace: 'nowrap', color: theme.inkMuted, fontWeight: 400 }}>[{busGroupWires.length} wires]</span>
       </div>
       {busGroupWires.map(busWire => {
         const isExpanded = expandedBusWires.has(busWire.id);

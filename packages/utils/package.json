@@ -7,8 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./basePath": "./src/basePath.ts",
-    "./inputUtils": "./src/inputUtils.ts",
-    "./Tooltip": "./src/Tooltip.tsx"
+    "./inputUtils": "./src/inputUtils.ts"
   },
   "scripts": {
     "lint": "eslint src/",
@@ -20,6 +19,7 @@
   "devDependencies": {
     "@battlewithbytes/eslint-config": "workspace:*",
     "@battlewithbytes/tsconfig": "workspace:*",
+    "@types/node": "^20",
     "@types/react": "^19",
     "eslint": "^9",
     "react": "^19.0.0",

@@ -924,7 +924,7 @@ export default function DisassemblyView({
 
   return (
     <div
-      className="h-full flex flex-col bg-gray-950"
+      className="h-full flex flex-col bg-ground"
       onMouseEnter={() => setIsMouseOverPanel(true)}
       onMouseLeave={() => setIsMouseOverPanel(false)}
     >

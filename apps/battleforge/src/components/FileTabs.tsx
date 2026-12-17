@@ -1,5 +1,7 @@
 "use client";
 
+import { X } from "lucide-react";
+import { IconButton } from "@battlewithbytes/ui";
 import { useVFS } from "../lib/vfs/VFSContext";
 import { getLanguageFromPath } from "../lib/vfs/types";
 
@@ -69,13 +71,13 @@ export function FileTabs({ onTabSelect }: FileTabsProps) {
               {getFileName(path)}
               {isModified && " *"}
             </span>
-            <button
-              className="tab-close"
+            <IconButton
+              label="Close"
+              size="xs"
               onClick={(e) => handleCloseClick(e, path)}
-              title="Close"
             >
-              x
-            </button>
+              <X aria-hidden="true" />
+            </IconButton>
           </div>
         );
       })}
@@ -83,8 +85,8 @@ export function FileTabs({ onTabSelect }: FileTabsProps) {
       <style jsx>{`
         .file-tabs {
           display: flex;
-          background: #1a1a1a;
-          border-bottom: 1px solid #333;
+          background: var(--color-surface);
+          border-bottom: 1px solid var(--color-line);
           overflow-x: auto;
           min-height: 32px;
         }
@@ -94,11 +96,11 @@ export function FileTabs({ onTabSelect }: FileTabsProps) {
         }
 
         .file-tabs::-webkit-scrollbar-track {
-          background: #1a1a1a;
+          background: var(--color-surface);
         }
 
         .file-tabs::-webkit-scrollbar-thumb {
-          background: #444;
+          background: var(--color-line-strong);
           border-radius: 2px;
         }
 
@@ -107,24 +109,24 @@ export function FileTabs({ onTabSelect }: FileTabsProps) {
           align-items: center;
           gap: 6px;
           padding: 6px 12px;
-          background: #111;
-          border-right: 1px solid #333;
+          background: var(--color-ground);
+          border-right: 1px solid var(--color-line);
           cursor: pointer;
-          color: #888;
-          font-size: 0.85rem;
+          color: var(--color-ink-muted);
+          font-family: var(--font-mono);
+          font-size: 0.8rem;
           white-space: nowrap;
-          transition: background 0.1s;
         }
 
         .file-tab:hover {
-          background: #1a1a1a;
-          color: #ccc;
+          background: var(--color-surface);
+          color: var(--color-ink);
         }
 
         .file-tab.active {
-          background: #1e1e1e;
-          color: #ededed;
-          border-bottom: 2px solid #0088ff;
+          background: var(--color-surface-2);
+          color: var(--color-ink);
+          border-bottom: 2px solid var(--color-accent);
           margin-bottom: -1px;
         }
 
@@ -181,22 +183,6 @@ export function FileTabs({ onTabSelect }: FileTabsProps) {
           max-width: 150px;
           overflow: hidden;
           text-overflow: ellipsis;
-        }
-
-        .tab-close {
-          background: transparent;
-          border: none;
-          color: #666;
-          padding: 0 2px;
-          cursor: pointer;
-          font-size: 0.75rem;
-          border-radius: 3px;
-          line-height: 1;
-        }
-
-        .tab-close:hover {
-          background: rgba(255, 100, 100, 0.3);
-          color: #ff6b6b;
         }
       `}</style>
     </div>

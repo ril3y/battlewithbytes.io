@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { bwbFontClassName } from "@battlewithbytes/ui/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={bwbFontClassName}>
       <body>{children}</body>
     </html>
   );

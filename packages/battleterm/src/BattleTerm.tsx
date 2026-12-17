@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { AppFooter, AppHeader, useLeaveGuard } from "@battlewithbytes/ui";
 import ConnectionPanel from "./ConnectionPanel";
 import ConfigurationModal from "./ConfigurationModal";
 import HelpModal from "./HelpModal";
@@ -90,6 +91,9 @@ export default function SerialTerminal({
     connectionTime: 0,
     error: null,
   });
+
+  // Leaving the page drops the serial connection, so ask first.
+  useLeaveGuard(terminalState.isConnected);
 
   // UI state
   const [showTimestamps, setShowTimestamps] = useState(false);
@@ -264,7 +268,7 @@ export default function SerialTerminal({
         }));
       }
     },
-    [terminalState, sendOptions, autoScroll, serialConfig.flowControl],
+    [terminalState, sendOptions, serialConfig.flowControl],
   );
 
   // Keyboard shortcuts (Ctrl+C to copy, Ctrl+V to paste, Escape to send ESC)
@@ -510,7 +514,7 @@ export default function SerialTerminal({
         isReading.current = false;
       }
     },
-    [showTimestamps, autoScroll, showLineNumbers, serialConfig.flowControl, flushPendingData],
+    [showTimestamps, showLineNumbers, serialConfig.flowControl, flushPendingData],
   );
 
   // Connect to serial port
@@ -703,28 +707,40 @@ export default function SerialTerminal({
   // Browser support check
   if (!isSerialSupported()) {
     return (
-      <div className="p-8 bg-red-900/20 border border-red-600/50 rounded-lg">
-        <h3 className="text-xl font-bold text-red-400 mb-4">
-          Browser Not Supported
-        </h3>
-        <p className="text-red-300 mb-4">
-          This tool requires the Web Serial API, which is not supported in your
-          current browser.
-        </p>
-        <p className="text-red-300">
-          Please use <strong>Chrome</strong>, <strong>Edge</strong>, or{" "}
-          <strong>Opera</strong> to access this feature.
-        </p>
+      <div
+        className={`flex flex-col bg-ground ${isStandalone ? "h-full" : "rounded-panel border border-line"}`}
+      >
+        <AppHeader
+          name="BattleTerm"
+          tagline="Browser serial terminal"
+          logoSrc={logo}
+          backHref={isStandalone ? undefined : null}
+        />
+        <div className="flex flex-1 items-center justify-center p-8">
+          <div
+            role="alert"
+            className="max-w-md rounded-panel border border-danger/40 bg-danger/10 p-5"
+          >
+            <h2 className="font-mono text-sm font-semibold text-danger">
+              This browser cannot open serial ports
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted">
+              BattleTerm needs the Web Serial API. Open this page in Chrome,
+              Edge or Opera on a desktop computer.
+            </p>
+          </div>
+        </div>
+        <AppFooter hideSiteLink={!isStandalone} />
       </div>
     );
   }
 
   return (
     <div
-      className={`bg-gray-900/50 border-2 border-green-500/30 rounded-lg shadow-[0_0_20px_rgba(34,197,94,0.15)] overflow-hidden flex flex-col ${isStandalone ? "h-full" : ""}`}
+      className={`flex flex-col overflow-hidden bg-ground ${isStandalone ? "h-full" : "rounded-panel border border-line"}`}
     >
-      {/* Connection Panel with Toolbar */}
-      <div className="border-b border-green-500/20 flex-shrink-0">
+      {/* Top bar: identity, connection and toolbar */}
+      <div className="flex-shrink-0">
         <ConnectionPanel
           isConnected={terminalState.isConnected}
           onConnect={handleConnect}
@@ -735,6 +751,7 @@ export default function SerialTerminal({
           onClear={handleClear}
           onDownloadLog={handleDownloadLog}
           logo={logo}
+          embedded={!isStandalone}
         />
       </div>
 
@@ -767,7 +784,7 @@ export default function SerialTerminal({
       </div>
 
       {/* Status Bar */}
-      <div className="border-t border-green-500/20 flex-shrink-0">
+      <div className="flex-shrink-0">
         <StatusBar
           stats={stats}
           isConnected={terminalState.isConnected}
@@ -775,7 +792,7 @@ export default function SerialTerminal({
           onViewModeToggle={handleViewModeToggle}
           rxActive={rxActive}
           txActive={txActive}
-          isStandalone={isStandalone}
+          embedded={!isStandalone}
           autoScroll={autoScroll}
           onAutoScrollToggle={() => setAutoScroll((prev) => !prev)}
         />

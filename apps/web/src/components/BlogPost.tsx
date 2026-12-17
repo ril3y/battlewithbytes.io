@@ -48,7 +48,7 @@ export default function BlogPost({ children, metadata }: BlogPostProps) {
             <Link
               href={`/blog/tag/${tag}`}
               key={tag}
-              className="bg-gray-800 text-green-400 px-3 py-1 rounded-full text-xs font-mono hover:bg-gray-700 transition-colors"
+              className="bg-surface-3 text-accent px-3 py-1 rounded-full text-xs font-mono hover:bg-surface-3 transition-colors"
             >
               #{tag}
             </Link>
@@ -57,11 +57,11 @@ export default function BlogPost({ children, metadata }: BlogPostProps) {
 
         {/* Title and metadata */}
         <header className="mb-4">
-          <h1 className="text-3xl md:text-5xl font-bold font-mono mb-4 text-white glow-text">
+          <h1 className="text-3xl md:text-5xl font-bold font-mono mb-4 text-ink glow-text">
             {metadata.title}
           </h1>
           {metadata.excerpt && (
-            <p className="text-green-300 text-xl font-mono mb-4">
+            <p className="text-accent-hover text-xl font-mono mb-4">
               {metadata.excerpt}
             </p>
           )}
@@ -69,11 +69,11 @@ export default function BlogPost({ children, metadata }: BlogPostProps) {
       </div>
 
       {/* MDX content, rendered on the server and passed in as children */}
-      <div className="prose prose-invert prose-green max-w-none bg-black/20 p-6 md:p-8 rounded-lg border border-gray-800/50 shadow-lg">
+      <div className="prose prose-invert prose-green max-w-none bg-black/20 p-6 md:p-8 rounded-lg border border-line shadow-lg">
         {children}
       </div>
       {/* Byline below content */}
-      <div className="flex items-center justify-end text-gray-500 text-xs mt-4 font-mono">
+      <div className="flex items-center justify-end text-ink-faint text-xs mt-4 font-mono">
         <span>{metadata.author}</span>
         <span className="mx-2">•</span>
         <time dateTime={metadata.date}>{formattedDate}</time>

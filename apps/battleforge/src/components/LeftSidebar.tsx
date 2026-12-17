@@ -27,7 +27,7 @@ export function LeftSidebar({
       <style jsx>{`
         .sidebar-left {
           grid-area: sidebar-left;
-          background: #111;
+          background: var(--color-surface);
           overflow: hidden;
           position: relative;
         }
@@ -40,7 +40,6 @@ export function LeftSidebar({
           background: transparent;
           cursor: ew-resize;
           z-index: 10;
-          transition: background 0.15s ease;
         }
 
         .resize-handle-left {
@@ -48,11 +47,13 @@ export function LeftSidebar({
         }
 
         .resize-handle-h:hover {
-          background: rgba(0, 136, 255, 0.3);
+          background: var(--color-info);
+          opacity: 0.4;
         }
 
         .resize-handle-h.resizing {
-          background: rgba(0, 255, 157, 0.3);
+          background: var(--color-accent);
+          opacity: 0.4;
         }
       `}</style>
     </div>

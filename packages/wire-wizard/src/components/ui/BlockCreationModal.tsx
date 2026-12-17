@@ -1,17 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { BlockShape } from '../../lib/core/types';
 import { DEFAULT_BLOCK_DATA } from '../../lib/core/constants';
-import {
-  MODAL_OVERLAY_STYLE,
-  MODAL_CONTAINER_STYLE,
-  MODAL_HEADER_STYLE,
-  MODAL_INPUT_STYLE,
-  MODAL_LABEL_STYLE,
-  MODAL_FIELD_STYLE,
-  MODAL_BUTTON_STYLE,
-  MODAL_BUTTON_PRIMARY_STYLE,
-  MODAL_BUTTON_ROW_STYLE,
-} from '../../lib/core/styles';
+import { Button, Field, Modal, SelectInput, TextInput } from './primitives';
 
 export interface BlockData {
   label: string;
@@ -27,109 +17,93 @@ interface BlockCreationModalProps {
   onCreate: (data: BlockData) => void;
 }
 
+const defaults = (): BlockData => ({
+  label: DEFAULT_BLOCK_DATA.label,
+  color: DEFAULT_BLOCK_DATA.color,
+  shape: DEFAULT_BLOCK_DATA.shape,
+  width: DEFAULT_BLOCK_DATA.width,
+  height: DEFAULT_BLOCK_DATA.height,
+});
+
 export const BlockCreationModal: React.FC<BlockCreationModalProps> = ({
   showModal,
   onClose,
   onCreate
 }) => {
   // Manage internal state - reset when modal opens
-  const [data, setData] = useState<BlockData>({
-    label: DEFAULT_BLOCK_DATA.label,
-    color: DEFAULT_BLOCK_DATA.color,
-    shape: DEFAULT_BLOCK_DATA.shape,
-    width: DEFAULT_BLOCK_DATA.width,
-    height: DEFAULT_BLOCK_DATA.height
-  });
+  const [data, setData] = useState<BlockData>(defaults);
+  const labelRef = useRef<HTMLInputElement>(null);
 
   // Reset state when modal opens
   useEffect(() => {
-    if (showModal) {
-      setData({
-        label: DEFAULT_BLOCK_DATA.label,
-        color: DEFAULT_BLOCK_DATA.color,
-        shape: DEFAULT_BLOCK_DATA.shape,
-        width: DEFAULT_BLOCK_DATA.width,
-        height: DEFAULT_BLOCK_DATA.height
-      });
-    }
+    if (showModal) setData(defaults());
   }, [showModal]);
 
-  if (!showModal) return null;
-
   return (
-    <div style={MODAL_OVERLAY_STYLE} onClick={onClose} onWheel={(e) => e.stopPropagation()}>
-      <div style={MODAL_CONTAINER_STYLE} onClick={(e) => e.stopPropagation()}>
-        <h2 style={MODAL_HEADER_STYLE}>Create New Block</h2>
-
-        <div style={MODAL_FIELD_STYLE}>
-          <label style={MODAL_LABEL_STYLE}>Label:</label>
-          <input
+    <Modal
+      open={showModal}
+      onClose={onClose}
+      title="Create new block"
+      size="sm"
+      initialFocusRef={labelRef}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={() => onCreate(data)}>
+            Create block
+          </Button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <Field label="Label">
+          <TextInput
+            ref={labelRef}
             type="text"
             value={data.label}
-            onChange={(e) => setData({...data, label: e.target.value})}
-            style={MODAL_INPUT_STYLE}
+            onChange={(e) => setData({ ...data, label: e.target.value })}
           />
-        </div>
+        </Field>
 
-        <div style={MODAL_FIELD_STYLE}>
-          <label style={MODAL_LABEL_STYLE}>Color:</label>
-          <input
+        <Field label="Color">
+          <TextInput
             type="color"
             value={data.color}
-            onChange={(e) => setData({...data, color: e.target.value})}
-            style={{
-              ...MODAL_INPUT_STYLE,
-              height: '40px',
-              padding: '4px',
-              cursor: 'pointer',
-            }}
+            onChange={(e) => setData({ ...data, color: e.target.value })}
           />
-        </div>
+        </Field>
 
-        <div style={MODAL_FIELD_STYLE}>
-          <label style={MODAL_LABEL_STYLE}>Shape:</label>
-          <select
+        <Field label="Shape">
+          <SelectInput
             value={data.shape}
-            onChange={(e) => setData({...data, shape: e.target.value as BlockShape})}
-            style={{ ...MODAL_INPUT_STYLE, cursor: 'pointer' }}
+            onChange={(e) => setData({ ...data, shape: e.target.value as BlockShape })}
           >
-            <option value="rounded">Rounded Rectangle</option>
+            <option value="rounded">Rounded rectangle</option>
             <option value="rectangle">Rectangle</option>
             <option value="circle">Circle</option>
             <option value="hexagon">Hexagon</option>
-          </select>
-        </div>
+          </SelectInput>
+        </Field>
 
-        <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
-          <div style={{ flex: 1 }}>
-            <label style={MODAL_LABEL_STYLE}>Width:</label>
-            <input
+        <div style={{ display: 'flex', gap: 10 }}>
+          <Field label="Width" style={{ flex: 1 }}>
+            <TextInput
               type="number"
               value={data.width}
-              onChange={(e) => setData({...data, width: parseInt(e.target.value) || 100})}
-              style={MODAL_INPUT_STYLE}
+              onChange={(e) => setData({ ...data, width: parseInt(e.target.value) || 100 })}
             />
-          </div>
-          <div style={{ flex: 1 }}>
-            <label style={MODAL_LABEL_STYLE}>Height:</label>
-            <input
+          </Field>
+          <Field label="Height" style={{ flex: 1 }}>
+            <TextInput
               type="number"
               value={data.height}
-              onChange={(e) => setData({...data, height: parseInt(e.target.value) || 80})}
-              style={MODAL_INPUT_STYLE}
+              onChange={(e) => setData({ ...data, height: parseInt(e.target.value) || 80 })}
             />
-          </div>
-        </div>
-
-        <div style={MODAL_BUTTON_ROW_STYLE}>
-          <button onClick={onClose} style={MODAL_BUTTON_STYLE}>
-            Cancel
-          </button>
-          <button onClick={() => onCreate(data)} style={MODAL_BUTTON_PRIMARY_STYLE}>
-            Create Block
-          </button>
+          </Field>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

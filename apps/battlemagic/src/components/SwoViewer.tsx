@@ -13,6 +13,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import { Button, Checkbox, Input } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 import { SwoDecoder } from "../lib/swo/SwoDecoder";
 import { IPacketObserver } from "../lib/swo/BaseDecoder";
@@ -174,7 +175,7 @@ export default function SwoViewer({
         rawHex: Array.from(packet.raw)
           .map((b) => b.toString(16).padStart(2, "0"))
           .join(" "),
-        colorClass: "text-gray-400",
+        colorClass: "text-ink-muted",
       };
 
       // Format based on packet type
@@ -191,30 +192,30 @@ export default function SwoViewer({
         case PacketType.HARDWARE: {
           const hw = packet as HardwarePacket;
           entry.text = hw.description || `Hardware Event ${hw.sourceId}`;
-          entry.colorClass = "text-yellow-400";
+          entry.colorClass = "text-warn";
           break;
         }
 
         case PacketType.TIMESTAMP: {
           const ts = packet as TimestampPacket;
           entry.text = `Timestamp: ${ts.value} ${ts.isAbsolute ? "(absolute)" : "(relative)"}`;
-          entry.colorClass = "text-gray-500";
+          entry.colorClass = "text-ink-faint";
           break;
         }
 
         case PacketType.SYNC:
           entry.text = "Protocol Sync";
-          entry.colorClass = "text-blue-300";
+          entry.colorClass = "text-info";
           break;
 
         case PacketType.OVERFLOW:
           entry.text = "OVERFLOW - Data Lost!";
-          entry.colorClass = "text-red-500 font-bold";
+          entry.colorClass = "text-danger font-bold";
           break;
 
         default:
           entry.text = `Unknown packet type: ${packet.type}`;
-          entry.colorClass = "text-gray-500";
+          entry.colorClass = "text-ink-faint";
       }
 
       return entry;
@@ -447,50 +448,45 @@ export default function SwoViewer({
   );
 
   return (
-    <div className="h-full flex flex-col bg-gray-950">
+    <div className="h-full flex flex-col bg-ground">
       {/* Header */}
-      <div className="bg-gray-900 border-b border-gray-700 p-3">
+      <div className="bg-surface border-b border-line p-3">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-lg font-semibold text-green-400">
-            SWO Trace Viewer
+          <h3 className="text-lg font-semibold text-accent">
+            SWO trace viewer
           </h3>
           <div className="flex items-center gap-2">
             {!isCapturing ? (
-              <button
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={handleStart}
                 disabled={!isConnected}
-                className="px-3 py-1 bg-green-600 hover:bg-green-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded text-sm font-mono transition-colors"
               >
                 Start
-              </button>
+              </Button>
             ) : (
-              <button
-                onClick={handleStop}
-                className="px-3 py-1 bg-red-600 hover:bg-red-500 text-white rounded text-sm font-mono transition-colors"
-              >
+              <Button variant="danger" size="sm" onClick={handleStop}>
                 Stop
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              size="sm"
               onClick={handleTogglePause}
               disabled={!isCapturing}
-              className="px-3 py-1 bg-yellow-600 hover:bg-yellow-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded text-sm font-mono transition-colors"
             >
               {isPaused ? "Resume" : "Pause"}
-            </button>
-            <button
-              onClick={handleClear}
-              className="px-3 py-1 bg-gray-600 hover:bg-gray-500 text-white rounded text-sm font-mono transition-colors"
-            >
+            </Button>
+            <Button size="sm" onClick={handleClear}>
               Clear
-            </button>
-            <button
+            </Button>
+            <Button
+              size="sm"
               onClick={handleExport}
               disabled={entries.length === 0}
-              className="px-3 py-1 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded text-sm font-mono transition-colors"
             >
               Export
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -498,50 +494,40 @@ export default function SwoViewer({
         <div className="flex items-center gap-4 text-sm">
           {/* Search */}
           <div className="flex items-center gap-2">
-            <span className="text-gray-400">Search:</span>
-            <input
+            <span className="text-ink-muted">Search:</span>
+            <Input
               type="text"
+              controlSize="sm"
+              aria-label="Search trace"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter trace..."
-              className="px-2 py-1 bg-gray-800 text-gray-200 rounded border border-gray-700 focus:border-green-400 focus:outline-none font-mono text-xs"
             />
           </div>
 
           {/* Options */}
-          <label className="flex items-center gap-1 text-gray-400 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showTimestamps}
-              onChange={(e) => setShowTimestamps(e.target.checked)}
-              className="cursor-pointer"
-            />
-            <span>Timestamps</span>
-          </label>
-
-          <label className="flex items-center gap-1 text-gray-400 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showRawData}
-              onChange={(e) => setShowRawData(e.target.checked)}
-              className="cursor-pointer"
-            />
-            <span>Raw Data</span>
-          </label>
-
-          <label className="flex items-center gap-1 text-gray-400 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={autoScroll}
-              onChange={(e) => setAutoScroll(e.target.checked)}
-              className="cursor-pointer"
-            />
-            <span>Auto-scroll</span>
-          </label>
+          <Checkbox
+            label="Timestamps"
+            className="text-xs text-ink-muted"
+            checked={showTimestamps}
+            onChange={(e) => setShowTimestamps(e.target.checked)}
+          />
+          <Checkbox
+            label="Raw data"
+            className="text-xs text-ink-muted"
+            checked={showRawData}
+            onChange={(e) => setShowRawData(e.target.checked)}
+          />
+          <Checkbox
+            label="Auto-scroll"
+            className="text-xs text-ink-muted"
+            checked={autoScroll}
+            onChange={(e) => setAutoScroll(e.target.checked)}
+          />
 
           {/* Statistics */}
           {statistics && (
-            <div className="ml-auto text-xs text-gray-500">
+            <div className="ml-auto text-xs text-ink-faint">
               Packets: {statistics.packetsReceived} | Errors:{" "}
               {statistics.syncErrors} | Overflows: {statistics.overflowEvents}
             </div>
@@ -550,32 +536,35 @@ export default function SwoViewer({
 
         {/* Port Filter */}
         <div className="flex items-center gap-2 mt-2">
-          <span className="text-gray-400 text-sm">Ports:</span>
+          <span className="text-ink-muted text-sm">Ports:</span>
           <div className="flex flex-wrap gap-1">
             {Array.from({ length: 16 }, (_, i) => (
               <button
                 key={i}
+                type="button"
+                data-ui="button"
+                aria-pressed={enabledPorts.has(i)}
                 onClick={() => handleTogglePort(i)}
-                className={`px-2 py-0.5 text-xs font-mono rounded transition-colors ${
+                className={`px-2 py-0.5 text-xs font-mono rounded-control transition-colors ${
                   enabledPorts.has(i)
-                    ? `${getPortColor(i)} bg-gray-800 hover:bg-gray-700`
-                    : "text-gray-600 bg-gray-900 hover:bg-gray-800"
+                    ? `${getPortColor(i)} bg-surface-2 hover:bg-surface-3`
+                    : "text-ink-faint bg-surface hover:bg-surface-2"
                 }`}
               >
                 {i}
               </button>
             ))}
-            <button
+            <Button
+              size="xs"
               onClick={() => {
                 const allPorts = Array.from({ length: 32 }, (_, i) => i);
                 setEnabledPorts(
                   new Set(enabledPorts.size === 32 ? [] : allPorts),
                 );
               }}
-              className="px-2 py-0.5 text-xs font-mono rounded bg-gray-800 hover:bg-gray-700 text-gray-400"
             >
               {enabledPorts.size === 32 ? "None" : "All"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -583,10 +572,10 @@ export default function SwoViewer({
       {/* Trace Output */}
       <div
         ref={outputRef}
-        className="flex-1 overflow-y-auto bg-gray-950 p-2 font-mono text-xs"
+        className="flex-1 overflow-y-auto bg-ground p-2 font-mono text-xs"
       >
         {filteredEntries.length === 0 ? (
-          <div className="text-gray-600 text-center py-8">
+          <div className="text-ink-faint text-center py-8">
             {isCapturing
               ? "Waiting for SWO data..."
               : "No trace data. Start capture to begin."}
@@ -599,7 +588,7 @@ export default function SwoViewer({
                 className="flex items-start gap-2 hover:bg-gray-900 px-1 py-0.5"
               >
                 {showTimestamps && (
-                  <span className="text-gray-600 whitespace-nowrap">
+                  <span className="text-ink-faint whitespace-nowrap">
                     {new Date(entry.timestamp).toLocaleTimeString("en-US", {
                       hour12: false,
                       hour: "2-digit",
@@ -618,7 +607,7 @@ export default function SwoViewer({
                   {entry.text}
                 </span>
                 {showRawData && (
-                  <span className="text-gray-600 text-xs whitespace-nowrap font-mono">
+                  <span className="text-ink-faint text-xs whitespace-nowrap font-mono">
                     {entry.rawHex}
                   </span>
                 )}

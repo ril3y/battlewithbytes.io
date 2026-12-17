@@ -12,12 +12,20 @@ import {
   BmpFeature,
 } from "../lib/version/VersionManager";
 import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  ExclamationCircleIcon,
-} from "@heroicons/react/24/outline";
+  Bug,
+  ChartColumn,
+  ChevronDown,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  Crosshair,
+  HardDrive,
+  Package,
+  Settings,
+  Zap,
+} from "lucide-react";
+import { Badge, Button, type BadgeTone } from "@battlewithbytes/ui";
 
 interface VersionCheckProps {
   version: BmpVersion | null;
@@ -40,19 +48,16 @@ export default function VersionCheck({
 
   if (!version) {
     return (
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-4">
+      <div className="bg-surface border border-line rounded-panel p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <ExclamationCircleIcon className="w-5 h-5 text-yellow-500" />
-            <span className="text-sm text-gray-400">Version not detected</span>
+            <CircleAlert aria-hidden="true" className="w-5 h-5 text-warn" />
+            <span className="text-sm text-ink-muted">Version not detected</span>
           </div>
           {onVersionCheck && (
-            <button
-              onClick={onVersionCheck}
-              className="px-3 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded transition-colors"
-            >
-              Check Version
-            </button>
+            <Button size="xs" variant="primary" onClick={onVersionCheck}>
+              Check version
+            </Button>
           )}
         </div>
       </div>
@@ -63,42 +68,43 @@ export default function VersionCheck({
   const badgeColor = versionManager.getVersionBadgeColor();
   const displayVersion = versionManager.getDisplayVersion();
 
-  const getBadgeClasses = () => {
-    switch (badgeColor) {
-      case "green":
-        return "bg-green-600 text-white";
-      case "yellow":
-        return "bg-yellow-600 text-white";
-      case "red":
-        return "bg-red-600 text-white";
-      default:
-        return "bg-gray-600 text-white";
-    }
-  };
+  const badgeTone: BadgeTone =
+    badgeColor === "green"
+      ? "accent"
+      : badgeColor === "yellow"
+        ? "warn"
+        : badgeColor === "red"
+          ? "danger"
+          : "neutral";
 
   const getStatusIcon = (status: FeatureStatus) => {
     switch (status) {
       case FeatureStatus.SUPPORTED:
-        return <CheckCircleIcon className="w-4 h-4 text-green-500" />;
+        return (
+          <CircleCheck aria-hidden="true" className="w-4 h-4 text-accent" />
+        );
       case FeatureStatus.EXPERIMENTAL:
-        return <ExclamationCircleIcon className="w-4 h-4 text-yellow-500" />;
+        return <CircleAlert aria-hidden="true" className="w-4 h-4 text-warn" />;
       case FeatureStatus.NOT_SUPPORTED:
-        return <XCircleIcon className="w-4 h-4 text-red-500" />;
+        return <CircleX aria-hidden="true" className="w-4 h-4 text-danger" />;
       case FeatureStatus.DEPRECATED:
-        return <XCircleIcon className="w-4 h-4 text-gray-500" />;
+        return (
+          <CircleX aria-hidden="true" className="w-4 h-4 text-ink-faint" />
+        );
     }
   };
 
   const getCategoryIcon = (category: BmpFeature["category"]) => {
-    const icons: Record<BmpFeature["category"], string> = {
-      debug: "🐛",
-      power: "⚡",
-      trace: "📊",
-      memory: "💾",
-      target: "🎯",
-      config: "⚙️",
+    const icons: Record<BmpFeature["category"], React.ElementType> = {
+      debug: Bug,
+      power: Zap,
+      trace: ChartColumn,
+      memory: HardDrive,
+      target: Crosshair,
+      config: Settings,
     };
-    return icons[category] || "📦";
+    const Icon = icons[category] || Package;
+    return <Icon aria-hidden="true" className="size-4" />;
   };
 
   const featuresByCategory = {
@@ -111,32 +117,30 @@ export default function VersionCheck({
   };
 
   return (
-    <div className="bg-gray-800 border border-gray-700 rounded-lg">
+    <div className="bg-surface border border-line rounded-panel">
       {/* Header */}
       <div className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
+              iconOnly
               onClick={() => setExpanded(!expanded)}
-              className="text-gray-400 hover:text-white transition-colors"
+              aria-expanded={expanded}
+              aria-label="Toggle version details"
             >
               {expanded ? (
-                <ChevronDownIcon className="w-5 h-5" />
+                <ChevronDown aria-hidden="true" />
               ) : (
-                <ChevronRightIcon className="w-5 h-5" />
+                <ChevronRight aria-hidden="true" />
               )}
-            </button>
+            </Button>
             <div className="flex items-center space-x-3">
-              <span className="text-sm font-medium text-gray-200">
-                BMP Firmware
-              </span>
-              <span
-                className={`px-2 py-1 text-xs rounded-full font-medium ${getBadgeClasses()}`}
-              >
-                {displayVersion}
-              </span>
+              <span className="text-sm font-medium text-ink">BMP Firmware</span>
+              <Badge tone={badgeTone}>{displayVersion}</Badge>
               <div className="flex items-center space-x-1">
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-ink-muted">
                   {report.supportedFeatures}/{report.totalFeatures} features
                 </span>
               </div>
@@ -144,14 +148,14 @@ export default function VersionCheck({
           </div>
           <div className="flex items-center space-x-2">
             {report.isLatest ? (
-              <span className="text-xs text-green-500 flex items-center">
-                <CheckCircleIcon className="w-4 h-4 mr-1" />
+              <span className="text-xs text-accent flex items-center">
+                <CircleCheck aria-hidden="true" className="w-4 h-4 mr-1" />
                 Latest
               </span>
             ) : (
-              <span className="text-xs text-yellow-500 flex items-center">
-                <ExclamationCircleIcon className="w-4 h-4 mr-1" />
-                Update Available
+              <span className="text-xs text-warn flex items-center">
+                <CircleAlert aria-hidden="true" className="w-4 h-4 mr-1" />
+                Update available
               </span>
             )}
           </div>
@@ -160,32 +164,37 @@ export default function VersionCheck({
 
       {/* Expanded Content */}
       {expanded && (
-        <div className="border-t border-gray-700">
+        <div className="border-t border-line">
           {/* Recommendation */}
           {report.recommendation && (
-            <div className="p-4 bg-yellow-900/20 border-b border-gray-700">
+            <div className="p-4 bg-warn/10 border-b border-line">
               <div className="flex items-start space-x-2">
-                <ExclamationCircleIcon className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-yellow-400">
-                  {report.recommendation}
-                </p>
+                <CircleAlert
+                  aria-hidden="true"
+                  className="w-5 h-5 text-warn flex-shrink-0 mt-0.5"
+                />
+                <p className="text-sm text-warn">{report.recommendation}</p>
               </div>
             </div>
           )}
 
           {/* Feature Toggle */}
           <div className="p-4">
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setShowFeatures(!showFeatures)}
-              className="flex items-center space-x-2 text-sm text-gray-400 hover:text-white transition-colors"
+              aria-expanded={showFeatures}
+              icon={
+                showFeatures ? (
+                  <ChevronDown aria-hidden="true" />
+                ) : (
+                  <ChevronRight aria-hidden="true" />
+                )
+              }
             >
-              {showFeatures ? (
-                <ChevronDownIcon className="w-4 h-4" />
-              ) : (
-                <ChevronRightIcon className="w-4 h-4" />
-              )}
-              <span>Feature Details</span>
-            </button>
+              Feature details
+            </Button>
           </div>
 
           {/* Features List */}
@@ -197,12 +206,12 @@ export default function VersionCheck({
 
                   return (
                     <div key={category} className="space-y-2">
-                      <div className="flex items-center space-x-2 text-sm font-medium text-gray-300">
+                      <div className="flex items-center space-x-2 text-sm font-medium text-ink">
                         <span>
                           {getCategoryIcon(category as BmpFeature["category"])}
                         </span>
                         <span className="capitalize">{category}</span>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-ink-faint">
                           ({features.length})
                         </span>
                       </div>
@@ -219,11 +228,9 @@ export default function VersionCheck({
                             >
                               {getStatusIcon(status)}
                               <div className="flex-1">
-                                <div className="text-gray-300">
-                                  {feature.name}
-                                </div>
+                                <div className="text-ink">{feature.name}</div>
                                 {feature.command && (
-                                  <code className="text-gray-500 text-xs">
+                                  <code className="text-ink-faint text-xs">
                                     monitor {feature.command}
                                   </code>
                                 )}
@@ -239,20 +246,23 @@ export default function VersionCheck({
 
               {/* Missing Features */}
               {report.missingFeatures.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-gray-700">
-                  <div className="flex items-center space-x-2 text-sm font-medium text-gray-300">
-                    <XCircleIcon className="w-4 h-4 text-red-500" />
-                    <span>Unavailable Features</span>
-                    <span className="text-xs text-gray-500">
+                <div className="space-y-2 pt-2 border-t border-line">
+                  <div className="flex items-center space-x-2 text-sm font-medium text-ink">
+                    <CircleX
+                      aria-hidden="true"
+                      className="w-4 h-4 text-danger"
+                    />
+                    <span>Unavailable features</span>
+                    <span className="text-xs text-ink-faint">
                       ({report.missingFeatures.length})
                     </span>
                   </div>
                   <div className="ml-6 space-y-1">
                     {report.missingFeatures.map((feature) => (
-                      <div key={feature.id} className="text-xs text-gray-500">
+                      <div key={feature.id} className="text-xs text-ink-faint">
                         <span>{feature.name}</span>
                         {feature.minVersion && (
-                          <span className="ml-2 text-gray-600">
+                          <span className="ml-2 text-ink-faint">
                             (requires v{feature.minVersion})
                           </span>
                         )}

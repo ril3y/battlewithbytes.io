@@ -37,41 +37,19 @@ export default function ActivityIndicator({
     }
   }, [txActive]);
 
-  return (
-    <div className="flex items-center gap-3 px-3 py-2 bg-black/50 border border-gray-800 rounded">
-      {/* RX LED */}
-      <div className="flex items-center gap-2">
-        <div className="relative">
-          <div
-            className={`w-3 h-3 rounded-full transition-all duration-75 ${
-              rxBlink
-                ? "bg-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.8)]"
-                : "bg-blue-900/40 shadow-[0_0_4px_rgba(96,165,250,0.2)]"
-            }`}
-          />
-          {rxBlink && (
-            <div className="absolute inset-0 w-3 h-3 bg-blue-400 rounded-full animate-ping opacity-75" />
-          )}
-        </div>
-        <span className="text-xs font-mono text-gray-400">RX</span>
-      </div>
+  const led = (on: boolean, lit: string, dim: string) =>
+    `size-2 rounded-full transition-colors duration-75 ${on ? lit : dim}`;
 
-      {/* TX LED */}
-      <div className="flex items-center gap-2">
-        <div className="relative">
-          <div
-            className={`w-3 h-3 rounded-full transition-all duration-75 ${
-              txBlink
-                ? "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)]"
-                : "bg-amber-900/40 shadow-[0_0_4px_rgba(251,191,36,0.2)]"
-            }`}
-          />
-          {txBlink && (
-            <div className="absolute inset-0 w-3 h-3 bg-amber-400 rounded-full animate-ping opacity-75" />
-          )}
-        </div>
-        <span className="text-xs font-mono text-gray-400">TX</span>
-      </div>
-    </div>
+  return (
+    <span className="flex items-center gap-2.5" aria-hidden="true">
+      <span className="flex items-center gap-1.5">
+        <span className={led(rxBlink, "bg-info", "bg-info/25")} />
+        RX
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className={led(txBlink, "bg-warn", "bg-warn/25")} />
+        TX
+      </span>
+    </span>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { Search } from "lucide-react";
+import { Badge, Button, Input, buttonClasses } from "@battlewithbytes/ui";
 import { useLibraryManager } from "../lib/hooks/useLibraryManager";
 import {
   searchPlatformIO,
@@ -52,7 +54,9 @@ export function LibraryPanel({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"browse" | "installed">("browse");
   const [librarySource, setLibrarySource] = useState<LibrarySource>("curated");
-  const [platformIOLibraries, setPlatformIOLibraries] = useState<PlatformIOLibrary[]>([]);
+  const [platformIOLibraries, setPlatformIOLibraries] = useState<
+    PlatformIOLibrary[]
+  >([]);
   const [isSearchingPlatformIO, setIsSearchingPlatformIO] = useState(false);
 
   // Load registry libraries on mount and when platform/framework changes
@@ -90,7 +94,14 @@ export function LibraryPanel({
         setIsSearchingPlatformIO(false);
       }
     }
-  }, [searchQuery, platformId, frameworkId, librarySource, loadRegistryLibraries, searchRegistryLibraries]);
+  }, [
+    searchQuery,
+    platformId,
+    frameworkId,
+    librarySource,
+    loadRegistryLibraries,
+    searchRegistryLibraries,
+  ]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -159,61 +170,33 @@ export function LibraryPanel({
     [installedLibraries],
   );
 
+  const tabClass = (active: boolean) =>
+    `cursor-pointer border-0 border-b-2 bg-transparent px-4 py-2 font-mono text-xs transition-colors ${
+      active
+        ? "border-accent text-accent"
+        : "border-transparent text-ink-muted hover:text-ink"
+    }`;
+  const emptyClass = "p-5 text-center text-ink-muted";
+
   return (
-    <div
-      className="library-panel"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        backgroundColor: "var(--bg-secondary, #1e1e1e)",
-        color: "var(--text-primary, #d4d4d4)",
-        fontSize: "13px",
-      }}
-    >
+    <div className="library-panel flex h-full flex-col bg-surface text-[13px] text-ink">
       {/* Tabs */}
-      <div
-        style={{
-          display: "flex",
-          borderBottom: "1px solid var(--border-color, #333)",
-          padding: "0 8px",
-        }}
-      >
+      <div className="flex border-b border-line px-2">
         <button
+          type="button"
+          data-ui="button"
+          aria-pressed={activeTab === "browse"}
           onClick={() => setActiveTab("browse")}
-          style={{
-            padding: "8px 16px",
-            background: "none",
-            border: "none",
-            color:
-              activeTab === "browse"
-                ? "var(--accent-color, #0ea5e9)"
-                : "inherit",
-            borderBottom:
-              activeTab === "browse"
-                ? "2px solid var(--accent-color, #0ea5e9)"
-                : "2px solid transparent",
-            cursor: "pointer",
-          }}
+          className={tabClass(activeTab === "browse")}
         >
-          Browse Libraries
+          Browse libraries
         </button>
         <button
+          type="button"
+          data-ui="button"
+          aria-pressed={activeTab === "installed"}
           onClick={() => setActiveTab("installed")}
-          style={{
-            padding: "8px 16px",
-            background: "none",
-            border: "none",
-            color:
-              activeTab === "installed"
-                ? "var(--accent-color, #0ea5e9)"
-                : "inherit",
-            borderBottom:
-              activeTab === "installed"
-                ? "2px solid var(--accent-color, #0ea5e9)"
-                : "2px solid transparent",
-            cursor: "pointer",
-          }}
+          className={tabClass(activeTab === "installed")}
         >
           Installed ({installedLibraries.length})
         </button>
@@ -221,67 +204,33 @@ export function LibraryPanel({
 
       {/* Browse Tab */}
       {activeTab === "browse" && (
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-          }}
-        >
+        <div className="flex flex-1 flex-col overflow-hidden">
           {/* Source Toggle */}
-          <div
-            style={{
-              display: "flex",
-              padding: "8px",
-              gap: "4px",
-              borderBottom: "1px solid var(--border-color, #333)",
-            }}
-          >
-            <button
+          <div className="flex gap-1 border-b border-line p-2">
+            <Button
+              size="sm"
+              className="flex-1"
+              aria-pressed={librarySource === "curated"}
               onClick={() => setLibrarySource("curated")}
-              style={{
-                flex: 1,
-                padding: "6px 12px",
-                backgroundColor:
-                  librarySource === "curated" ? "#0369a1" : "transparent",
-                border:
-                  librarySource === "curated"
-                    ? "1px solid #0ea5e9"
-                    : "1px solid var(--border-color, #444)",
-                borderRadius: "4px",
-                color: librarySource === "curated" ? "white" : "inherit",
-                cursor: "pointer",
-                fontSize: "12px",
-              }}
             >
-              BattleForge Curated
-            </button>
-            <button
+              BattleForge curated
+            </Button>
+            <Button
+              size="sm"
+              className="flex-1"
+              aria-pressed={librarySource === "platformio"}
               onClick={() => setLibrarySource("platformio")}
-              style={{
-                flex: 1,
-                padding: "6px 12px",
-                backgroundColor:
-                  librarySource === "platformio" ? "#7c3aed" : "transparent",
-                border:
-                  librarySource === "platformio"
-                    ? "1px solid #a78bfa"
-                    : "1px solid var(--border-color, #444)",
-                borderRadius: "4px",
-                color: librarySource === "platformio" ? "white" : "inherit",
-                cursor: "pointer",
-                fontSize: "12px",
-              }}
             >
-              PlatformIO Community
-            </button>
+              PlatformIO community
+            </Button>
           </div>
 
           {/* Search Input */}
-          <div style={{ padding: "8px", display: "flex", gap: "8px" }}>
-            <input
+          <div className="flex gap-2 p-2">
+            <Input
               type="text"
+              controlSize="sm"
+              aria-label="Search libraries"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -290,49 +239,29 @@ export function LibraryPanel({
                   ? "Search curated libraries..."
                   : "Search PlatformIO (14k+ libraries)..."
               }
-              style={{
-                flex: 1,
-                padding: "6px 10px",
-                backgroundColor: "var(--input-bg, #2d2d2d)",
-                border: "1px solid var(--border-color, #444)",
-                borderRadius: "4px",
-                color: "inherit",
-                fontSize: "13px",
-              }}
+              className="flex-1"
             />
-            <button
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Search aria-hidden="true" />}
               onClick={handleSearch}
               disabled={isLoadingRegistry || isSearchingPlatformIO}
-              style={{
-                padding: "6px 12px",
-                backgroundColor:
-                  librarySource === "platformio" ? "#7c3aed" : "var(--button-bg, #0ea5e9)",
-                border: "none",
-                borderRadius: "4px",
-                color: "white",
-                cursor: isLoadingRegistry || isSearchingPlatformIO ? "wait" : "pointer",
-                opacity: isLoadingRegistry || isSearchingPlatformIO ? 0.5 : 1,
-              }}
             >
-              {isLoadingRegistry || isSearchingPlatformIO ? "Loading..." : "Search"}
-            </button>
+              {isLoadingRegistry || isSearchingPlatformIO
+                ? "Loading..."
+                : "Search"}
+            </Button>
           </div>
 
           {/* Platform/Framework Info */}
           {(platformId || frameworkId) && (
-            <div
-              style={{
-                padding: "4px 8px",
-                fontSize: "11px",
-                color: "var(--text-secondary, #888)",
-                borderBottom: "1px solid var(--border-color, #333)",
-              }}
-            >
+            <div className="border-b border-line px-2 py-1 text-[11px] text-ink-muted">
               Showing libraries compatible with{" "}
               {platformId && <strong>{platformId}</strong>}
               {platformId && frameworkId && " + "}
               {frameworkId && (
-                <strong style={{ color: "#10b981" }}>{frameworkId}</strong>
+                <strong className="text-accent">{frameworkId}</strong>
               )}
               {architecture && <> ({architecture})</>}
             </div>
@@ -340,42 +269,22 @@ export function LibraryPanel({
 
           {/* Progress / Error */}
           {progress && (
-            <div
-              style={{
-                padding: "4px 8px",
-                color: "var(--text-secondary, #888)",
-                fontSize: "12px",
-              }}
-            >
-              {progress}
-            </div>
+            <div className="px-2 py-1 text-xs text-ink-muted">{progress}</div>
           )}
           {error && (
-            <div
-              style={{
-                padding: "4px 8px",
-                color: "var(--error-color, #f87171)",
-                fontSize: "12px",
-              }}
-            >
-              {error}
-            </div>
+            <div className="px-2 py-1 text-xs text-danger">{error}</div>
           )}
 
           {/* Results */}
-          <div style={{ flex: 1, overflow: "auto", padding: "8px" }}>
+          <div className="flex-1 overflow-auto p-2">
             {/* Curated Libraries */}
             {librarySource === "curated" && (
               <>
                 {registryLibraries.length === 0 && !isLoadingRegistry && (
-                  <div
-                    style={{
-                      color: "var(--text-secondary, #888)",
-                      textAlign: "center",
-                      padding: "20px",
-                    }}
-                  >
-                    {searchQuery ? "No libraries found" : "No libraries available"}
+                  <div className={emptyClass}>
+                    {searchQuery
+                      ? "No libraries found"
+                      : "No libraries available"}
                   </div>
                 )}
                 {registryLibraries.map((lib) => (
@@ -395,23 +304,14 @@ export function LibraryPanel({
             {librarySource === "platformio" && (
               <>
                 {platformIOLibraries.length === 0 && !isSearchingPlatformIO && (
-                  <div
-                    style={{
-                      color: "var(--text-secondary, #888)",
-                      textAlign: "center",
-                      padding: "20px",
-                    }}
-                  >
+                  <div className={emptyClass}>
                     {searchQuery
                       ? "No libraries found. Try different keywords."
                       : "Enter a search term to find libraries on PlatformIO."}
                   </div>
                 )}
                 {platformIOLibraries.map((lib) => (
-                  <PlatformIOLibraryCard
-                    key={lib.id}
-                    library={lib}
-                  />
+                  <PlatformIOLibraryCard key={lib.id} library={lib} />
                 ))}
               </>
             )}
@@ -421,66 +321,54 @@ export function LibraryPanel({
 
       {/* Installed Tab */}
       {activeTab === "installed" && (
-        <div style={{ flex: 1, overflow: "auto", padding: "8px" }}>
+        <div className="flex-1 overflow-auto p-2">
           {installedLibraries.length === 0 && (
-            <div
-              style={{
-                color: "var(--text-secondary, #888)",
-                textAlign: "center",
-                padding: "20px",
-              }}
-            >
-              No libraries installed yet
-            </div>
+            <div className={emptyClass}>No libraries installed yet</div>
           )}
           {installedLibraries.map((lib) => (
             <div
               key={`${lib.name}@${lib.version}`}
-              style={{
-                padding: "12px",
-                marginBottom: "8px",
-                backgroundColor: "var(--card-bg, #252526)",
-                borderRadius: "4px",
-                border: "1px solid var(--border-color, #333)",
-              }}
+              className="mb-2 rounded-control border border-line bg-surface-2 p-3"
             >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "flex-start",
-                }}
-              >
+              <div className="flex items-start justify-between">
                 <div>
-                  <div style={{ fontWeight: "bold" }}>{lib.name}</div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "var(--text-secondary, #888)",
-                    }}
-                  >
+                  <div className="font-bold">{lib.name}</div>
+                  <div className="text-xs text-ink-muted">
                     v{lib.version} - {formatSize(lib.size)}
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="danger"
+                  size="xs"
                   onClick={() => handleUninstall(lib.name)}
-                  style={{
-                    padding: "4px 8px",
-                    backgroundColor: "var(--error-bg, #7f1d1d)",
-                    border: "none",
-                    borderRadius: "4px",
-                    color: "white",
-                    fontSize: "12px",
-                    cursor: "pointer",
-                  }}
                 >
                   Remove
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function TagRow({
+  items,
+  tone,
+  className,
+}: {
+  items: string[];
+  tone?: "neutral" | "info" | "accent";
+  className: string;
+}) {
+  return (
+    <div className={`flex flex-wrap gap-1 ${className}`}>
+      {items.map((item) => (
+        <Badge key={item} tone={tone}>
+          {item}
+        </Badge>
+      ))}
     </div>
   );
 }
@@ -500,147 +388,34 @@ function RegistryLibraryCard({
   hasArchitecture: boolean;
 }) {
   return (
-    <div
-      style={{
-        padding: "12px",
-        marginBottom: "8px",
-        backgroundColor: "var(--card-bg, #252526)",
-        borderRadius: "4px",
-        border: "1px solid var(--border-color, #333)",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-        }}
-      >
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: "bold" }}>{library.name}</div>
-          <div
-            style={{
-              fontSize: "12px",
-              color: "var(--text-secondary, #888)",
-              margin: "4px 0",
-            }}
-          >
-            v{library.version}
-          </div>
-          <div
-            style={{ fontSize: "12px", lineHeight: "1.4", marginTop: "4px" }}
-          >
-            {library.description}
-          </div>
-          {/* Tags */}
+    <div className="mb-2 rounded-control border border-line bg-surface-2 p-3">
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="font-bold">{library.name}</div>
+          <div className="my-1 text-xs text-ink-muted">v{library.version}</div>
+          <div className="mt-1 text-xs leading-snug">{library.description}</div>
           {library.tags && library.tags.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginTop: "8px",
-              }}
-            >
-              {library.tags.slice(0, 4).map((tag) => (
-                <span
-                  key={tag}
-                  style={{
-                    padding: "2px 6px",
-                    backgroundColor: "var(--tag-bg, #333)",
-                    borderRadius: "3px",
-                    fontSize: "10px",
-                    color: "var(--text-secondary, #888)",
-                  }}
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <TagRow items={library.tags.slice(0, 4)} className="mt-2" />
           )}
-          {/* Platform badges */}
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "4px",
-              marginTop: "6px",
-            }}
-          >
-            {library.platforms.map((platform) => (
-              <span
-                key={platform}
-                style={{
-                  padding: "2px 6px",
-                  backgroundColor: "var(--platform-bg, #1e3a5f)",
-                  borderRadius: "3px",
-                  fontSize: "10px",
-                  color: "var(--accent-color, #0ea5e9)",
-                }}
-              >
-                {platform}
-              </span>
-            ))}
-          </div>
-          {/* Framework badges */}
+          <TagRow items={library.platforms} tone="info" className="mt-1.5" />
           {library.frameworks && library.frameworks.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginTop: "4px",
-              }}
-            >
-              {library.frameworks.map((framework) => (
-                <span
-                  key={framework}
-                  style={{
-                    padding: "2px 6px",
-                    backgroundColor: "#064e3b",
-                    borderRadius: "3px",
-                    fontSize: "10px",
-                    color: "#10b981",
-                  }}
-                >
-                  {framework}
-                </span>
-              ))}
-            </div>
+            <TagRow items={library.frameworks} tone="accent" className="mt-1" />
           )}
         </div>
-        <button
+        <Button
+          variant="outline"
+          size="xs"
+          className="ml-3"
           onClick={onInstall}
           disabled={isInstalled || isInstalling || !hasArchitecture}
           title={!hasArchitecture ? "Select a platform first" : undefined}
-          style={{
-            padding: "6px 12px",
-            backgroundColor: isInstalled
-              ? "var(--success-bg, #166534)"
-              : !hasArchitecture
-                ? "var(--disabled-bg, #444)"
-                : "var(--button-bg, #0ea5e9)",
-            border: "none",
-            borderRadius: "4px",
-            color: "white",
-            fontSize: "12px",
-            cursor:
-              isInstalled || !hasArchitecture
-                ? "default"
-                : isInstalling
-                  ? "wait"
-                  : "pointer",
-            opacity: isInstalling || !hasArchitecture ? 0.5 : 1,
-            marginLeft: "12px",
-            flexShrink: 0,
-          }}
         >
           {isInstalled
             ? "Installed"
             : isInstalling
               ? "Installing..."
               : "Install"}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -655,135 +430,29 @@ function PlatformIOLibraryCard({ library }: { library: PlatformIOLibrary }) {
   };
 
   return (
-    <div
-      style={{
-        padding: "12px",
-        marginBottom: "8px",
-        backgroundColor: "var(--card-bg, #252526)",
-        borderRadius: "4px",
-        border: "1px solid #5b21b6",
-        borderLeft: "3px solid #7c3aed",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-        }}
-      >
-        <div style={{ flex: 1 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontWeight: "bold" }}>{library.name}</span>
-            <span
-              style={{
-                fontSize: "10px",
-                padding: "1px 4px",
-                backgroundColor: "#5b21b6",
-                color: "#c4b5fd",
-                borderRadius: "2px",
-              }}
-            >
-              PlatformIO
-            </span>
+    <div className="mb-2 rounded-control border border-line border-l-[3px] border-l-violet bg-surface-2 p-3">
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <span className="font-bold">{library.name}</span>
+            <Badge tone="violet">PlatformIO</Badge>
           </div>
-          <div
-            style={{
-              fontSize: "12px",
-              color: "var(--text-secondary, #888)",
-              margin: "4px 0",
-              display: "flex",
-              gap: "12px",
-            }}
-          >
+          <div className="my-1 flex gap-3 text-xs text-ink-muted">
             <span>v{library.version}</span>
             <span>by {library.author}</span>
             <span title="Monthly downloads">
               {formatDownloads(library.downloads)} downloads
             </span>
           </div>
-          <div
-            style={{ fontSize: "12px", lineHeight: "1.4", marginTop: "4px" }}
-          >
-            {library.description}
-          </div>
-          {/* Keywords */}
+          <div className="mt-1 text-xs leading-snug">{library.description}</div>
           {library.keywords.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginTop: "8px",
-              }}
-            >
-              {library.keywords.slice(0, 4).map((keyword) => (
-                <span
-                  key={keyword}
-                  style={{
-                    padding: "2px 6px",
-                    backgroundColor: "var(--tag-bg, #333)",
-                    borderRadius: "3px",
-                    fontSize: "10px",
-                    color: "var(--text-secondary, #888)",
-                  }}
-                >
-                  {keyword}
-                </span>
-              ))}
-            </div>
+            <TagRow items={library.keywords.slice(0, 4)} className="mt-2" />
           )}
-          {/* Platform badges */}
           {library.platforms.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginTop: "6px",
-              }}
-            >
-              {library.platforms.map((platform) => (
-                <span
-                  key={platform}
-                  style={{
-                    padding: "2px 6px",
-                    backgroundColor: "var(--platform-bg, #1e3a5f)",
-                    borderRadius: "3px",
-                    fontSize: "10px",
-                    color: "var(--accent-color, #0ea5e9)",
-                  }}
-                >
-                  {platform}
-                </span>
-              ))}
-            </div>
+            <TagRow items={library.platforms} tone="info" className="mt-1.5" />
           )}
-          {/* Framework badges */}
           {library.frameworks.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginTop: "4px",
-              }}
-            >
-              {library.frameworks.map((framework) => (
-                <span
-                  key={framework}
-                  style={{
-                    padding: "2px 6px",
-                    backgroundColor: "#064e3b",
-                    borderRadius: "3px",
-                    fontSize: "10px",
-                    color: "#10b981",
-                  }}
-                >
-                  {framework}
-                </span>
-              ))}
-            </div>
+            <TagRow items={library.frameworks} tone="accent" className="mt-1" />
           )}
         </div>
         {/* Info button linking to PlatformIO */}
@@ -792,17 +461,8 @@ function PlatformIOLibraryCard({ library }: { library: PlatformIOLibrary }) {
             href={library.homepage}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              padding: "6px 12px",
-              backgroundColor: "#5b21b6",
-              border: "none",
-              borderRadius: "4px",
-              color: "white",
-              fontSize: "12px",
-              textDecoration: "none",
-              marginLeft: "12px",
-              flexShrink: 0,
-            }}
+            data-ui="button"
+            className={`${buttonClasses({ size: "xs" })} ml-3 no-underline`}
           >
             View
           </a>

@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import Tooltip from "@battlewithbytes/utils/Tooltip"; // Assuming Tooltip component exists
+import {
+  Button,
+  Field,
+  Input,
+  Kbd,
+  Select,
+  Tooltip,
+} from "@battlewithbytes/ui";
 import {
   // Import necessary functions from the corrected inputUtils
   isValidNumberInput,
@@ -42,7 +49,11 @@ const FIELDS: ReadonlyArray<{
     label: "Resistance (R)",
     placeholder: "e.g., 5 (5Ω), 1k (1kΩ)",
   },
-  { name: "power", label: "Power (P)", placeholder: "e.g., 5 (5W), 10m (10mW)" },
+  {
+    name: "power",
+    label: "Power (P)",
+    placeholder: "e.g., 5 (5W), 10m (10mW)",
+  },
 ];
 
 const OhmsLawForm: React.FC<OhmsLawFormProps> = ({
@@ -141,142 +152,96 @@ const OhmsLawForm: React.FC<OhmsLawFormProps> = ({
     }
   };
 
-  // Tooltip function remains the same
   const getTooltip = (name: string) => {
     return getParameterTooltip(name);
   };
-  const getDisabledTooltip = (fieldName: string) => {
-    if (shouldDisableField(fieldName)) {
-      return "Enter exactly 2 values to calculate the others. Clear a field to edit this one.";
-    }
-    return getTooltip(fieldName);
-  };
+
+  const modeLabel =
+    calculationMode.charAt(0).toUpperCase() + calculationMode.slice(1);
 
   // --- JSX Structure ---
   return (
-    <form onSubmit={handleSubmit} className="ohms-law-form">
-      {/* Calculation Mode Selector */}
-      <div className="mb-6">
-        <label
-          htmlFor="calculationModeSelect"
-          className="block text-sm font-medium mb-2"
-        >
-          Calculate
-        </label>
-        <select
-          id="calculationModeSelect" // Added id for label association
-          className="w-full bg-black/30 border border-gray-700 rounded-md p-2 text-white font-mono focus:border-[#00ff9d] focus:outline-none focus:ring-1 focus:ring-[#00ff9d]"
-          value={calculationMode}
-          onChange={handleModeChange}
-        >
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <Field label="Solve for">
+        <Select value={calculationMode} onChange={handleModeChange}>
           <option value="voltage">Voltage (V)</option>
           <option value="current">Current (I)</option>
           <option value="resistance">Resistance (R)</option>
           <option value="power">Power (P)</option>
-        </select>
+        </Select>
+      </Field>
+
+      <div className="rounded-control border border-line bg-surface-2 p-4 text-sm text-ink-muted">
+        <p>
+          Enter <strong className="text-ink">exactly two</strong> of the other
+          values. Suffixes k, M, G, m and u/µ work:
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 font-mono text-xs">
+          <li>
+            Current: <Kbd>5</Kbd> is 5 A, <Kbd>5m</Kbd> is 5 mA, <Kbd>10u</Kbd>{" "}
+            is 10 µA
+          </li>
+          <li>
+            Resistance: <Kbd>1k</Kbd> is 1 kΩ, <Kbd>2M</Kbd> is 2 MΩ
+          </li>
+          <li>
+            Power: <Kbd>10m</Kbd> is 10 mW
+          </li>
+        </ul>
       </div>
 
-      {/* Instructions Box */}
-      <div className="bg-black/40 border border-gray-800 rounded-md p-4 mb-6">
-        <p className="text-sm text-[#00ff9d] font-mono mb-2">INSTRUCTIONS</p>
-        <p className="text-sm text-gray-300">
-          Select the value to calculate, then enter values for{" "}
-          <strong>exactly 2</strong> of the other parameters.
-        </p>
-        <div className="mt-2 text-xs text-gray-400 space-y-1">
-          <p>• Examples:</p>
-          <ul className="ml-4 list-disc">
-            <li>
-              Voltage: <span className="text-yellow-400">5</span> (5V)
-            </li>
-            <li>
-              Current: <span className="text-yellow-400">5</span> (5A),{" "}
-              <span className="text-yellow-400">5m</span> or{" "}
-              <span className="text-yellow-400">5mA</span> (5mA),{" "}
-              <span className="text-yellow-400">10u</span> (10µA)
-            </li>
-            <li>
-              Resistance: <span className="text-yellow-400">5</span> (5Ω),{" "}
-              <span className="text-yellow-400">1k</span> (1kΩ),{" "}
-              <span className="text-yellow-400">2M</span> (2MΩ)
-            </li>
-            <li>
-              Power: <span className="text-yellow-400">5</span> (5W),{" "}
-              <span className="text-yellow-400">10m</span> (10mW)
-            </li>
-          </ul>
-          <p>• Suffixes k, M, G, m, u/µ are supported.</p>
-        </div>
-        <p className="text-xs text-gray-400 mt-2">
-          {filledFieldsCount < 2 ? (
-            `Enter ${2 - filledFieldsCount} more value(s).`
-          ) : filledFieldsCount > 2 ? (
-            <span className="text-red-500">
-              Clear a value. Only 2 inputs needed.
-            </span>
-          ) : (
-            <span className="text-green-500">Ready to Calculate!</span>
-          )}
-        </p>
-      </div>
-
-      {/* Input Fields */}
       <div className="space-y-4">
         {FIELDS.map(({ name, label, placeholder }) =>
           calculationMode === name ? null : (
-            <div key={name}>
-              <label
-                htmlFor={`${name}Input`}
-                className="block text-sm font-medium mb-2"
-              >
-                {label}
-              </label>
-              <Tooltip text={getDisabledTooltip(name)} position="top">
-                <input
-                  id={`${name}Input`}
-                  // "text" keeps SI-suffix input (5m, 1k) working; validation
-                  // handles the format. inputMode hints mobile keyboards.
+            <Field
+              key={name}
+              label={label}
+              hint={
+                shouldDisableField(name) ? (
+                  "Two values are enough. Clear one of them to use this field."
+                ) : warnings[name] ? (
+                  <span className="text-warn">{warnings[name]}</span>
+                ) : undefined
+              }
+            >
+              {/* type="text" keeps SI-suffix input (5m, 1k) working;
+                  validation handles the format. inputMode hints mobile
+                  keyboards. */}
+              <Tooltip block text={getTooltip(name)}>
+                <Input
                   type="text"
                   inputMode="decimal"
                   name={name}
-                  className={`w-full bg-black/30 border ${shouldDisableField(name) ? "border-red-800 bg-red-900/20 cursor-not-allowed text-gray-500" : "border-gray-700"} rounded-md p-2 text-white font-mono focus:border-[#00ff9d] focus:outline-none focus:ring-1 focus:ring-[#00ff9d]`}
                   value={values[name]}
                   onChange={handleInputChange}
                   placeholder={placeholder}
                   disabled={shouldDisableField(name)}
                 />
               </Tooltip>
-              {warnings[name] && (
-                <div className="text-yellow-400 text-sm mt-1">
-                  {warnings[name]}
-                </div>
-              )}
-            </div>
+            </Field>
           ),
         )}
       </div>
 
-      {/* Action Buttons */}
-      <div className="mt-6 flex space-x-4 mb-8">
-        <button
-          type="submit"
-          className={`flex-1 font-mono py-2 px-4 rounded-md transition-all duration-300 ${
-            filledFieldsCount === 2
-              ? "bg-[#00ff9d]/20 hover:bg-[#00ff9d]/30 border border-[#00ff9d]/50 text-[#00ff9d]"
-              : "bg-gray-700/50 border border-gray-600 text-gray-500 cursor-not-allowed"
-          }`}
-          disabled={filledFieldsCount !== 2} // Disable if not exactly 2 fields are filled
-        >
-          Calculate{" "}
-          {calculationMode.charAt(0).toUpperCase() + calculationMode.slice(1)}
-        </button>
-        <button
-          type="button"
-          onClick={onClear}
-          className="flex-1 bg-gray-800/50 hover:bg-gray-800/70 border border-gray-700 text-gray-300 font-mono py-2 px-4 rounded-md transition-all duration-300"
-        >
-          Clear All
-        </button>
+      <div>
+        <div className="flex gap-3">
+          <Button
+            type="submit"
+            variant="primary"
+            className="flex-1"
+            disabled={filledFieldsCount !== 2}
+          >
+            Calculate {modeLabel.toLowerCase()}
+          </Button>
+          <Button onClick={onClear}>Clear all</Button>
+        </div>
+        <p role="status" className="mt-2 font-mono text-xs text-ink-faint">
+          {filledFieldsCount < 2
+            ? `Enter ${2 - filledFieldsCount} more ${filledFieldsCount === 1 ? "value" : "values"}.`
+            : filledFieldsCount > 2
+              ? "Clear a value: only two are needed."
+              : "Ready to calculate."}
+        </p>
       </div>
     </form>
   );

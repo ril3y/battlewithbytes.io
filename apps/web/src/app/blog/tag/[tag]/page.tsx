@@ -1,3 +1,4 @@
+import { buttonClasses } from "@battlewithbytes/ui";
 import { getBlogPostsByTag, getAllTags } from "@/lib/blog";
 import Link from "next/link";
 import Image from "next/image";
@@ -47,7 +48,11 @@ export default async function TagPage({ params }: PageProps) {
           <p className="mb-8">
             No posts were found with the tag &quot;{decodedTag}&quot;.
           </p>
-          <Link href="/blog" className="button">
+          <Link
+            href="/blog"
+            data-ui="button"
+            className={buttonClasses({ variant: "outline", size: "lg" })}
+          >
             Back to Blog
           </Link>
         </div>
@@ -59,13 +64,13 @@ export default async function TagPage({ params }: PageProps) {
     <main className="min-h-screen py-16 px-4">
       <div className="max-w-7xl mx-auto">
         <header className="mb-12 text-center">
-          <div className="inline-block bg-gray-800 text-green-400 px-4 py-2 rounded-full text-lg font-mono mb-4">
+          <div className="inline-block bg-surface-3 text-accent px-4 py-2 rounded-full text-lg font-mono mb-4">
             #{decodedTag}
           </div>
           <h1 className="text-3xl md:text-4xl font-bold font-mono mb-4">
             Posts Tagged with &quot;{decodedTag}&quot;
           </h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-ink-muted max-w-2xl mx-auto">
             {posts.length} {posts.length === 1 ? "post" : "posts"} found
           </p>
         </header>
@@ -77,11 +82,11 @@ export default async function TagPage({ params }: PageProps) {
             return (
               <article
                 key={post.slug}
-                className="bg-black/50 border border-gray-800 rounded-lg overflow-hidden hover:border-green-400/50 transition-all duration-300 transform hover:-translate-y-1"
+                className="bg-black/50 border border-line rounded-lg overflow-hidden hover:border-accent/50 transition-all duration-300 transform hover:-translate-y-1"
               >
                 {post.coverImage && (
                   <Link href={`/blog/${post.slug}`} className="block">
-                    <div className="relative w-full h-56 md:h-64 overflow-hidden border-b border-gray-800">
+                    <div className="relative w-full h-56 md:h-64 overflow-hidden border-b border-line">
                       <Image
                         src={post.coverImage}
                         alt={post.title || "Blog post"}
@@ -99,10 +104,10 @@ export default async function TagPage({ params }: PageProps) {
                       <Link
                         href={`/blog/tag/${t}`}
                         key={t}
-                        className={`bg-gray-800 px-2 py-1 rounded-full text-xs font-mono ${
+                        className={`bg-surface-3 px-2 py-1 rounded-full text-xs font-mono ${
                           t.toLowerCase() === decodedTag.toLowerCase()
-                            ? "text-white border border-green-400"
-                            : "text-green-400"
+                            ? "text-ink border border-accent"
+                            : "text-accent"
                         }`}
                       >
                         #{t}
@@ -113,17 +118,17 @@ export default async function TagPage({ params }: PageProps) {
                   <h2 className="text-xl font-bold mb-3">
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="hover:text-green-400 transition-colors"
+                      className="hover:text-accent transition-colors"
                     >
                       {post.title}
                     </Link>
                   </h2>
 
-                  <p className="text-gray-400 mb-4 text-sm line-clamp-3">
+                  <p className="text-ink-muted mb-4 text-sm line-clamp-3">
                     {post.excerpt}
                   </p>
 
-                  <div className="flex justify-between items-center text-sm text-gray-500">
+                  <div className="flex justify-between items-center text-sm text-ink-faint">
                     <span>{post.author}</span>
                     <time dateTime={post.date}>{formattedDate}</time>
                   </div>
@@ -136,7 +141,8 @@ export default async function TagPage({ params }: PageProps) {
         <div className="mt-12 text-center">
           <Link
             href="/blog"
-            className="inline-block bg-transparent border border-green-400 text-green-400 px-6 py-3 rounded-md font-mono hover:bg-green-400 hover:text-black transition-colors"
+            data-ui="button"
+            className={buttonClasses({ variant: "outline", size: "lg" })}
           >
             Back to All Posts
           </Link>

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ComponentDefinition } from '../../../lib/component-library';
 import { ComponentCard } from './ComponentCard';
+import { theme } from '../theme';
 
 interface ComponentGridProps {
     components: ComponentDefinition[];
@@ -24,10 +25,10 @@ export const ComponentGrid: React.FC<ComponentGridProps> = ({
             <div
                 style={{
                     textAlign: 'center',
-                    color: '#666',
-                    padding: '40px',
-                    fontSize: '14px',
-                    fontFamily: 'Roboto Mono, monospace',
+                    color: theme.inkMuted,
+                    padding: 40,
+                    fontSize: 13,
+                    fontFamily: theme.fontMono,
                 }}
             >
                 {searchQuery
@@ -42,7 +43,7 @@ export const ComponentGrid: React.FC<ComponentGridProps> = ({
             style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                gap: '20px',
+                gap: 16,
             }}
         >
             {components.map((component) => (

@@ -37,7 +37,10 @@
       "env": [
         "NODE_ENV",
         "NEXT_TELEMETRY_DISABLED",
-        "NEXT_PUBLIC_*"
+        "NEXT_PUBLIC_*",
+        "GITHUB_SHA",
+        "GITHUB_REF_NAME",
+        "GITHUB_REF_TYPE"
       ]
     },
     "dev:wasm": {

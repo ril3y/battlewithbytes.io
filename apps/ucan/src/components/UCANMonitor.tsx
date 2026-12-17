@@ -7,8 +7,40 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import {
+  Binary,
+  Braces,
+  ChartColumn,
+  Copy,
+  FileText,
+  List,
+  Lock,
+  Maximize2,
+  Minimize2,
+  Palette,
+  Pause,
+  Play,
+  ScanSearch,
+  ScrollText,
+  Search,
+  Send,
+  Settings,
+  Trash2,
+  TriangleAlert,
+  Upload,
+  X,
+  Zap,
+} from "lucide-react";
+import {
+  AppFooter,
+  AppHeader,
+  Badge,
+  Button,
+  IconButton,
+  Select,
+  StatusItem,
+  useLeaveGuard,
+} from "@battlewithbytes/ui";
 import { withBasePath } from "@battlewithbytes/utils";
 import MessageLog from "./MessageLog";
 import FilterPanel from "./FilterPanel";
@@ -58,6 +90,8 @@ interface UCANMonitorProps {
 export default function UCANMonitor({}: UCANMonitorProps) {
   // Connection state
   const [isConnected, setIsConnected] = useState(false);
+  // Leaving the page drops the serial connection, so ask first.
+  useLeaveGuard(isConnected);
   const [serialConfig, setSerialConfig] = useState<SerialConfig>(
     DEFAULT_SERIAL_CONFIG,
   );
@@ -168,19 +202,20 @@ export default function UCANMonitor({}: UCANMonitorProps) {
       updateMessagesAndStats();
     });
 
-    // Handle page unload/reload - disconnect serial port
-    const handleBeforeUnload = () => {
+    // Release the serial port when the page goes away. pagehide, not
+    // beforeunload: beforeunload fires when the browser asks "leave site?"
+    // (see useLeaveGuard below), and answering "stay" must not disconnect.
+    const handlePageHide = () => {
       if (serialBridgeRef.current?.isConnected()) {
-        // Synchronous disconnect for beforeunload
         serialBridgeRef.current.disconnect();
       }
     };
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("pagehide", handlePageHide);
 
     return () => {
       // Cleanup on unmount
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("pagehide", handlePageHide);
       if (serialBridgeRef.current?.isConnected()) {
         serialBridgeRef.current.disconnect();
       }
@@ -1047,79 +1082,60 @@ export default function UCANMonitor({}: UCANMonitorProps) {
   );
 
   return (
-    <div className={`flex flex-col h-screen bg-gray-950 text-white`}>
-      {/* Header - Always shown with logo */}
-      <div className="bg-gray-900 border-b border-gray-700 p-4">
-        <div className="max-w-[1920px] mx-auto px-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Image
-              src={withBasePath("/ucanlogo.png")}
-              alt="uCAN Logo"
-              width={92}
-              height={92}
-              className="rounded"
-            />
-            <div>
-              <h1 className="text-2xl font-bold font-mono">
-                <span className="text-green-400">u</span>CAN Monitor
-              </h1>
-              <p className="text-sm text-gray-400">
-                Universal CAN Bus Analyzer
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/"
-            className="text-gray-300 hover:text-green-400 transition-colors font-mono text-sm flex items-center gap-2"
-          >
-            <span>← Back to Home</span>
-          </Link>
-        </div>
-      </div>
+    <div className="flex h-dvh flex-col bg-ground text-ink">
+      <AppHeader
+        name={
+          <>
+            <span className="text-accent">u</span>CAN Monitor
+          </>
+        }
+        tagline="Universal CAN bus analyzer"
+        logoSrc={withBasePath("/ucanlogo.png")}
+      />
 
       {/* Toolbar */}
-      <div className="bg-gray-900 border-b border-gray-700 p-3">
-        <div className="max-w-[1920px] mx-auto px-4 flex items-center justify-between">
+      <div className="border-b border-line bg-surface p-3">
+        <div className="mx-auto flex max-w-[1920px] items-center justify-between px-4">
           <div className="flex items-center gap-2">
             {/* View Mode Toggle */}
-            <div className="flex gap-1 bg-gray-950 border border-gray-700 rounded p-1">
-              <button
+            <div
+              role="group"
+              aria-label="View mode"
+              className="flex gap-1 rounded-control border border-line bg-ground p-1"
+            >
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-pressed={displayOptions.viewMode === "list"}
+                icon={<List aria-hidden="true" />}
                 onClick={() => setViewMode("list")}
-                className={`px-3 py-1 text-sm rounded transition-colors ${
-                  displayOptions.viewMode === "list"
-                    ? "bg-green-600 text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
               >
-                📋 List
-              </button>
-              <button
+                List
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-pressed={displayOptions.viewMode === "hex"}
+                icon={<Binary aria-hidden="true" />}
                 onClick={() => setViewMode("hex")}
-                className={`px-3 py-1 text-sm rounded transition-colors ${
-                  displayOptions.viewMode === "hex"
-                    ? "bg-green-600 text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
               >
-                🔢 Hex
-              </button>
-              <button
+                Hex
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-pressed={displayOptions.viewMode === "stats"}
+                icon={<ChartColumn aria-hidden="true" />}
                 onClick={() => setViewMode("stats")}
-                className={`px-3 py-1 text-sm rounded transition-colors ${
-                  displayOptions.viewMode === "stats"
-                    ? "bg-green-600 text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
               >
-                📊 Stats
-              </button>
-              <button
+                Stats
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-pressed={displayOptions.viewMode === "decoded"}
+                icon={<ScanSearch aria-hidden="true" />}
                 onClick={() => setViewMode("decoded")}
-                className={`px-3 py-1 text-sm rounded transition-colors ${
-                  displayOptions.viewMode === "decoded"
-                    ? "bg-green-600 text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
                 disabled={!activeDefinitionId}
                 title={
                   !activeDefinitionId
@@ -1127,117 +1143,117 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                     : "Show decoded messages"
                 }
               >
-                🔍 Decoded
-              </button>
+                Decoded
+              </Button>
             </div>
 
             {/* Pause/Resume */}
-            <button
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-pressed={displayOptions.paused}
+              icon={
+                displayOptions.paused ? (
+                  <Play aria-hidden="true" />
+                ) : (
+                  <Pause aria-hidden="true" />
+                )
+              }
               onClick={togglePause}
-              className={`px-4 py-1 text-sm rounded border transition-colors ${
-                displayOptions.paused
-                  ? "bg-yellow-600/20 border-yellow-500/50 text-yellow-300"
-                  : "bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700"
-              }`}
             >
-              {displayOptions.paused ? "▶️ Resume" : "⏸️ Pause"}
-            </button>
+              {displayOptions.paused ? "Resume" : "Pause"}
+            </Button>
 
             {/* Auto-Scroll Toggle */}
-            <button
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-pressed={displayOptions.autoScroll}
+              icon={
+                displayOptions.autoScroll ? (
+                  <ScrollText aria-hidden="true" />
+                ) : (
+                  <Lock aria-hidden="true" />
+                )
+              }
               onClick={toggleAutoScroll}
-              className={`px-4 py-1 text-sm rounded border transition-colors ${
-                displayOptions.autoScroll
-                  ? "bg-blue-600/20 border-blue-500/50 text-blue-300"
-                  : "bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700"
-              }`}
               title={
                 displayOptions.autoScroll
                   ? "Disable auto-scroll to browse older packets"
                   : "Enable auto-scroll to follow newest packets"
               }
             >
-              {displayOptions.autoScroll
-                ? "📜 Auto-Scroll"
-                : "🔒 Scroll Locked"}
-            </button>
+              {displayOptions.autoScroll ? "Auto-scroll" : "Scroll locked"}
+            </Button>
           </div>
 
           <div className="flex items-center gap-2">
             {/* Import CSV */}
-            <button
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<Upload aria-hidden="true" />}
               onClick={handleImportCSV}
-              className="px-4 py-1 text-sm bg-blue-600/20 border border-blue-500/30 text-blue-300 hover:bg-blue-600/30 rounded transition-colors"
               title="Import CAN messages from CSV file"
             >
-              📥 Import CSV
-            </button>
+              Import CSV
+            </Button>
 
             {/* Export */}
-            <div className="flex gap-1 bg-gray-950 border border-gray-700 rounded p-1">
-              <button
+            <div
+              role="group"
+              aria-label="Export"
+              className="flex gap-1 rounded-control border border-line bg-ground p-1"
+            >
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<FileText aria-hidden="true" />}
                 onClick={() => handleExport("csv")}
-                className="px-3 py-1 text-sm text-gray-300 hover:text-white hover:bg-gray-800 rounded transition-colors"
                 title="Export as CSV"
               >
-                📄 CSV
-              </button>
-              <button
+                CSV
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Braces aria-hidden="true" />}
                 onClick={() => handleExport("json")}
-                className="px-3 py-1 text-sm text-gray-300 hover:text-white hover:bg-gray-800 rounded transition-colors"
                 title="Export as JSON"
               >
-                📋 JSON
-              </button>
+                JSON
+              </Button>
             </div>
 
             {/* Clear */}
-            <button
+            <Button
+              size="sm"
+              variant="danger"
+              icon={<Trash2 aria-hidden="true" />}
               onClick={handleClearMessages}
-              className="px-4 py-1 text-sm bg-red-600/20 border border-red-500/30 text-red-300 hover:bg-red-600/30 rounded transition-colors"
             >
-              🗑️ Clear
-            </button>
+              Clear
+            </Button>
 
             {/* Overlays Button */}
-            <button
+            <Button
+              size="sm"
+              variant={activeDefinitionId ? "outline" : "secondary"}
+              icon={<Palette aria-hidden="true" />}
               onClick={() => setIsDefinitionModalOpen(true)}
-              className={`px-4 py-1 text-sm rounded border transition-colors ${
-                activeDefinitionId
-                  ? "bg-green-600/20 border-green-500/50 text-green-300 hover:bg-green-600/30"
-                  : "bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700"
-              }`}
               title="Manage CAN overlay definitions"
             >
-              🎨 Overlays
-            </button>
+              Overlays
+            </Button>
 
             {/* Settings */}
-            <button
+            <IconButton
+              label="Settings"
+              size="sm"
               onClick={() => setIsSettingsOpen(true)}
-              className="p-2 text-gray-300 hover:text-green-400 transition-colors"
-              title="Settings"
             >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-            </button>
+              <Settings aria-hidden="true" />
+            </IconButton>
           </div>
         </div>
       </div>
@@ -1246,7 +1262,7 @@ export default function UCANMonitor({}: UCANMonitorProps) {
       <div className="flex-1 overflow-hidden">
         <div className="max-w-[1920px] mx-auto h-full p-4 px-4 flex gap-4">
           {/* Center - Message Log with integrated Send Panel */}
-          <div className="flex-1 h-full flex flex-col bg-gray-900 border border-gray-700 rounded-lg overflow-hidden">
+          <div className="flex-1 h-full flex flex-col bg-surface border border-line rounded-panel overflow-hidden">
             {/* Message Log - hidden when overlay is expanded */}
             {!isOverlayExpanded && (
               <div className="flex-1 overflow-hidden">
@@ -1274,10 +1290,12 @@ export default function UCANMonitor({}: UCANMonitorProps) {
             )}
             {/* Send Panel - Collapsible (hidden when overlay is expanded) */}
             {!isOverlayExpanded && (
-              <div className="border-t border-gray-700">
+              <div className="border-t border-line">
                 <CollapsiblePanel
-                  title="Send CAN Message"
-                  icon="📤"
+                  title="Send CAN message"
+                  icon={
+                    <Send aria-hidden="true" className="size-4 text-violet" />
+                  }
                   defaultCollapsed={false}
                 >
                   <SendPanel
@@ -1293,24 +1311,34 @@ export default function UCANMonitor({}: UCANMonitorProps) {
               activeDefinitionId &&
               definitionManagerRef.current && (
                 <div
-                  className={`border-t border-gray-700 ${isOverlayExpanded ? "flex-1" : ""}`}
+                  className={`border-t border-line ${isOverlayExpanded ? "flex-1" : ""}`}
                 >
                   {!isOverlayExpanded ? (
                     <CollapsiblePanel
-                      title="CAN Overlay"
-                      icon="🎨"
+                      title="CAN overlay"
+                      icon={
+                        <Palette
+                          aria-hidden="true"
+                          className="size-4 text-ink-muted"
+                        />
+                      }
                       defaultCollapsed={false}
                     >
                       <div className="flex flex-col h-[400px]">
                         {/* Layout Selector & Controls */}
-                        <div className="flex items-center gap-2 mb-2 p-2 bg-gray-800 border-b border-gray-700">
-                          <label className="text-sm text-gray-300">
+                        <div className="flex items-center gap-2 mb-2 p-2 bg-surface-2 border-b border-line">
+                          <label
+                            htmlFor="overlay-layout"
+                            className="text-sm text-ink"
+                          >
                             Layout:
                           </label>
-                          <select
+                          <Select
+                            id="overlay-layout"
+                            controlSize="sm"
+                            wrapperClassName="flex-1"
                             value={activeLayoutId || ""}
                             onChange={(e) => setActiveLayoutId(e.target.value)}
-                            className="flex-1 px-2 py-1 text-sm bg-gray-900 border border-gray-700 rounded text-white"
                           >
                             {definitionManagerRef.current
                               .getDefinition(activeDefinitionId)
@@ -1319,31 +1347,36 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                                   {layout.name}
                                 </option>
                               ))}
-                          </select>
-                          <button
+                          </Select>
+                          <Button
+                            size="xs"
+                            icon={<Maximize2 aria-hidden="true" />}
                             onClick={() => setIsOverlayExpanded(true)}
-                            className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-500 text-white rounded"
                             title="Expand overlay to full-screen"
                           >
-                            ⛶ Expand
-                          </button>
-                          <button
+                            Expand
+                          </Button>
+                          <Button
+                            size="xs"
                             onClick={() => setIsOverlayPanelVisible(false)}
-                            className="px-2 py-1 text-xs bg-gray-700 hover:bg-gray-600 text-white rounded"
                           >
                             Close
-                          </button>
+                          </Button>
                         </div>
 
                         {/* Definition Mismatch Warning */}
                         {definitionMismatchWarning.show && (
-                          <div className="bg-yellow-900/30 border-b border-yellow-600/50 p-2 flex items-center gap-2 mb-2">
-                            <span className="text-yellow-400">⚠️</span>
-                            <p className="text-xs text-yellow-200 flex-1">
+                          <div className="bg-warn/10 border-b border-warn/50 p-2 flex items-center gap-2 mb-2">
+                            <TriangleAlert
+                              aria-hidden="true"
+                              className="size-4 shrink-0 text-warn"
+                            />
+                            <p className="text-xs text-warn flex-1">
                               {definitionMismatchWarning.message}
                             </p>
                             {definitionMismatchWarning.suggestedDefinitionId && (
-                              <button
+                              <Button
+                                size="xs"
                                 onClick={() => {
                                   handleSelectDefinition(
                                     definitionMismatchWarning.suggestedDefinitionId!,
@@ -1353,23 +1386,22 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                                     message: "",
                                   });
                                 }}
-                                className="px-2 py-1 text-xs bg-yellow-600 hover:bg-yellow-500 text-white rounded"
                               >
                                 Switch
-                              </button>
+                              </Button>
                             )}
-                            <button
+                            <IconButton
+                              label="Dismiss"
+                              size="xs"
                               onClick={() =>
                                 setDefinitionMismatchWarning({
                                   show: false,
                                   message: "",
                                 })
                               }
-                              className="px-1 text-xs text-yellow-400 hover:text-yellow-200"
-                              title="Dismiss"
                             >
-                              ✕
-                            </button>
+                              <X aria-hidden="true" />
+                            </IconButton>
                           </div>
                         )}
 
@@ -1396,7 +1428,7 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                                 );
                               }
                               return (
-                                <div className="flex items-center justify-center h-full text-gray-500">
+                                <div className="flex items-center justify-center h-full text-ink-faint">
                                   Select a layout to display
                                 </div>
                               );
@@ -1408,16 +1440,24 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                     /* Full-Screen Overlay Mode */
                     <div className="flex flex-col h-full">
                       {/* Full-Screen Header */}
-                      <div className="flex items-center gap-2 p-3 bg-gray-800 border-b border-gray-700">
-                        <span className="text-lg font-semibold text-green-400">
-                          🎨 CAN Overlay
+                      <div className="flex items-center gap-2 p-3 bg-surface-2 border-b border-line">
+                        <span className="flex items-center gap-2 font-mono text-sm font-semibold text-accent">
+                          <Palette aria-hidden="true" className="size-4" />
+                          CAN overlay
                         </span>
-                        <span className="text-gray-500 mx-2">|</span>
-                        <label className="text-sm text-gray-300">Layout:</label>
-                        <select
+                        <span className="text-ink-faint mx-2">|</span>
+                        <label
+                          htmlFor="overlay-layout-full"
+                          className="text-sm text-ink"
+                        >
+                          Layout:
+                        </label>
+                        <Select
+                          id="overlay-layout-full"
+                          controlSize="sm"
+                          wrapperClassName="w-56"
                           value={activeLayoutId || ""}
                           onChange={(e) => setActiveLayoutId(e.target.value)}
-                          className="px-3 py-1 text-sm bg-gray-900 border border-gray-700 rounded text-white"
                         >
                           {definitionManagerRef.current
                             .getDefinition(activeDefinitionId)
@@ -1426,32 +1466,37 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                                 {layout.name}
                               </option>
                             ))}
-                        </select>
+                        </Select>
                         <div className="flex-1"></div>
-                        <button
+                        <Button
+                          size="sm"
+                          icon={<Minimize2 aria-hidden="true" />}
                           onClick={() => setIsOverlayExpanded(false)}
-                          className="px-3 py-1 text-sm bg-yellow-600 hover:bg-yellow-500 text-white rounded"
                           title="Collapse to split view"
                         >
-                          ⛶ Collapse
-                        </button>
-                        <button
+                          Collapse
+                        </Button>
+                        <Button
+                          size="sm"
                           onClick={() => setIsOverlayPanelVisible(false)}
-                          className="px-3 py-1 text-sm bg-gray-700 hover:bg-gray-600 text-white rounded"
                         >
                           Close
-                        </button>
+                        </Button>
                       </div>
 
                       {/* Definition Mismatch Warning */}
                       {definitionMismatchWarning.show && (
-                        <div className="bg-yellow-900/30 border-b border-yellow-600/50 p-3 flex items-center gap-3">
-                          <span className="text-yellow-400 text-lg">⚠️</span>
-                          <p className="text-sm text-yellow-200 flex-1">
+                        <div className="bg-warn/10 border-b border-warn/50 p-3 flex items-center gap-3">
+                          <TriangleAlert
+                            aria-hidden="true"
+                            className="size-5 shrink-0 text-warn"
+                          />
+                          <p className="text-sm text-warn flex-1">
                             {definitionMismatchWarning.message}
                           </p>
                           {definitionMismatchWarning.suggestedDefinitionId && (
-                            <button
+                            <Button
+                              size="sm"
                               onClick={() => {
                                 handleSelectDefinition(
                                   definitionMismatchWarning.suggestedDefinitionId!,
@@ -1461,23 +1506,22 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                                   message: "",
                                 });
                               }}
-                              className="px-3 py-1 text-sm bg-yellow-600 hover:bg-yellow-500 text-white rounded"
                             >
-                              Switch Definition
-                            </button>
+                              Switch definition
+                            </Button>
                           )}
-                          <button
+                          <IconButton
+                            label="Dismiss warning"
+                            size="sm"
                             onClick={() =>
                               setDefinitionMismatchWarning({
                                 show: false,
                                 message: "",
                               })
                             }
-                            className="px-2 py-1 text-xs text-yellow-400 hover:text-yellow-200"
-                            title="Dismiss warning"
                           >
-                            ✕
-                          </button>
+                            <X aria-hidden="true" />
+                          </IconButton>
                         </div>
                       )}
 
@@ -1504,7 +1548,7 @@ export default function UCANMonitor({}: UCANMonitorProps) {
                               );
                             }
                             return (
-                              <div className="flex items-center justify-center h-full text-gray-500 text-lg">
+                              <div className="flex items-center justify-center h-full text-ink-faint text-lg">
                                 Select a layout to display
                               </div>
                             );
@@ -1567,67 +1611,30 @@ export default function UCANMonitor({}: UCANMonitorProps) {
         decodedMessages={decodedMessages}
       />
 
-      {/* Status Bar with Statistics */}
-      <div className="bg-gray-900 border-t border-gray-700 p-2 text-xs font-mono">
-        <div className="max-w-[1920px] mx-auto px-4 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <span className={isConnected ? "text-green-400" : "text-gray-500"}>
-              {isConnected ? "🟢 Connected" : "⚫ Disconnected"}
-            </span>
-            <span className="text-gray-400">|</span>
-            <div className="flex items-center gap-4">
-              <span className="text-gray-300">
-                RX:{" "}
-                <span className="text-blue-400 font-semibold">
-                  {stats.rxCount}
-                </span>
-              </span>
-              <span className="text-gray-300">
-                TX:{" "}
-                <span className="text-yellow-400 font-semibold">
-                  {stats.txCount}
-                </span>
-              </span>
-              <span className="text-gray-300">
-                ERR:{" "}
-                <span className="text-red-400 font-semibold">
-                  {stats.errorCount}
-                </span>
-              </span>
-            </div>
-            <span className="text-gray-400">|</span>
-            <div className="flex items-center gap-4">
-              <span className="text-gray-300">
-                {stats.messagesPerSecond.toFixed(1)}{" "}
-                <span className="text-gray-500">msg/s</span>
-              </span>
-              <span className="text-gray-300">
-                {stats.busLoad.toFixed(1)}
-                <span className="text-gray-500">% load</span>
-              </span>
-            </div>
-            {displayOptions.paused && (
-              <>
-                <span className="text-gray-400">|</span>
-                <span className="text-yellow-400 font-semibold">⏸️ PAUSED</span>
-              </>
-            )}
-            {!displayOptions.autoScroll && (
-              <>
-                <span className="text-gray-400">|</span>
-                <span className="text-blue-400 font-semibold">
-                  🔒 SCROLL LOCKED
-                </span>
-              </>
-            )}
-          </div>
-          <span className="text-gray-400">
-            {serialConfig.baudRate} baud{" "}
-            <span className="text-gray-500">|</span> {filteredMessages.length}{" "}
-            shown
-          </span>
-        </div>
-      </div>
+      {/* Status bar: link state, counters, display flags, version */}
+      <AppFooter>
+        <StatusItem tone={isConnected ? "ok" : "idle"}>
+          {isConnected ? "Connected" : "Disconnected"}
+        </StatusItem>
+        <StatusItem label="RX">{stats.rxCount}</StatusItem>
+        <StatusItem label="TX">{stats.txCount}</StatusItem>
+        <StatusItem
+          label="ERR"
+          tone={stats.errorCount > 0 ? "danger" : undefined}
+        >
+          {stats.errorCount}
+        </StatusItem>
+        <StatusItem label="Rate">
+          {stats.messagesPerSecond.toFixed(1)} msg/s
+        </StatusItem>
+        <StatusItem label="Load">{stats.busLoad.toFixed(1)}%</StatusItem>
+        <StatusItem label="Baud">{serialConfig.baudRate}</StatusItem>
+        <StatusItem label="Shown">{filteredMessages.length}</StatusItem>
+        {displayOptions.paused ? <Badge tone="warn">PAUSED</Badge> : null}
+        {!displayOptions.autoScroll ? (
+          <Badge tone="info">SCROLL LOCKED</Badge>
+        ) : null}
+      </AppFooter>
 
       {/* Settings Modal */}
       <SettingsModal
@@ -1663,17 +1670,17 @@ export default function UCANMonitor({}: UCANMonitorProps) {
           options={[
             {
               label: "Copy as JSON",
-              icon: "📋",
+              icon: <Copy aria-hidden="true" />,
               onClick: () => handleCopyAsJSON(contextMenu.message),
             },
             {
               label: "Filter by CAN ID",
-              icon: "🔍",
+              icon: <Search aria-hidden="true" />,
               onClick: () => handleFilterByCANId(contextMenu.message),
             },
             {
-              label: "Build Rule from Packet",
-              icon: "⚡",
+              label: "Build rule from packet",
+              icon: <Zap aria-hidden="true" />,
               onClick: () => handleBuildRuleFromPacket(contextMenu.message),
             },
           ]}

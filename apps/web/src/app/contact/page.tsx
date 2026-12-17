@@ -24,14 +24,14 @@ export default function ContactPage() {
       <div className="max-w-3xl mx-auto">
         <header className="mb-12 text-center">
           <h1 className="text-4xl md:text-5xl font-bold font-mono mb-4 glow-text">
-            <span className="text-green-400">&lt;</span> Contact{" "}
-            <span className="text-green-400">/&gt;</span>
+            <span className="text-accent">&lt;</span> Contact{" "}
+            <span className="text-accent">/&gt;</span>
           </h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-ink-muted max-w-2xl mx-auto">
             Have a question or want to collaborate? Drop me a message.
           </p>
         </header>
-        <div className="bg-black/50 border border-gray-800 rounded-lg overflow-hidden backdrop-blur mb-8">
+        <div className="bg-black/50 border border-line rounded-lg overflow-hidden backdrop-blur mb-8">
           {/* Cyber-themed header visual with CSS patterns */}
           <div className="relative w-full h-48 md:h-64 bg-gradient-to-r from-gray-900 to-black flex flex-col items-center justify-center overflow-hidden">
             {/* CSS grid pattern */}
@@ -46,32 +46,30 @@ export default function ContactPage() {
             ></div>
             {/* Terminal-style welcome message */}
             <div className="z-10 text-center p-8">
-              <div className="font-mono text-green-400 text-lg md:text-xl mb-3 glow-text">
-                <span className="text-gray-500">&gt;</span>{" "}
+              <div className="font-mono text-accent text-lg md:text-xl mb-3 glow-text">
+                <span className="text-ink-faint">&gt;</span>{" "}
                 establishing_connection{connecting ? dots : "..."}
               </div>
               {!connecting && (
-                <div className="font-mono font-bold text-red-500 text-base mb-2">
+                <div className="font-mono font-bold text-danger text-base mb-2">
                   failed
                 </div>
               )}
-              <div className="p-4 border border-green-400/30 bg-black/70 rounded max-w-md mx-auto">
-                <p className="font-mono text-sm text-white mb-2">
+              <div className="p-4 border border-accent/30 bg-black/70 rounded max-w-md mx-auto">
+                <p className="font-mono text-sm text-ink mb-2">
                   {!connecting ? (
-                    <span className="text-red-500 font-bold">
+                    <span className="text-danger font-bold">
                       CONNECTION FAILED
                     </span>
                   ) : (
-                    <span className="text-green-400">CONNECTING</span>
+                    <span className="text-accent">CONNECTING</span>
                   )}{" "}
                   TO: contact@battlewithbytes.io
                 </p>
                 {!connecting && (
-                  <p className="font-mono text-base text-green-400 mt-4">
+                  <p className="font-mono text-base text-accent mt-4">
                     Contact functionality is{" "}
-                    <span className="text-yellow-400">
-                      not currently available
-                    </span>
+                    <span className="text-warn">not currently available</span>
                     .<br />
                     Please check back soon.
                   </p>

@@ -8,6 +8,8 @@
  */
 
 import React from "react";
+import { Lightbulb, TriangleAlert } from "lucide-react";
+import { Dialog } from "@battlewithbytes/ui";
 import { ActionDefinition, ActionRule, CANMessage } from "../types";
 import DynamicRuleBuilder from "./DynamicRuleBuilder";
 
@@ -30,76 +32,49 @@ export default function RuleBuilderModal({
   editingRule,
   prefilledMessage,
 }: RuleBuilderModalProps) {
-  if (!isOpen) return null;
-
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
+  const description = editingRule
+    ? `Editing: ${editingRule.name}`
+    : prefilledMessage
+      ? `Building rule from CAN ID 0x${prefilledMessage.canId.toString(16).toUpperCase()}`
+      : "Configure the board to automatically respond to triggers";
 
   return (
-    <div
-      className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
-      onClick={handleBackdropClick}
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={editingRule ? "Edit action rule" : "Create action rule"}
+      description={description}
+      size="xl"
+      footer={
+        <p className="mr-auto flex items-center gap-1.5 text-xs text-ink-faint">
+          <Lightbulb aria-hidden="true" className="size-3.5 shrink-0" />
+          Rules execute automatically when their trigger conditions are met
+        </p>
+      }
     >
-      <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-700">
-          <div>
-            <h2 className="text-2xl font-bold text-white font-mono">
-              {editingRule ? "✏️ Edit Action Rule" : "⚡ Create Action Rule"}
-            </h2>
-            <p className="text-sm text-gray-400 mt-1">
-              {editingRule
-                ? `Editing: ${editingRule.name}`
-                : prefilledMessage
-                  ? `Building rule from CAN ID 0x${prefilledMessage.canId.toString(16).toUpperCase()}`
-                  : "Configure the board to automatically respond to triggers"}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors"
-          >
-            ✕ Close
-          </button>
-        </div>
-
-        {/* Content - Scrollable */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {editingRule ? (
-            <div className="bg-yellow-600/10 border border-yellow-500/30 rounded-lg p-4 mb-6">
-              <p className="text-yellow-400 text-sm font-medium">
-                ⚠️ Edit Mode
-              </p>
-              <p className="text-gray-400 text-sm mt-1">
-                Currently editing rule #{editingRule.id}. Modifying and saving
-                will create a new rule. Delete the old rule manually if needed.
-              </p>
-            </div>
-          ) : null}
-
-          <DynamicRuleBuilder
-            actionDefinitions={actionDefinitions}
-            onAddRule={async (command) => {
-              await onAddRule(command);
-              onClose(); // Close modal after successful rule creation
-            }}
-            isConnected={isConnected}
-            editingRule={editingRule}
-            prefilledMessage={prefilledMessage}
-          />
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-gray-700 p-4 bg-gray-950">
-          <p className="text-xs text-gray-500 text-center">
-            💡 Tip: Rules execute automatically when their trigger conditions
-            are met
+      {editingRule ? (
+        <div className="mb-6 rounded-panel border border-warn/40 bg-warn/10 p-4">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-warn">
+            <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
+            Edit mode
+          </p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Currently editing rule #{editingRule.id}. Modifying and saving will
+            create a new rule. Delete the old rule manually if needed.
           </p>
         </div>
-      </div>
-    </div>
+      ) : null}
+
+      <DynamicRuleBuilder
+        actionDefinitions={actionDefinitions}
+        onAddRule={async (command) => {
+          await onAddRule(command);
+          onClose(); // Close modal after successful rule creation
+        }}
+        isConnected={isConnected}
+        editingRule={editingRule}
+        prefilledMessage={prefilledMessage}
+      />
+    </Dialog>
   );
 }

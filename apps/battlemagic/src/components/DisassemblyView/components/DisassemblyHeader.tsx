@@ -14,6 +14,14 @@
  */
 
 import React from "react";
+import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  Input,
+  Select,
+} from "@battlewithbytes/ui";
 import type { ViewMode } from "../types";
 import type { UseDisassemblyNavigationReturn } from "../../../lib/hooks/useDisassemblyNavigation";
 
@@ -57,130 +65,125 @@ export function DisassemblyHeader({
   isLoading,
 }: DisassemblyHeaderProps) {
   return (
-    <div className="flex items-center gap-2 p-2 bg-gray-900 border-b border-gray-700">
-      <button
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface p-2">
+      <Button
+        size="xs"
+        icon={<RefreshCw aria-hidden="true" />}
         onClick={handleRefresh}
         disabled={!isConnected || isLoading}
-        className="px-3 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Refresh
-      </button>
+      </Button>
 
       {/* Navigation buttons */}
       <div className="flex items-center gap-1">
-        <button
+        <IconButton
+          size="xs"
+          label="Back (Backspace or Left Arrow)"
           onClick={navigation.navigateBack}
           disabled={!navigation.canGoBack}
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Back (Backspace or Left Arrow)"
         >
-          ←
-        </button>
-        <button
+          <ArrowLeft aria-hidden="true" />
+        </IconButton>
+        <IconButton
+          size="xs"
+          label="Forward (Right Arrow)"
           onClick={navigation.navigateForward}
           disabled={!navigation.canGoForward}
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Forward (Right Arrow)"
         >
-          →
-        </button>
-        <button
+          <ArrowRight aria-hidden="true" />
+        </IconButton>
+        <Button
+          size="xs"
           onClick={() => {
             setAddressInput("0x0");
             handleGoTo();
           }}
           disabled={!isConnected || isLoading}
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
           title="Go to 0x0 (Vector Table)"
         >
           0x0
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center gap-1">
-        <input
+        <Input
+          controlSize="sm"
           type="text"
+          aria-label="Address"
           value={addressInput}
           onChange={(e) => setAddressInput(e.target.value)}
-          onKeyPress={(e) => {
+          onKeyDown={(e) => {
             if (e.key === "Enter") {
               handleGoTo();
             }
           }}
           placeholder="Address"
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-gray-300 rounded w-24"
+          className="w-28"
         />
-        <button
+        <Button
+          size="xs"
           onClick={handleGoTo}
           disabled={!isConnected || isLoading}
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50"
         >
           Go
-        </button>
+        </Button>
       </div>
 
-      <button
+      <Button
+        size="xs"
         onClick={handleGoToPC}
         disabled={!isConnected || !programCounter || isLoading}
-        className="px-3 py-1 text-xs font-mono bg-gray-800 text-green-400 rounded hover:bg-gray-700 disabled:opacity-50"
       >
         Go to PC
-      </button>
+      </Button>
 
       {/* View Mode Tabs */}
-      <div className="flex items-center gap-1 ml-4">
-        <button
+      <div className="ml-4 flex items-center gap-1">
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-pressed={viewMode === "linear"}
           onClick={() => setViewMode("linear")}
-          className={`px-3 py-1 text-xs font-mono rounded ${
-            viewMode === "linear"
-              ? "bg-blue-600 text-white"
-              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
-          }`}
         >
           Linear
-        </button>
-        <button
+        </Button>
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-pressed={viewMode === "graph"}
           onClick={() => setViewMode("graph")}
-          className={`px-3 py-1 text-xs font-mono rounded ${
-            viewMode === "graph"
-              ? "bg-blue-600 text-white"
-              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
-          }`}
         >
           Graph
-        </button>
+        </Button>
       </div>
 
-      <div className="flex items-center gap-2 ml-auto">
+      <div className="ml-auto flex items-center gap-3">
         {viewMode === "linear" && (
           <>
-            <label className="flex items-center gap-1 text-xs text-gray-400">
-              <input
-                type="checkbox"
-                checked={showBytes}
-                onChange={(e) => setShowBytes(e.target.checked)}
-                className="rounded"
-              />
-              Show Bytes
-            </label>
+            <Checkbox
+              label="Show bytes"
+              className="text-xs text-ink-muted"
+              checked={showBytes}
+              onChange={(e) => setShowBytes(e.target.checked)}
+            />
             {setShowArgAnnotations && (
-              <label className="flex items-center gap-1 text-xs text-gray-400">
-                <input
-                  type="checkbox"
-                  checked={showArgAnnotations}
-                  onChange={(e) => setShowArgAnnotations(e.target.checked)}
-                  className="rounded"
-                />
-                Show Args
-              </label>
+              <Checkbox
+                label="Show args"
+                className="text-xs text-ink-muted"
+                checked={showArgAnnotations}
+                onChange={(e) => setShowArgAnnotations(e.target.checked)}
+              />
             )}
           </>
         )}
 
-        <select
+        <Select
+          controlSize="sm"
+          aria-label="Bytes to read"
+          wrapperClassName="w-28"
           value={bytesToRead}
           onChange={(e) => setBytesToRead(parseInt(e.target.value))}
-          className="px-2 py-1 text-xs font-mono bg-gray-800 text-gray-300 rounded"
         >
           <option value="128">128 bytes</option>
           <option value="256">256 bytes</option>
@@ -189,7 +192,7 @@ export function DisassemblyHeader({
           <option value="2048">2KB</option>
           <option value="4096">4KB</option>
           <option value="8192">8KB</option>
-        </select>
+        </Select>
       </div>
     </div>
   );

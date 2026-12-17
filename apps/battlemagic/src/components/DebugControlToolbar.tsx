@@ -9,6 +9,17 @@
  */
 
 import React, { useState, useEffect, useCallback } from "react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  StepForward,
+  type LucideIcon,
+} from "lucide-react";
+import { Button, shortcutBlocked } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 
 export enum ExecutionState {
@@ -28,11 +39,11 @@ interface DebugControlToolbarProps {
 interface ButtonConfig {
   id: string;
   label: string;
-  icon: string;
+  icon: LucideIcon;
   tooltip: string;
   command: () => Promise<void>;
   disabled: (state: ExecutionState, isAttached: boolean) => boolean;
-  variant: "default" | "success" | "warning" | "danger";
+  variant: "ghost" | "danger";
   shortcut?: string;
 }
 
@@ -43,7 +54,6 @@ export default function DebugControlToolbar({
   isAttached,
 }: DebugControlToolbarProps) {
   const [isExecuting, setIsExecuting] = useState(false);
-  const [hoveredButton, setHoveredButton] = useState<string | null>(null);
 
   const executeCommand = useCallback(
     async (command: () => Promise<void>, commandName: string) => {
@@ -104,36 +114,32 @@ export default function DebugControlToolbar({
     }, "reset");
   }, [gdbClient, executeCommand]);
 
-  // Keyboard shortcut handler
+  // Keyboard shortcut handler. These are function keys, which type nothing,
+  // so they work while the console input has focus; they never act through
+  // an open dialog, and they obey the same rules as the buttons below.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!gdbClient?.isConnected() || !isAttached) return;
+      if (!["F5", "F6", "F10", "F11"].includes(e.code)) return;
+      if (shortcutBlocked(e, { allowEditable: true })) return;
 
-      // Check for debugger shortcuts
+      const running = executionState === ExecutionState.RUNNING;
+      e.preventDefault();
       switch (e.code) {
         case "F5":
-          e.preventDefault();
-          if (e.ctrlKey && e.shiftKey) {
-            handleRestart();
-          } else {
-            handleContinue();
-          }
+          if (e.ctrlKey && e.shiftKey) handleRestart();
+          else if (!running) handleContinue();
           break;
         case "F6":
-          e.preventDefault();
-          handlePause();
+          if (running) handlePause();
           break;
         case "F10":
-          e.preventDefault();
-          handleStepOver();
+          if (!running) handleStepOver();
           break;
         case "F11":
-          e.preventDefault();
-          if (e.shiftKey) {
-            handleStepOut();
-          } else {
-            handleStepInto();
-          }
+          if (running) break;
+          if (e.shiftKey) handleStepOut();
+          else handleStepInto();
           break;
       }
     };
@@ -143,6 +149,7 @@ export default function DebugControlToolbar({
   }, [
     gdbClient,
     isAttached,
+    executionState,
     handleContinue,
     handlePause,
     handleStepOver,
@@ -155,134 +162,110 @@ export default function DebugControlToolbar({
     {
       id: "continue",
       label: "Continue",
-      icon: "▶",
+      icon: Play,
       tooltip: "Resume execution (F5)",
       command: handleContinue,
       disabled: (state) => state === ExecutionState.RUNNING,
-      variant: "success",
+      variant: "ghost",
       shortcut: "F5",
     },
     {
       id: "pause",
       label: "Pause",
-      icon: "⏸",
+      icon: Pause,
       tooltip: "Halt execution (F6)",
       command: handlePause,
       disabled: (state) => state !== ExecutionState.RUNNING,
-      variant: "warning",
+      variant: "ghost",
       shortcut: "F6",
     },
     {
       id: "step-over",
-      label: "Step Over",
-      icon: "⏩",
+      label: "Step over",
+      icon: StepForward,
       tooltip: "Step over function calls (F10)",
       command: handleStepOver,
       disabled: (state) => state === ExecutionState.RUNNING,
-      variant: "default",
+      variant: "ghost",
       shortcut: "F10",
     },
     {
       id: "step-into",
-      label: "Step Into",
-      icon: "⬇",
+      label: "Step into",
+      icon: ArrowDownToLine,
       tooltip: "Step into functions (F11)",
       command: handleStepInto,
       disabled: (state) => state === ExecutionState.RUNNING,
-      variant: "default",
+      variant: "ghost",
       shortcut: "F11",
     },
     {
       id: "step-out",
-      label: "Step Out",
-      icon: "⬆",
+      label: "Step out",
+      icon: ArrowUpFromLine,
       tooltip: "Step out of current function (Shift+F11)",
       command: handleStepOut,
       disabled: (state) => state === ExecutionState.RUNNING,
-      variant: "default",
+      variant: "ghost",
       shortcut: "Shift+F11",
     },
     {
       id: "restart",
       label: "Restart",
-      icon: "↺",
+      icon: RotateCcw,
       tooltip: "Restart execution (Ctrl+Shift+F5)",
       command: handleRestart,
       disabled: () => false,
-      variant: "default",
+      variant: "ghost",
       shortcut: "Ctrl+Shift+F5",
     },
     {
       id: "reset",
       label: "Reset",
-      icon: "🔄",
+      icon: RefreshCw,
       tooltip: "Reset target",
       command: handleReset,
       disabled: () => false,
-      variant: "warning",
+      variant: "danger",
     },
   ];
 
-  const getButtonStyles = (button: ButtonConfig, isDisabled: boolean) => {
-    const baseStyles =
-      "px-3 py-2 text-sm rounded transition-all flex items-center gap-1 font-mono text-xs hover:shadow-lg";
-
-    if (isDisabled) {
-      return `${baseStyles} opacity-50 cursor-not-allowed bg-gray-700 text-gray-400`;
-    }
-
-    const variants = {
-      default:
-        "bg-gray-700 border border-gray-600 text-gray-200 hover:bg-gray-600 hover:border-gray-500",
-      success:
-        "bg-green-600/30 border border-green-500/50 text-green-300 hover:bg-green-600/50 hover:border-green-400",
-      warning:
-        "bg-yellow-600/30 border border-yellow-500/50 text-yellow-300 hover:bg-yellow-600/50 hover:border-yellow-400",
-      danger:
-        "bg-red-600/30 border border-red-500/50 text-red-300 hover:bg-red-600/50 hover:border-red-400",
-    };
-
-    return `${baseStyles} ${variants[button.variant]}`;
-  };
+  const stateTone =
+    executionState === ExecutionState.RUNNING
+      ? "text-accent"
+      : executionState === ExecutionState.STEPPING
+        ? "text-warn"
+        : executionState === ExecutionState.STOPPED
+          ? "text-danger"
+          : "text-ink-muted";
+  const stateDot =
+    executionState === ExecutionState.RUNNING
+      ? "bg-accent"
+      : executionState === ExecutionState.STEPPING
+        ? "bg-warn"
+        : "bg-danger";
 
   return (
-    <div className="bg-gray-900 border-b border-gray-700 p-2 flex gap-1 flex-wrap flex-shrink-0">
-      {/* Execution State Indicator - Enhanced visibility for RUNNING state */}
+    <div className="bg-surface border-b border-line p-2 flex gap-1 flex-wrap flex-shrink-0">
+      {/* Execution State Indicator */}
       <div
-        className={`flex items-center gap-2 px-2 pr-3 rounded transition-all ${
+        className={`flex items-center gap-2 px-2 pr-3 rounded-control ${
           executionState === ExecutionState.RUNNING
-            ? "border-r border-l border-green-500/50 bg-green-500/10"
-            : "border-r border-gray-700"
+            ? "border-r border-l border-accent/50 bg-accent/10"
+            : "border-r border-line"
         }`}
       >
-        <div className="text-xs text-gray-400">State:</div>
+        <div className="text-xs text-ink-muted">State:</div>
         <div
-          className={`text-xs font-mono font-semibold flex items-center gap-1 ${
-            executionState === ExecutionState.RUNNING
-              ? "text-green-400"
-              : executionState === ExecutionState.STEPPING
-                ? "text-yellow-400"
-                : executionState === ExecutionState.STOPPED
-                  ? "text-red-400"
-                  : "text-gray-400"
-          }`}
+          className={`text-xs font-mono font-semibold flex items-center gap-1 ${stateTone}`}
         >
-          {executionState === ExecutionState.STOPPED && (
-            <span className="inline-block w-2 h-2 bg-red-400 rounded-full"></span>
+          {executionState !== ExecutionState.UNKNOWN && (
+            <span
+              aria-hidden="true"
+              className={`inline-block w-2 h-2 rounded-full ${stateDot}`}
+            />
           )}
-          {executionState === ExecutionState.RUNNING && (
-            <span className="inline-block w-2.5 h-2.5 bg-green-400 rounded-full animate-ping"></span>
-          )}
-          {executionState === ExecutionState.STEPPING && (
-            <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full"></span>
-          )}
-          <span
-            className={
-              executionState === ExecutionState.RUNNING ? "animate-pulse" : ""
-            }
-          >
-            {executionState.toUpperCase()}
-          </span>
+          <span>{executionState.toUpperCase()}</span>
         </div>
       </div>
 
@@ -293,38 +276,24 @@ export default function DebugControlToolbar({
             button.disabled(executionState, isAttached) ||
             !isAttached ||
             isExecuting;
-          const isHovered = hoveredButton === button.id;
+          const Icon = button.icon;
 
           return (
-            <div key={button.id} className="relative">
-              <button
-                onClick={() => button.command()}
-                disabled={isDisabled}
-                className={getButtonStyles(button, isDisabled)}
-                title={button.tooltip}
-                onMouseEnter={() => setHoveredButton(button.id)}
-                onMouseLeave={() => setHoveredButton(null)}
-              >
-                <span className="text-base">{button.icon}</span>
-                <span className="hidden sm:inline">{button.label}</span>
-              </button>
-
-              {/* Tooltip with keyboard shortcut */}
-              {isHovered && (
-                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 z-50 whitespace-nowrap">
-                  <div className="bg-gray-950 border border-green-500/50 rounded px-2 py-1 text-xs text-green-300 shadow-lg">
-                    <div>{button.tooltip}</div>
-                    {button.shortcut && (
-                      <div className="text-gray-500 text-xs mt-1">
-                        {button.shortcut}
-                      </div>
-                    )}
-                  </div>
-                  {/* Arrow pointer */}
-                  <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-950 border-t-opacity-75"></div>
-                </div>
-              )}
-            </div>
+            <Button
+              key={button.id}
+              size="sm"
+              variant={button.variant}
+              onClick={() => button.command()}
+              disabled={isDisabled}
+              title={
+                button.shortcut
+                  ? `${button.tooltip} [${button.shortcut}]`
+                  : button.tooltip
+              }
+              icon={<Icon aria-hidden="true" />}
+            >
+              <span className="hidden sm:inline">{button.label}</span>
+            </Button>
           );
         })}
       </div>
@@ -332,8 +301,7 @@ export default function DebugControlToolbar({
       {/* Execution Status Text */}
       {isExecuting && (
         <div className="flex items-center gap-2 ml-auto">
-          <div className="text-xs text-gray-400">Executing command...</div>
-          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+          <div className="text-xs text-ink-muted">Executing command...</div>
         </div>
       )}
     </div>

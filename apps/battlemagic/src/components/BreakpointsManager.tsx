@@ -7,6 +7,15 @@
  */
 
 import React, { useState, useCallback, useRef } from "react";
+import { Pause, Play, Plus, X } from "lucide-react";
+import {
+  Badge,
+  Button,
+  IconButton,
+  Input,
+  Select,
+  buttonClasses,
+} from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 
 export interface Breakpoint {
@@ -347,33 +356,35 @@ export default function BreakpointsManager({
   );
 
   return (
-    <div className="h-full flex flex-col bg-gray-950 text-white">
+    <div className="h-full flex flex-col bg-ground text-ink">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-gray-700">
-        <h2 className="text-sm font-bold text-green-400">BREAKPOINTS</h2>
+      <div className="flex items-center justify-between p-3 border-b border-line">
+        <h2 className="text-sm font-bold text-accent">BREAKPOINTS</h2>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            size="xs"
             onClick={() => setShowAddForm(!showAddForm)}
             disabled={!isConnected}
-            className="px-2 py-1 text-xs bg-green-600 hover:bg-green-500 disabled:bg-gray-600 rounded transition-colors"
+            icon={<Plus aria-hidden="true" />}
           >
-            + Add
-          </button>
-          <button
+            Add
+          </Button>
+          <Button
+            size="xs"
+            variant="danger"
             onClick={handleClearAll}
             disabled={!isConnected || breakpoints.length === 0}
-            className="px-2 py-1 text-xs bg-red-600 hover:bg-red-500 disabled:bg-gray-600 rounded transition-colors"
           >
-            Clear All
-          </button>
-          <button
+            Clear all
+          </Button>
+          <Button
+            size="xs"
             onClick={handleExport}
             disabled={breakpoints.length === 0}
-            className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-500 disabled:bg-gray-600 rounded transition-colors"
           >
             Export
-          </button>
-          <label className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-500 rounded cursor-pointer transition-colors">
+          </Button>
+          <label className={buttonClasses({ size: "xs" })}>
             Import
             <input
               ref={fileInputRef}
@@ -388,63 +399,69 @@ export default function BreakpointsManager({
 
       {/* Add Breakpoint Form */}
       {showAddForm && (
-        <div className="p-3 border-b border-gray-700 bg-gray-900">
+        <div className="p-3 border-b border-line bg-surface">
           <div className="space-y-2">
             <div className="flex gap-2">
-              <input
+              <Input
                 type="text"
+                controlSize="sm"
+                aria-label="Address"
                 placeholder="Address (e.g., 0x08000000)"
                 value={newAddress}
                 onChange={(e) => setNewAddress(e.target.value)}
                 disabled={!!newSymbol}
-                className="flex-1 px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs font-mono disabled:opacity-50"
+                className="flex-1"
               />
-              <span className="text-xs text-gray-400 self-center">OR</span>
-              <input
+              <span className="text-xs text-ink-muted self-center">OR</span>
+              <Input
                 type="text"
+                controlSize="sm"
+                aria-label="Symbol"
                 placeholder="Symbol (e.g., main)"
                 value={newSymbol}
                 onChange={(e) => setNewSymbol(e.target.value)}
                 disabled={!!newAddress}
-                className="flex-1 px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs font-mono disabled:opacity-50"
+                className="flex-1"
               />
             </div>
 
             <div className="flex gap-2">
-              <input
+              <Input
                 type="text"
+                controlSize="sm"
+                aria-label="Condition"
                 placeholder="Condition (optional)"
                 value={newCondition}
                 onChange={(e) => setNewCondition(e.target.value)}
-                className="flex-1 px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs font-mono"
+                className="flex-1"
               />
-              <select
+              <Select
+                controlSize="sm"
+                aria-label="Breakpoint type"
+                wrapperClassName="w-auto"
                 value={breakpointType}
                 onChange={(e) =>
                   setBreakpointType(e.target.value as "hardware" | "software")
                 }
-                className="px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs"
               >
                 <option value="software">Software</option>
                 <option value="hardware">Hardware</option>
-              </select>
-              <button
-                onClick={handleAddBreakpoint}
-                className="px-3 py-1 bg-green-600 hover:bg-green-500 rounded text-xs"
-              >
+              </Select>
+              <Button size="sm" variant="primary" onClick={handleAddBreakpoint}>
                 Add
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => {
                   setShowAddForm(false);
                   setNewAddress("");
                   setNewSymbol("");
                   setNewCondition("");
                 }}
-                className="px-3 py-1 bg-gray-600 hover:bg-gray-500 rounded text-xs"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -453,11 +470,11 @@ export default function BreakpointsManager({
       {/* Breakpoints List */}
       <div className="flex-1 overflow-auto p-3">
         {!isConnected ? (
-          <div className="text-center text-gray-400 text-sm mt-8">
+          <div className="text-center text-ink-muted text-sm mt-8">
             Connect to target to manage breakpoints
           </div>
         ) : breakpoints.length === 0 ? (
-          <div className="text-center text-gray-400 text-sm mt-8">
+          <div className="text-center text-ink-muted text-sm mt-8">
             No breakpoints set
           </div>
         ) : (
@@ -467,8 +484,8 @@ export default function BreakpointsManager({
                 key={bp.id}
                 className={`p-3 rounded border ${
                   bp.enabled
-                    ? "bg-gray-900 border-gray-700"
-                    : "bg-gray-900/50 border-gray-800 opacity-60"
+                    ? "bg-surface border-line"
+                    : "bg-surface border-line opacity-60"
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -476,90 +493,56 @@ export default function BreakpointsManager({
                     <div className="flex items-center gap-2 mb-1">
                       <span
                         className={`inline-block w-2 h-2 rounded-full ${
-                          bp.enabled ? "bg-red-500" : "bg-gray-600"
+                          bp.enabled ? "bg-red-500" : "bg-line-strong"
                         }`}
                       />
-                      <span className="font-mono text-sm text-green-400">
+                      <span className="font-mono text-sm text-accent">
                         {bp.address}
                       </span>
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded ${
-                          bp.type === "hardware"
-                            ? "bg-purple-600/30 text-purple-300"
-                            : "bg-blue-600/30 text-blue-300"
-                        }`}
-                      >
+                      <Badge tone={bp.type === "hardware" ? "violet" : "info"}>
                         {bp.type}
-                      </span>
+                      </Badge>
                     </div>
 
                     {bp.description && (
-                      <div className="text-xs text-gray-400 ml-4">
+                      <div className="text-xs text-ink-muted ml-4">
                         {bp.description}
                       </div>
                     )}
 
                     {bp.condition && (
-                      <div className="text-xs text-yellow-400 ml-4 mt-1">
+                      <div className="text-xs text-warn ml-4 mt-1">
                         Condition: {bp.condition}
                       </div>
                     )}
 
                     {bp.hitCount !== undefined && bp.hitCount > 0 && (
-                      <div className="text-xs text-gray-500 ml-4 mt-1">
+                      <div className="text-xs text-ink-faint ml-4 mt-1">
                         Hit count: {bp.hitCount}
                       </div>
                     )}
                   </div>
 
                   <div className="flex items-center gap-1 ml-2">
-                    <button
+                    <IconButton
+                      size="xs"
+                      label={bp.enabled ? "Disable" : "Enable"}
                       onClick={() => handleToggleBreakpoint(bp)}
-                      className="p-1 hover:bg-gray-700 rounded transition-colors"
-                      title={bp.enabled ? "Disable" : "Enable"}
                     >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        {bp.enabled ? (
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        ) : (
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                          />
-                        )}
-                      </svg>
-                    </button>
-                    <button
+                      {bp.enabled ? (
+                        <Pause aria-hidden="true" />
+                      ) : (
+                        <Play aria-hidden="true" />
+                      )}
+                    </IconButton>
+                    <IconButton
+                      size="xs"
+                      variant="danger"
+                      label="Remove"
                       onClick={() => handleRemoveBreakpoint(bp)}
-                      className="p-1 hover:bg-gray-700 rounded transition-colors text-red-400"
-                      title="Remove"
                     >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
+                      <X aria-hidden="true" />
+                    </IconButton>
                   </div>
                 </div>
               </div>
@@ -569,8 +552,8 @@ export default function BreakpointsManager({
       </div>
 
       {/* Status Bar */}
-      <div className="px-3 py-2 border-t border-gray-700 bg-gray-900">
-        <div className="flex items-center justify-between text-xs text-gray-400">
+      <div className="px-3 py-2 border-t border-line bg-surface">
+        <div className="flex items-center justify-between text-xs text-ink-muted">
           <span>
             {breakpoints.length} breakpoint{breakpoints.length !== 1 ? "s" : ""}
             ({breakpoints.filter((bp) => bp.enabled).length} enabled)

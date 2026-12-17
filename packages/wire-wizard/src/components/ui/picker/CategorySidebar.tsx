@@ -1,11 +1,51 @@
 import React from 'react';
 import { COMPONENT_CATEGORIES } from '../../../lib/component-library';
+import { theme } from '../theme';
 
 interface CategorySidebarProps {
     selectedCategory: string;
     onSelectCategory: (categoryId: string) => void;
     isVisible: boolean; // Hidden during search
 }
+
+const CategoryRow: React.FC<{ label: string; selected: boolean; onSelect: () => void }> = ({
+    label,
+    selected,
+    onSelect,
+}) => {
+    const [hovered, setHovered] = React.useState(false);
+    return (
+        // A list row, not a toolbar button: a native button styled with tokens.
+        <button
+            type="button"
+            data-ui="button"
+            data-ww=""
+            aria-pressed={selected}
+            onClick={onSelect}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            style={{
+                display: 'block',
+                width: '100%',
+                padding: '10px 16px',
+                border: 'none',
+                borderBottom: `1px solid ${theme.line}`,
+                borderLeft: `3px solid ${selected ? theme.accent : 'transparent'}`,
+                borderRadius: 0,
+                background: selected ? theme.surface3 : hovered ? theme.surface2 : 'transparent',
+                color: selected ? theme.accent : hovered ? theme.ink : theme.inkMuted,
+                fontFamily: theme.fontMono,
+                fontSize: 12,
+                fontWeight: selected ? 600 : 400,
+                textAlign: 'left',
+                cursor: 'pointer',
+                transition: 'background-color 0.15s, color 0.15s',
+            }}
+        >
+            {label}
+        </button>
+    );
+};
 
 export const CategorySidebar: React.FC<CategorySidebarProps> = ({
     selectedCategory,
@@ -15,48 +55,24 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
     if (!isVisible) return null;
 
     return (
-        <div
+        <nav
+            aria-label="Categories"
             style={{
-                width: '200px',
-                background: '#1a1a1a',
-                borderRight: '1px solid #333',
+                width: 200,
+                flexShrink: 0,
+                background: theme.surface,
+                borderRight: `1px solid ${theme.line}`,
                 overflowY: 'auto',
             }}
         >
             {COMPONENT_CATEGORIES.map((category) => (
-                <div
+                <CategoryRow
                     key={category.id}
-                    onClick={() => onSelectCategory(category.id)}
-                    style={{
-                        padding: '15px 20px',
-                        cursor: 'pointer',
-                        background:
-                            selectedCategory === category.id ? '#00ffa0' : 'transparent',
-                        color: selectedCategory === category.id ? '#000' : '#aaa',
-                        fontWeight: selectedCategory === category.id ? 'bold' : 'normal',
-                        borderBottom: '1px solid #333',
-                        borderLeft: selectedCategory === category.id ? '3px solid #00ffa0' : '3px solid transparent',
-                        transition: 'all 0.2s',
-                        fontFamily: 'Roboto Mono, monospace',
-                        fontSize: '13px',
-                    }}
-                    onMouseEnter={(e) => {
-                        if (selectedCategory !== category.id) {
-                            e.currentTarget.style.background = '#222';
-                            e.currentTarget.style.color = '#00ffa0';
-                        }
-                    }}
-                    onMouseLeave={(e) => {
-                        if (selectedCategory !== category.id) {
-                            e.currentTarget.style.background = 'transparent';
-                            e.currentTarget.style.color = '#aaa';
-                        }
-                    }}
-                >
-                    <span style={{ marginRight: '8px' }}>{category.icon}</span>
-                    {category.label}
-                </div>
+                    label={category.label}
+                    selected={selectedCategory === category.id}
+                    onSelect={() => onSelectCategory(category.id)}
+                />
             ))}
-        </div>
+        </nav>
     );
 };

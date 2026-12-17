@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { X } from "lucide-react";
+import { IconButton } from "@battlewithbytes/ui";
 import { VirtualFileSystem } from "../lib/wasi/wasiBindings";
 
 interface ConsoleLine {
@@ -138,8 +140,8 @@ export function VFSConsolePanel({ onClose }: VFSConsolePanelProps) {
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        backgroundColor: "#1e1e1e",
-        color: "#d4d4d4",
+        backgroundColor: "var(--color-ground)",
+        color: "var(--color-ink)",
         fontFamily: "var(--font-mono)",
         fontSize: "13px",
       }}
@@ -151,28 +153,18 @@ export function VFSConsolePanel({ onClose }: VFSConsolePanelProps) {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "8px 12px",
-          borderBottom: "1px solid var(--accent-primary)",
-          backgroundColor: "#252525",
+          borderBottom: "1px solid var(--color-line)",
+          backgroundColor: "var(--color-surface)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span style={{ color: "var(--accent-primary)" }}>$</span>
+          <span style={{ color: "var(--color-accent)" }}>$</span>
           <span>VFS Console</span>
         </div>
         {onClose && (
-          <button
-            onClick={onClose}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "var(--accent-primary)",
-              cursor: "pointer",
-              fontSize: "18px",
-              padding: "0 4px",
-            }}
-          >
-            ×
-          </button>
+          <IconButton label="Close console" size="xs" onClick={onClose}>
+            <X aria-hidden="true" />
+          </IconButton>
         )}
       </div>
 
@@ -195,10 +187,10 @@ export function VFSConsolePanel({ onClose }: VFSConsolePanelProps) {
             style={{
               color:
                 line.type === "command"
-                  ? "var(--accent-primary)"
+                  ? "var(--color-accent)"
                   : line.type === "error"
-                    ? "#f48771"
-                    : "#d4d4d4",
+                    ? "var(--color-danger)"
+                    : "var(--color-ink)",
               marginBottom: line.content.endsWith("\n\n") ? "8px" : "0",
             }}
           >
@@ -208,7 +200,7 @@ export function VFSConsolePanel({ onClose }: VFSConsolePanelProps) {
 
         {/* Input Line */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span style={{ color: "var(--accent-primary)" }}>$</span>
+          <span style={{ color: "var(--color-accent)" }}>$</span>
           <input
             ref={inputRef}
             type="text"
@@ -220,7 +212,7 @@ export function VFSConsolePanel({ onClose }: VFSConsolePanelProps) {
               background: "transparent",
               border: "none",
               outline: "none",
-              color: "#d4d4d4",
+              color: "var(--color-ink)",
               fontFamily: "inherit",
               fontSize: "inherit",
               padding: 0,
@@ -235,10 +227,10 @@ export function VFSConsolePanel({ onClose }: VFSConsolePanelProps) {
       <div
         style={{
           padding: "4px 12px",
-          borderTop: "1px solid var(--accent-primary)",
-          backgroundColor: "#252525",
+          borderTop: "1px solid var(--color-line)",
+          backgroundColor: "var(--color-surface)",
           fontSize: "11px",
-          color: "#888",
+          color: "var(--color-ink-faint)",
         }}
       >
         <span>Press Ctrl+L to clear, Ctrl+C to cancel, ↑↓ for history</span>

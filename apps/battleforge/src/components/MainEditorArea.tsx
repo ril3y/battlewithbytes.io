@@ -36,13 +36,13 @@ export function MainEditorArea({
   const [binaryViewMode, setBinaryViewMode] = useState<BinaryViewMode>("hex");
 
   // Check if the file is an ELF (can be disassembled)
-  const isElfFile = activeFile?.endsWith(".elf") || (
-    binaryContent &&
-    binaryContent[0] === 0x7f &&
-    binaryContent[1] === 0x45 &&
-    binaryContent[2] === 0x4c &&
-    binaryContent[3] === 0x46
-  );
+  const isElfFile =
+    activeFile?.endsWith(".elf") ||
+    (binaryContent &&
+      binaryContent[0] === 0x7f &&
+      binaryContent[1] === 0x45 &&
+      binaryContent[2] === 0x4c &&
+      binaryContent[3] === 0x46);
 
   // Generate a unique key for binary content to force DisassemblyPanel re-render
   // Uses size + first/last bytes as a simple hash
@@ -51,7 +51,8 @@ export function MainEditorArea({
     const len = binaryContent.length;
     const first = binaryContent.slice(0, Math.min(8, len));
     const last = binaryContent.slice(Math.max(0, len - 8));
-    const hash = Array.from(first).concat(Array.from(last))
+    const hash = Array.from(first)
+      .concat(Array.from(last))
       .reduce((acc, b) => (acc * 31 + b) >>> 0, len);
     return `${len}-${hash}`;
   }, [binaryContent]);
@@ -66,12 +67,18 @@ export function MainEditorArea({
             {isElfFile && (
               <div className="view-tabs">
                 <button
+                  type="button"
+                  data-ui="button"
+                  aria-pressed={binaryViewMode === "hex"}
                   className={`view-tab ${binaryViewMode === "hex" ? "active" : ""}`}
                   onClick={() => setBinaryViewMode("hex")}
                 >
                   Hex
                 </button>
                 <button
+                  type="button"
+                  data-ui="button"
+                  aria-pressed={binaryViewMode === "disasm"}
                   className={`view-tab ${binaryViewMode === "disasm" ? "active" : ""}`}
                   onClick={() => setBinaryViewMode("disasm")}
                 >
@@ -82,7 +89,12 @@ export function MainEditorArea({
             {/* Content */}
             <div className="viewer-content">
               {binaryViewMode === "disasm" && isElfFile ? (
-                <DisassemblyPanel key={binaryContentKey} data={binaryContent} filename={activeFile} onOpenWasmTools={onOpenWasmTools} />
+                <DisassemblyPanel
+                  key={binaryContentKey}
+                  data={binaryContent}
+                  filename={activeFile}
+                  onOpenWasmTools={onOpenWasmTools}
+                />
               ) : (
                 <HexViewer data={binaryContent} filename={activeFile} />
               )}
@@ -102,7 +114,7 @@ export function MainEditorArea({
       <style jsx>{`
         .editor-area {
           grid-area: editor;
-          background: #1e1e1e;
+          background: var(--color-ground);
           display: flex;
           flex-direction: column;
           overflow: hidden;
@@ -117,27 +129,27 @@ export function MainEditorArea({
           display: flex;
           gap: 0;
           padding: 0 8px;
-          background: #111;
-          border-bottom: 1px solid #333;
+          background: var(--color-surface);
+          border-bottom: 1px solid var(--color-line);
           flex-shrink: 0;
         }
         .view-tab {
           padding: 6px 16px;
+          font-family: var(--font-mono);
           font-size: 12px;
-          color: #888;
+          color: var(--color-ink-muted);
           background: transparent;
           border: none;
           border-bottom: 2px solid transparent;
           cursor: pointer;
-          transition: all 0.15s;
         }
         .view-tab:hover {
-          color: #ccc;
-          background: rgba(255,255,255,0.05);
+          color: var(--color-ink);
+          background: var(--color-surface-2);
         }
         .view-tab.active {
-          color: #00ff9d;
-          border-bottom-color: #00ff9d;
+          color: var(--color-accent);
+          border-bottom-color: var(--color-accent);
         }
         .viewer-content {
           flex: 1;

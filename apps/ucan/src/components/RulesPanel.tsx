@@ -7,6 +7,18 @@
  */
 
 import React, { useState } from "react";
+import {
+  ArrowLeft,
+  Lightbulb,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Trash2,
+  TriangleAlert,
+  Zap,
+} from "lucide-react";
+import { Badge, Button, IconButton } from "@battlewithbytes/ui";
 import { ActionRule, CANMessage, ActionDefinition } from "../types";
 import DynamicRuleBuilder from "./DynamicRuleBuilder";
 
@@ -36,37 +48,41 @@ export default function RulesPanel({
   const [showBuilder, setShowBuilder] = useState(false);
 
   return (
-    <div className="p-4 bg-black space-y-4 max-h-[580px] overflow-y-auto">
+    <div className="p-4 bg-ground space-y-4 max-h-[580px] overflow-y-auto">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-lg font-semibold text-purple-400 flex items-center gap-2">
-          <span>⚡</span>
-          Action Rules
+        <h2 className="text-lg font-semibold text-violet flex items-center gap-2">
+          <Zap aria-hidden="true" className="size-4" />
+          Action rules
         </h2>
         {!isConnected && (
-          <span className="text-xs text-red-400">⚠️ Not connected</span>
+          <span className="flex items-center gap-1 text-xs text-danger">
+            <TriangleAlert aria-hidden="true" className="size-3.5" />
+            Not connected
+          </span>
         )}
       </div>
 
       {/* Info Section */}
       {!showBuilder && (
-        <div className="p-3 bg-purple-900/20 border border-purple-500/30 rounded text-sm text-purple-200">
+        <div className="p-3 bg-violet/10 border border-violet/30 rounded-control text-sm text-violet">
           <p className="mb-2">
             Action rules allow CAN messages to automatically trigger hardware
             responses on your board.
           </p>
-          <p className="text-xs text-purple-300/80">
-            💡 Configure rules below or right-click a message in the log
+          <p className="flex items-center gap-1.5 text-xs text-violet/80">
+            <Lightbulb aria-hidden="true" className="size-3.5 shrink-0" />
+            Configure rules below or right-click a message in the log
           </p>
         </div>
       )}
 
       {/* Prefilled Message Info */}
       {prefilledMessage && !showBuilder && (
-        <div className="p-3 bg-green-900/20 border border-green-500/30 rounded text-sm">
-          <p className="text-green-300 mb-2 font-semibold">
+        <div className="p-3 bg-accent/10 border border-accent/30 rounded-control text-sm">
+          <p className="text-accent mb-2 font-semibold">
             Building rule from captured packet:
           </p>
-          <div className="font-mono text-xs text-green-200">
+          <div className="font-mono text-xs text-accent">
             <div>
               CAN ID: 0x
               {prefilledMessage.canId
@@ -87,22 +103,24 @@ export default function RulesPanel({
 
       {/* Rule Builder Toggle */}
       {!showBuilder ? (
-        <button
+        <Button
+          variant="primary"
+          block
+          icon={<Plus aria-hidden="true" />}
           onClick={() => setShowBuilder(true)}
           disabled={!isConnected || actionDefinitions.length === 0}
-          className="w-full px-4 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed text-white rounded font-medium transition-colors flex items-center justify-center gap-2 border border-purple-500/50"
         >
-          <span className="text-lg">+</span>
-          Create New Rule
-        </button>
+          Create new rule
+        </Button>
       ) : (
         <div className="space-y-4">
-          <button
+          <Button
+            block
+            icon={<ArrowLeft aria-hidden="true" />}
             onClick={() => setShowBuilder(false)}
-            className="w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition-colors"
           >
-            ← Back to Rules List
-          </button>
+            Back to rules list
+          </Button>
 
           <DynamicRuleBuilder
             actionDefinitions={actionDefinitions}
@@ -119,39 +137,42 @@ export default function RulesPanel({
       {!showBuilder && (
         <>
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-purple-300">
-              Active Rules ({rules.length})
+            <h3 className="text-sm font-semibold text-violet">
+              Active rules ({rules.length})
             </h3>
             <div className="flex gap-2">
-              <button
+              <Button
+                size="xs"
+                icon={<RefreshCw aria-hidden="true" />}
                 onClick={onRefreshRules}
                 disabled={!isConnected}
-                className="px-2 py-1 text-xs bg-purple-700 hover:bg-purple-600 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded transition-colors"
                 title="Refresh rules from device"
               >
-                🔄 Refresh
-              </button>
+                Refresh
+              </Button>
               {rules.length > 0 && (
-                <button
+                <Button
+                  size="xs"
+                  variant="danger"
+                  icon={<Trash2 aria-hidden="true" />}
                   onClick={onClearAllRules}
                   disabled={!isConnected}
-                  className="px-2 py-1 text-xs bg-red-700 hover:bg-red-600 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded transition-colors"
                   title="Clear all rules"
                 >
-                  🗑️ Clear All
-                </button>
+                  Clear all
+                </Button>
               )}
             </div>
           </div>
 
           <div className="space-y-2">
             {rules.length === 0 ? (
-              <div className="p-6 text-center text-gray-500 border border-gray-800 rounded bg-gray-900/30">
+              <div className="p-6 text-center text-ink-faint border border-line rounded-control bg-surface/30">
                 <p className="text-sm">No rules configured</p>
-                <p className="text-xs mt-1 text-gray-600">
+                <p className="text-xs mt-1 text-ink-faint">
                   {actionDefinitions.length === 0
                     ? "Connect to a device to load available actions"
-                    : 'Click "Create New Rule" to get started'}
+                    : 'Click "Create new rule" to get started'}
                 </p>
               </div>
             ) : (
@@ -183,48 +204,40 @@ interface RuleCardProps {
 function RuleCard({ rule, onToggle, onDelete }: RuleCardProps) {
   return (
     <div
-      className={`p-3 border rounded transition-colors ${
+      className={`p-3 border rounded-control transition-colors ${
         rule.enabled
-          ? "bg-purple-900/20 border-purple-500/30"
-          : "bg-gray-900/30 border-gray-700"
+          ? "bg-violet/10 border-violet/30"
+          : "bg-surface/30 border-line"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           {/* Rule Name and Status */}
           <div className="flex items-center gap-2 mb-2">
-            <h3 className="font-semibold text-white text-sm truncate">
+            <h3 className="font-semibold text-ink text-sm truncate">
               {rule.name || `Rule ${rule.id}`}
             </h3>
-            <span
-              className={`text-xs px-2 py-0.5 rounded ${
-                rule.enabled
-                  ? "bg-green-600/20 text-green-300 border border-green-500/30"
-                  : "bg-gray-700 text-gray-400 border border-gray-600"
-              }`}
-            >
+            <Badge tone={rule.enabled ? "accent" : "neutral"}>
               {rule.enabled ? "Active" : "Disabled"}
-            </span>
+            </Badge>
           </div>
 
           {/* Rule Details */}
           <div className="space-y-1 text-xs font-mono">
-            <div className="text-gray-400">
-              <span className="text-gray-500">ID:</span>{" "}
-              <span className="text-purple-300">
+            <div className="text-ink-muted">
+              <span className="text-ink-faint">ID:</span>{" "}
+              <span className="text-violet">
                 0x{rule.canId.toString(16).toUpperCase()}
               </span>
             </div>
-            <div className="text-gray-400">
-              <span className="text-gray-500">Action:</span>{" "}
-              <span className="text-purple-300">{rule.actionType}</span>
+            <div className="text-ink-muted">
+              <span className="text-ink-faint">Action:</span>{" "}
+              <span className="text-violet">{rule.actionType}</span>
             </div>
             {rule.params && rule.params.length > 0 && (
-              <div className="text-gray-400">
-                <span className="text-gray-500">Params:</span>{" "}
-                <span className="text-purple-300">
-                  {rule.params.join(", ")}
-                </span>
+              <div className="text-ink-muted">
+                <span className="text-ink-faint">Params:</span>{" "}
+                <span className="text-violet">{rule.params.join(", ")}</span>
               </div>
             )}
           </div>
@@ -232,20 +245,25 @@ function RuleCard({ rule, onToggle, onDelete }: RuleCardProps) {
 
         {/* Action Buttons */}
         <div className="flex gap-1 flex-shrink-0">
-          <button
+          <IconButton
+            label={rule.enabled ? "Disable rule" : "Enable rule"}
+            size="sm"
             onClick={onToggle}
-            className="p-1.5 hover:bg-purple-800/40 rounded transition-colors"
-            title={rule.enabled ? "Disable rule" : "Enable rule"}
           >
-            <span className="text-sm">{rule.enabled ? "⏸️" : "▶️"}</span>
-          </button>
-          <button
+            {rule.enabled ? (
+              <Pause aria-hidden="true" />
+            ) : (
+              <Play aria-hidden="true" />
+            )}
+          </IconButton>
+          <IconButton
+            label="Delete rule"
+            size="sm"
+            className="hover:text-danger"
             onClick={onDelete}
-            className="p-1.5 hover:bg-red-800/40 rounded transition-colors"
-            title="Delete rule"
           >
-            <span className="text-sm">🗑️</span>
-          </button>
+            <Trash2 aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
     </div>

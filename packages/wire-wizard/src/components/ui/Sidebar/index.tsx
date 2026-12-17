@@ -13,6 +13,7 @@ import { WiresList } from './WiresList';
 import { useDiagram } from '../../../lib/core/contexts/DiagramContext';
 import { useSelection } from '../../../lib/core/contexts/SelectionContext';
 import { useDisplay } from '../../../lib/core/contexts/DisplayContext';
+import { theme } from '../theme';
 
 export const Sidebar: React.FC<SidebarProps> = ({
   // Local editing state
@@ -24,48 +25,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { selectedBlockId, selectedWireId } = useSelection();
   const { sidebarOpen } = useDisplay();
 
+  const selected = selectedBlockId ? 'Block' : selectedWireId ? 'Wire' : null;
+
   return (
     <div style={{
-      width: '350px',
-      background: '#0a0a0a',
-      borderRight: '1px solid #333',
+      width: 350,
+      boxSizing: 'border-box',
+      background: theme.ground,
+      borderRight: `1px solid ${theme.line}`,
       overflowY: 'auto',
-      padding: '20px',
-      color: '#00ffa0',
-      fontFamily: 'monospace',
-      fontSize: '11px',
+      padding: 16,
+      color: theme.ink,
+      fontFamily: theme.fontMono,
+      fontSize: 11,
       transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
       transition: 'transform 0.3s ease-in-out',
-      position: 'fixed',
+      // Fills the editor body (the positioned row under the toolbar), so it
+      // stays clear of whatever the host draws above and below the editor.
+      position: 'absolute',
       left: 0,
-      top: '60px',
+      top: 0,
       bottom: 0,
       zIndex: 1000,
-      boxShadow: sidebarOpen ? '5px 0 15px rgba(0,0,0,0.5)' : 'none'
     }}>
       {/* Selection Info */}
-      {selectedBlockId && (
+      {selected && (
         <div style={{
-          background: '#1a1a1a',
-          padding: '10px',
-          borderRadius: '5px',
-          border: '1px solid #00ffa0',
-          marginBottom: '15px'
+          background: theme.surface,
+          padding: '8px 10px',
+          borderRadius: theme.radiusControl,
+          border: `1px solid ${theme.line}`,
+          marginBottom: 12,
+          display: 'flex',
+          alignItems: 'baseline',
+          gap: 8,
         }}>
-          <div style={{ fontSize: '10px', color: '#888' }}>Selected</div>
-          <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '3px' }}>Block</div>
-        </div>
-      )}
-      {selectedWireId && (
-        <div style={{
-          background: '#1a1a1a',
-          padding: '10px',
-          borderRadius: '5px',
-          border: '1px solid #00ffa0',
-          marginBottom: '15px'
-        }}>
-          <div style={{ fontSize: '10px', color: '#888' }}>Selected</div>
-          <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '3px' }}>Wire</div>
+          <span style={{ fontSize: 11, color: theme.inkFaint }}>Selected</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: theme.accent }}>{selected}</span>
         </div>
       )}
 

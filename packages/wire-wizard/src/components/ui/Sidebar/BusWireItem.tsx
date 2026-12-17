@@ -3,12 +3,14 @@
  * Individual wire displayed within bus group details
  */
 
-import React from 'react';
+import React, { useId } from 'react';
 import type { Wire, Block, WireGauge } from '../../../lib/core/types';
 import {
   getAvailableGauges,
   AWG_CURRENT_CAPACITY
 } from '../../../lib/wires/wireGaugeUtils';
+import { Button, ChevronRightIcon, FieldLabel, SelectInput, TextInput } from '../primitives';
+import { theme } from '../theme';
 
 interface BusWireItemProps {
   wire: Wire;
@@ -41,6 +43,9 @@ export const BusWireItem: React.FC<BusWireItemProps> = ({
   updateWireAndConnectionColors
 }) => {
   const availableGauges = getAvailableGauges();
+  const nameId = useId();
+  const colorId = useId();
+  const gaugeId = useId();
 
   // Update wire gauge
   const updateWireGauge = (gauge: WireGauge | '') => {
@@ -49,94 +54,73 @@ export const BusWireItem: React.FC<BusWireItemProps> = ({
     ));
   };
 
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  const labelStyle: React.CSSProperties = { fontSize: 11, marginBottom: 4 };
+
   return (
     <div style={{
-      background: wire.id === currentWireId ? '#2a3a4a' : '#0a1a2a',
-      padding: '6px',
-      borderRadius: '3px',
-      marginBottom: '4px',
+      background: wire.id === currentWireId ? theme.surface3 : theme.surface2,
+      padding: 6,
+      borderRadius: theme.radiusControl,
+      marginBottom: 4,
       borderLeft: `3px solid ${wire.color}`
     }}>
       {/* Wire header with expand arrow */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          cursor: 'pointer'
-        }}
+      <Button
+        variant="ghost"
+        aria-expanded={isExpanded}
         onClick={(e) => {
           e.stopPropagation();
           onToggleExpand();
         }}
+        style={{ width: '100%', justifyContent: 'flex-start', padding: '0 6px', color: theme.ink }}
       >
-        <span style={{
-          fontSize: '11px',
-          color: '#aaa',
-          marginRight: '5px',
-          transition: 'transform 0.2s',
-          display: 'inline-block',
-          transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)'
-        }}>
-          ▶
-        </span>
-        <div style={{ flex: 1, fontSize: '10px', color: '#fff' }}>
+        <ChevronRightIcon
+          size={14}
+          style={{ transition: 'transform 0.2s', transform: isExpanded ? 'rotate(90deg)' : 'none' }}
+        />
+        <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {wire.label || 'Wire'}
-        </div>
-        <div
+        </span>
+        <span
+          aria-hidden="true"
           style={{
-            width: '20px',
-            height: '20px',
+            width: 20,
+            height: 20,
             background: wire.color,
-            border: '1px solid #555',
-            borderRadius: '2px',
-            marginLeft: '5px'
+            border: `1px solid ${theme.lineStrong}`,
+            borderRadius: 2,
+            marginLeft: 5
           }}
         />
-      </div>
+      </Button>
 
       {/* Expanded properties */}
       {isExpanded && (
-        <div style={{ marginTop: '8px', paddingLeft: '16px' }}>
-          <div style={{ marginBottom: '6px' }}>
-            <div style={{ fontSize: '9px', color: '#aaa', marginBottom: '2px' }}>
-              Wire Name:
-            </div>
-            <input
+        <div style={{ marginTop: 8, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div>
+            <FieldLabel htmlFor={nameId} style={labelStyle}>Wire name</FieldLabel>
+            <TextInput
+              id={nameId}
+              controlSize="sm"
               type="text"
               value={wire.label || ''} // Allow empty string for editing
-              placeholder="Wire Name"
+              placeholder="Wire name"
               onChange={(e) => {
                 e.stopPropagation();
                 setWires(wires.map(w =>
                   w.id === wire.id ? { ...w, label: e.target.value } : w
                 ));
               }}
-              onBlur={(e) => {
-                if (!e.target.value.trim()) {
-                  // Optional: reset to default if left empty?
-                  // setWires(wires.map(w => w.id === wire.id ? { ...w, label: 'Wire' } : w));
-                }
-                saveToHistory()
-              }}
-              style={{
-                background: '#1a2a3a',
-                border: '1px solid #555',
-                color: '#fff',
-                padding: '4px 6px',
-                borderRadius: '2px',
-                fontSize: '9px',
-                width: '100%',
-                fontFamily: 'monospace'
-              }}
-              onClick={(e) => e.stopPropagation()}
+              onBlur={() => saveToHistory()}
+              onClick={stop}
             />
           </div>
-          <div style={{ marginBottom: '6px' }}>
-            <div style={{ fontSize: '9px', color: '#aaa', marginBottom: '2px' }}>
-              Wire Color:
-            </div>
-            <input
+          <div>
+            <FieldLabel htmlFor={colorId} style={labelStyle}>Wire color</FieldLabel>
+            <TextInput
+              id={colorId}
+              controlSize="sm"
               type="color"
               value={wire.color}
               onChange={(e) => {
@@ -151,40 +135,23 @@ export const BusWireItem: React.FC<BusWireItemProps> = ({
                 setBlocks(updatedBlocks);
                 saveToHistory();
               }}
-              style={{
-                width: '100%',
-                height: '24px',
-                border: '1px solid #555',
-                borderRadius: '2px',
-                cursor: 'pointer'
-              }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={stop}
+              style={{ width: '100%' }}
             />
           </div>
 
           {/* Gauge Selector for Bus Wire */}
-          <div style={{ marginBottom: '6px' }}>
-            <div style={{ fontSize: '9px', color: '#aaa', marginBottom: '2px' }}>
-              Wire Gauge:
-            </div>
-            <select
+          <div>
+            <FieldLabel htmlFor={gaugeId} style={labelStyle}>Wire gauge</FieldLabel>
+            <SelectInput
+              id={gaugeId}
+              controlSize="sm"
               value={wire.wireGauge || ''}
               onChange={(e) => {
                 updateWireGauge(e.target.value as WireGauge | '');
                 saveToHistory();
               }}
-              style={{
-                width: '100%',
-                background: '#0a0a0a',
-                border: '1px solid #555',
-                color: '#fff',
-                padding: '4px 6px',
-                borderRadius: '2px',
-                fontSize: '9px',
-                cursor: 'pointer',
-                fontFamily: 'monospace'
-              }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={stop}
             >
               <option value="">Default (2px)</option>
               {availableGauges.map(gauge => (
@@ -192,55 +159,33 @@ export const BusWireItem: React.FC<BusWireItemProps> = ({
                   {gauge} ({AWG_CURRENT_CAPACITY[gauge]}A)
                 </option>
               ))}
-            </select>
+            </SelectInput>
           </div>
 
-          <div style={{ marginBottom: '6px' }}>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                // Remove this wire from the bus
-                const wireWithoutBusGroup = { ...wire };
-                delete wireWithoutBusGroup.busGroupId;
-                setWires(wires.map(w => w.id === wire.id ? wireWithoutBusGroup : w));
-                saveToHistory();
-              }}
-              style={{
-                background: '#FF8800',
-                color: '#fff',
-                border: 'none',
-                padding: '4px 8px',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                fontSize: '9px',
-                fontWeight: 'bold',
-                width: '100%'
-              }}
-            >
-              Remove from Bus
-            </button>
-          </div>
-          <div style={{ marginBottom: '6px' }}>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                removeWire(wire.id);
-              }}
-              style={{
-                background: '#ff4444',
-                color: '#fff',
-                border: 'none',
-                padding: '4px 8px',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                fontSize: '9px',
-                fontWeight: 'bold',
-                width: '100%'
-              }}
-            >
-              Delete Wire
-            </button>
-          </div>
+          <Button
+            variant="secondary"
+            style={{ width: '100%' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              // Remove this wire from the bus
+              const wireWithoutBusGroup = { ...wire };
+              delete wireWithoutBusGroup.busGroupId;
+              setWires(wires.map(w => w.id === wire.id ? wireWithoutBusGroup : w));
+              saveToHistory();
+            }}
+          >
+            Remove from bus
+          </Button>
+          <Button
+            variant="danger"
+            style={{ width: '100%' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              removeWire(wire.id);
+            }}
+          >
+            Delete wire
+          </Button>
         </div>
       )}
     </div>

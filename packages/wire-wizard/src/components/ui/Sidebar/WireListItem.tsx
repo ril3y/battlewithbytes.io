@@ -3,7 +3,7 @@
  * Individual wire item with editing controls
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import type { Wire, WireGauge } from '../../../lib/core/types';
 import { useDiagram } from '../../../lib/core/contexts/DiagramContext';
 import { useSelection } from '../../../lib/core/contexts/SelectionContext';
@@ -17,6 +17,22 @@ import {
   AWG_CURRENT_CAPACITY
 } from '../../../lib/wires/wireGaugeUtils';
 import { updateWireAndConnectionColors } from '../../../lib/wires/wireUtils';
+import {
+  Button,
+  Checkbox,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  FieldLabel,
+  IconButton,
+  PlusIcon,
+  SelectInput,
+  TextInput,
+  XIcon,
+} from '../primitives';
+import { theme } from '../theme';
+
+/** Small caption above a sidebar control. */
+const captionStyle: React.CSSProperties = { fontSize: 11, marginBottom: 4 };
 
 interface WireListItemProps {
   wire: Wire;
@@ -74,6 +90,12 @@ export const WireListItem: React.FC<WireListItemProps> = ({
   const isSelected = isWireSelected(wire.id);
   const isMultiSelected = isWireInMultiSelect(wire.id);
   const [showGaugeSettings, setShowGaugeSettings] = useState(false);
+  const ids = useId();
+  const netId = `${ids}-net`;
+  const sheathId = `${ids}-sheath`;
+  const colorId = `${ids}-color`;
+  const gaugeId = `${ids}-gauge`;
+  const busId = `${ids}-bus`;
 
   // Get available gauges and current segment gauges
   const availableGauges = getAvailableGauges();
@@ -103,100 +125,76 @@ export const WireListItem: React.FC<WireListItemProps> = ({
         }
       }}
       style={{
-        background: isMultiSelected ? '#2a4a5a' : (isSelected ? '#1a3320' : '#222'),
-        padding: '8px',
-        borderRadius: '3px',
-        marginBottom: '5px',
-        borderTop: isMultiSelected ? '2px solid #00aaff' : (isSelected ? '1px solid #00ffa0' : 'none'),
-        borderRight: isMultiSelected ? '2px solid #00aaff' : (isSelected ? '1px solid #00ffa0' : 'none'),
-        borderBottom: isMultiSelected ? '2px solid #00aaff' : (isSelected ? '1px solid #00ffa0' : 'none'),
+        background: isMultiSelected ? theme.surface3 : (isSelected ? theme.surface2 : theme.surface),
+        padding: 8,
+        borderRadius: theme.radiusControl,
+        marginBottom: 5,
+        border: `1px solid ${isMultiSelected ? theme.info : (isSelected ? theme.accent : theme.line)}`,
+        // The wire's own colour: diagram data.
         borderLeft: `3px solid ${wire.color}`,
         cursor: 'pointer'
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: '10px', color: '#fff' }}>
+          <div style={{ fontSize: 12, color: theme.ink, fontFamily: theme.fontMono }}>
             {isInBus ? (
-              <span style={{ color: '#00aaff', fontWeight: 'bold' }}>
-                {busGroups[wire.busGroupId!]?.name || 'Unnamed Bus'} (Bus Group)
+              <span style={{ color: theme.info, fontWeight: 600 }}>
+                {busGroups[wire.busGroupId!]?.name || 'Unnamed bus'} (bus group)
               </span>
             ) : (
               <span>{wire.label && wire.label !== 'Wire' ? wire.label : 'Wire'}</span>
             )}
           </div>
-          <button
+          <IconButton
+            label="Delete wire"
+            variant="danger"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               removeWire(wire.id);
             }}
-            style={{
-              background: '#ff4444',
-              color: '#fff',
-              border: 'none',
-              padding: '2px 6px',
-              borderRadius: '2px',
-              cursor: 'pointer',
-              fontSize: '9px'
-            }}
           >
-            ×
-          </button>
+            <XIcon size={14} />
+          </IconButton>
         </div>
       </div>
       {isSelected && (
         <div style={{ marginTop: '8px' }}>
-          <div style={{ marginBottom: '5px' }}>
-            <button
+          <div style={{ marginBottom: 8, display: 'flex', gap: 6 }}>
+            <Button
+              variant="outline"
               onClick={(e) => {
                 e.stopPropagation();
                 addBendPointToWire(wire.id);
               }}
-              style={{
-                background: '#00ffa0',
-                color: '#000',
-                border: 'none',
-                padding: '4px 8px',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                fontSize: '10px',
-                fontWeight: 'bold',
-                marginRight: '5px'
-              }}
             >
-              + Bend Point
-            </button>
+              <PlusIcon size={14} /> Bend point
+            </Button>
             {isInBus && (
-              <button
+              <Button
+                variant="secondary"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (wire.busGroupId) {
                     ungroupBus(wire.busGroupId);
                   }
                 }}
-                style={{
-                  background: '#FF8800',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '4px 8px',
-                  borderRadius: '3px',
-                  cursor: 'pointer',
-                  fontSize: '10px',
-                  fontWeight: 'bold'
-                }}
               >
-                Ungroup Bus
-              </button>
+                Ungroup bus
+              </Button>
             )}
           </div>
 
           {/* Net Name - For electrical connectivity */}
           {!isInBus && (
-            <div style={{ marginBottom: '10px' }}>
-              <div style={{ fontSize: '10px', color: '#aaa', marginBottom: '4px' }}>
-                Electrical Net / Signal Name:
-              </div>
-              <input
+            <div style={{ marginBottom: 10 }}>
+              <FieldLabel htmlFor={netId} style={captionStyle}>
+                Electrical net / signal name
+              </FieldLabel>
+              <TextInput
+                id={netId}
+                controlSize="sm"
                 type="text"
                 placeholder="Enter net name (e.g., CAN_H, 12V_MAIN)"
                 value={wire.netName || ''}
@@ -254,27 +252,19 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                 }}
                 onBlur={() => saveToHistory()}
                 onClick={(e) => e.stopPropagation()}
-                style={{
-                  background: '#0a1a2a',
-                  border: '1px solid #00ff88',
-                  color: '#00ff88',
-                  padding: '4px 8px',
-                  borderRadius: '3px',
-                  fontSize: '10px',
-                  width: '100%',
-                  fontFamily: 'monospace'
-                }}
               />
             </div>
           )}
 
           {/* Bus Sheath Color - Only for buses */}
           {isInBus && (
-            <div style={{ marginBottom: '10px' }}>
-              <div style={{ fontSize: '10px', color: '#aaa', marginBottom: '4px' }}>
-                Bus Sheath Color (Outer):
-              </div>
-              <input
+            <div style={{ marginBottom: 10 }}>
+              <FieldLabel htmlFor={sheathId} style={captionStyle}>
+                Bus sheath color (outer)
+              </FieldLabel>
+              <TextInput
+                id={sheathId}
+                controlSize="md"
                 type="color"
                 value={busGroups[wire.busGroupId!]?.color || '#555555'}
                 onChange={(e) => {
@@ -288,23 +278,19 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                 }}
                 onBlur={() => saveToHistory()}
                 onClick={(e) => e.stopPropagation()}
-                style={{
-                  width: '100%',
-                  height: '32px',
-                  border: '1px solid #333',
-                  borderRadius: '3px',
-                  cursor: 'pointer'
-                }}
+                style={{ width: '100%' }}
               />
             </div>
           )}
 
           {/* Wire Color - Updates wire and connection point colors */}
-          <div style={{ marginBottom: '10px' }}>
-            <div style={{ fontSize: '10px', color: '#aaa', marginBottom: '4px' }}>
-              {isInBus ? 'Inner Wire Color:' : 'Wire Color:'}
-            </div>
-            <input
+          <div style={{ marginBottom: 10 }}>
+            <FieldLabel htmlFor={colorId} style={captionStyle}>
+              {isInBus ? 'Inner wire color' : 'Wire color'}
+            </FieldLabel>
+            <TextInput
+              id={colorId}
+              controlSize="md"
               type="color"
               value={wire.color}
               onChange={(e) => {
@@ -321,71 +307,53 @@ export const WireListItem: React.FC<WireListItemProps> = ({
               }}
               onBlur={() => saveToHistory()}
               onClick={(e) => e.stopPropagation()}
-              style={{
-                width: '100%',
-                height: '32px',
-                border: '1px solid #333',
-                borderRadius: '3px',
-                cursor: 'pointer'
-              }}
+              style={{ width: '100%' }}
             />
           </div>
 
           {/* Wire Gauge Settings */}
           <div style={{ marginBottom: '10px' }}>
-            <div
+            <Button
+              variant="ghost"
+              aria-expanded={showGaugeSettings}
+              aria-controls={gaugeId}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowGaugeSettings(!showGaugeSettings);
               }}
-              style={{
-                fontSize: '10px',
-                color: '#aaa',
-                marginBottom: '4px',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}
+              style={{ width: '100%', justifyContent: 'space-between', padding: '0 6px' }}
             >
-              <span>Wire Gauge (Thickness):</span>
-              <span style={{ color: '#00ffa0', fontSize: '9px' }}>
-                {showGaugeSettings ? '▼ Hide' : '▶ Show'}
+              <span>Wire gauge (thickness)</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: theme.accent }}>
+                {showGaugeSettings ? <ChevronDownIcon size={14} /> : <ChevronRightIcon size={14} />}
+                {showGaugeSettings ? 'Hide' : 'Show'}
               </span>
-            </div>
+            </Button>
 
             {showGaugeSettings && (
               <div
+                id={gaugeId}
                 style={{
-                  background: '#1a1a1a',
-                  border: '1px solid #333',
-                  borderRadius: '3px',
-                  padding: '8px',
-                  marginTop: '5px'
+                  background: theme.surface,
+                  border: `1px solid ${theme.line}`,
+                  borderRadius: theme.radiusControl,
+                  padding: 8,
+                  marginTop: 5
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Default wire gauge */}
-                <div style={{ marginBottom: '10px' }}>
-                  <div style={{ fontSize: '9px', color: '#888', marginBottom: '4px' }}>
-                    Default Gauge (All Segments):
-                  </div>
-                  <select
+                <div style={{ marginBottom: 10 }}>
+                  <FieldLabel htmlFor={`${gaugeId}-default`} style={captionStyle}>
+                    Default gauge (all segments)
+                  </FieldLabel>
+                  <SelectInput
+                    id={`${gaugeId}-default`}
+                    controlSize="sm"
                     value={wire.wireGauge || ''}
                     onChange={(e) => {
                       updateWireGauge(e.target.value as WireGauge | '');
                       saveToHistory();
-                    }}
-                    style={{
-                      width: '100%',
-                      background: '#0a0a0a',
-                      border: '1px solid #555',
-                      color: '#fff',
-                      padding: '6px',
-                      borderRadius: '3px',
-                      fontSize: '10px',
-                      cursor: 'pointer',
-                      fontFamily: 'monospace'
                     }}
                   >
                     <option value="">None (2px default)</option>
@@ -394,58 +362,54 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                         {gauge} ({AWG_CURRENT_CAPACITY[gauge]}A)
                       </option>
                     ))}
-                  </select>
+                  </SelectInput>
                 </div>
 
                 {/* Per-segment gauge overrides */}
                 {segmentCount > 1 && (
                   <>
                     <div style={{
-                      fontSize: '9px',
-                      color: '#888',
-                      marginBottom: '6px',
-                      borderTop: '1px solid #333',
-                      paddingTop: '8px'
+                      fontSize: 11,
+                      color: theme.inkMuted,
+                      fontFamily: theme.fontMono,
+                      marginBottom: 6,
+                      borderTop: `1px solid ${theme.line}`,
+                      paddingTop: 8
                     }}>
-                      Per-Segment Overrides:
+                      Per-segment overrides
                     </div>
                     {Array.from({ length: segmentCount }).map((_, index) => {
                       const currentGauge = segmentGauges[index];
                       const hasOverride = wire.segmentGauges?.some(sg => sg.segmentIndex === index);
 
                       return (
-                        <div key={index} style={{ marginBottom: '6px' }}>
-                          <div style={{
-                            fontSize: '8px',
-                            color: hasOverride ? '#00ffa0' : '#666',
-                            marginBottom: '2px',
-                            fontWeight: hasOverride ? 'bold' : 'normal'
-                          }}>
+                        <div key={index} style={{ marginBottom: 6 }}>
+                          <FieldLabel
+                            htmlFor={`${gaugeId}-seg-${index}`}
+                            style={{
+                              fontSize: 11,
+                              marginBottom: 2,
+                              color: hasOverride ? theme.accent : theme.inkFaint,
+                              fontWeight: hasOverride ? 600 : 400
+                            }}
+                          >
                             Segment {index + 1}
-                            {index === 0 && ' (Start → Bend 1)'}
-                            {index > 0 && index < segmentCount - 1 && ` (Bend ${index} → Bend ${index + 1})`}
-                            {index === segmentCount - 1 && index > 0 && ` (Bend ${index} → End)`}
+                            {index === 0 && ' (start → bend 1)'}
+                            {index > 0 && index < segmentCount - 1 && ` (bend ${index} → bend ${index + 1})`}
+                            {index === segmentCount - 1 && index > 0 && ` (bend ${index} → end)`}
                             {hasOverride && ' (override)'}
-                          </div>
-                          <div style={{ display: 'flex', gap: '4px' }}>
-                            <select
+                          </FieldLabel>
+                          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                            <SelectInput
+                              id={`${gaugeId}-seg-${index}`}
+                              controlSize="sm"
                               value={hasOverride && currentGauge ? currentGauge : ''}
                               onChange={(e) => {
                                 const value = e.target.value as WireGauge | '';
                                 updateSegmentGaugeValue(index, value || null);
                                 saveToHistory();
                               }}
-                              style={{
-                                flex: 1,
-                                background: hasOverride ? '#0a2a1a' : '#0a0a0a',
-                                border: hasOverride ? '1px solid #00ffa0' : '1px solid #444',
-                                color: hasOverride ? '#00ffa0' : '#aaa',
-                                padding: '4px',
-                                borderRadius: '3px',
-                                fontSize: '9px',
-                                cursor: 'pointer',
-                                fontFamily: 'monospace'
-                              }}
+                              style={{ flex: 1 }}
                             >
                               <option value="">
                                 {wire.wireGauge ? `Use default (${wire.wireGauge})` : 'Use default (2px)'}
@@ -455,26 +419,19 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                                   {gauge} ({AWG_CURRENT_CAPACITY[gauge]}A)
                                 </option>
                               ))}
-                            </select>
+                            </SelectInput>
                             {hasOverride && (
-                              <button
+                              <IconButton
+                                label="Remove override"
+                                variant="danger"
+                                size="sm"
                                 onClick={() => {
                                   updateSegmentGaugeValue(index, null);
                                   saveToHistory();
                                 }}
-                                style={{
-                                  background: '#ff4444',
-                                  color: '#fff',
-                                  border: 'none',
-                                  padding: '2px 6px',
-                                  borderRadius: '2px',
-                                  cursor: 'pointer',
-                                  fontSize: '9px'
-                                }}
-                                title="Remove override"
                               >
-                                ×
-                              </button>
+                                <XIcon size={14} />
+                              </IconButton>
                             )}
                           </div>
                         </div>
@@ -484,27 +441,29 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                 )}
 
                 <div style={{
-                  fontSize: '8px',
-                  color: '#666',
-                  marginTop: '8px',
-                  padding: '6px',
-                  background: '#0a0a0a',
-                  borderRadius: '3px',
-                  lineHeight: '1.4'
+                  fontSize: 11,
+                  color: theme.inkFaint,
+                  marginTop: 8,
+                  padding: 6,
+                  background: theme.ground,
+                  borderRadius: theme.radiusControl,
+                  lineHeight: 1.4
                 }}>
-                  💡 Tip: Set a default gauge for the whole wire, then override specific segments that need different thickness (e.g., high-current sections)
+                  Tip: set a default gauge for the whole wire, then override specific segments that need different thickness (e.g., high-current sections)
                 </div>
               </div>
             )}
           </div>
 
           {/* Bus Assignment - Available for all wires */}
-          <div style={{ marginBottom: '10px' }}>
-            <div style={{ fontSize: '10px', color: '#aaa', marginBottom: '4px' }}>
-              Bus Assignment (Visual Bundling):
-            </div>
-            <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
-              <select
+          <div style={{ marginBottom: 10 }}>
+            <FieldLabel htmlFor={busId} style={captionStyle}>
+              Bus assignment (visual bundling)
+            </FieldLabel>
+            <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+              <SelectInput
+                id={busId}
+                controlSize="sm"
                 value={wire.busGroupId || ''}
                 onChange={(e) => {
                   e.stopPropagation();
@@ -594,20 +553,11 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                   }
                 }}
                 onClick={(e) => e.stopPropagation()}
-                style={{
-                  background: '#1a2a3a',
-                  border: '1px solid #555',
-                  color: '#fff',
-                  padding: '4px 8px',
-                  borderRadius: '3px',
-                  fontSize: '10px',
-                  flex: 1,
-                  cursor: 'pointer'
-                }}
+                style={{ flex: 1 }}
               >
-                <option value="">None (Ungroup Wire)</option>
+                <option value="">None (ungroup wire)</option>
                 {wire.busGroupId && (
-                  <option value="__delete__" style={{ color: '#ff4444' }}>🗑 Delete Bus (Ungroup All)</option>
+                  <option value="__delete__">Delete bus (ungroup all)</option>
                 )}
                 <option disabled>──────────</option>
                 <option value="" disabled style={{ display: 'none' }}>None</option>
@@ -616,39 +566,29 @@ export const WireListItem: React.FC<WireListItemProps> = ({
                     {busData.name}
                   </option>
                 ))}
-                <option value="__new__">+ Create New Bus</option>
-              </select>
+                <option value="__new__">Create new bus</option>
+              </SelectInput>
             </div>
           </div>
 
           {isInBus && (
-            <div style={{ marginBottom: '5px' }}>
-              <label style={{
-                display: 'flex',
-                alignItems: 'center',
-                fontSize: '10px',
-                color: '#fff',
-                cursor: 'pointer'
-              }}>
-                <input
-                  type="checkbox"
-                  checked={wire.showColoredStripes || false}
-                  onChange={(e) => {
-                    e.stopPropagation();
-                    // Update all wires in the bus group
-                    if (wire.busGroupId) {
-                      setWires(wires.map(w =>
-                        w.busGroupId === wire.busGroupId
-                          ? { ...w, showColoredStripes: e.target.checked }
-                          : w
-                      ));
-                      saveToHistory();
-                    }
-                  }}
-                  style={{ marginRight: '5px' }}
-                />
-                Show Colored Stripes
-              </label>
+            <div style={{ marginBottom: 5 }} onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                label="Show colored stripes"
+                checked={wire.showColoredStripes || false}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  // Update all wires in the bus group
+                  if (wire.busGroupId) {
+                    setWires(wires.map(w =>
+                      w.busGroupId === wire.busGroupId
+                        ? { ...w, showColoredStripes: e.target.checked }
+                        : w
+                    ));
+                    saveToHistory();
+                  }
+                }}
+              />
             </div>
           )}
 
@@ -679,90 +619,72 @@ export const WireListItem: React.FC<WireListItemProps> = ({
 
           {/* Bend Points Panel */}
           <div style={{
-            background: '#1a1a1a',
-            borderRadius: '5px',
-            border: '1px solid #333',
-            padding: '10px',
-            marginTop: '10px'
+            background: theme.surface,
+            borderRadius: theme.radiusPanel,
+            border: `1px solid ${theme.line}`,
+            padding: 10,
+            marginTop: 10
           }}>
             <div style={{
-              fontSize: '11px',
-              color: '#aaa',
-              borderBottom: '1px solid #333',
-              paddingBottom: '5px',
-              marginBottom: '8px',
+              fontSize: 12,
+              color: theme.inkMuted,
+              fontFamily: theme.fontMono,
+              borderBottom: `1px solid ${theme.line}`,
+              paddingBottom: 5,
+              marginBottom: 8,
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <span>Bend Points ({wire.bendPoints.length})</span>
+              <span>Bend points ({wire.bendPoints.length})</span>
             </div>
 
             {wire.bendPoints.length === 0 ? (
-              <div style={{ fontSize: '10px', color: '#666', fontStyle: 'italic', marginBottom: '8px' }}>
+              <div style={{ fontSize: 11, color: theme.inkFaint, marginBottom: 8 }}>
                 No bend points.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
                 {wire.bendPoints.map((_, idx) => (
                   <div key={idx} style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    background: '#0a0a0a',
-                    padding: '4px 8px',
-                    borderRadius: '3px',
-                    border: '1px solid #333'
+                    background: theme.surface2,
+                    padding: '2px 4px 2px 8px',
+                    borderRadius: theme.radiusControl,
+                    border: `1px solid ${theme.line}`
                   }}>
-                    <span style={{ fontSize: '10px', color: '#ccc' }}>Bend {idx + 1}</span>
-                    <button
+                    <span style={{ fontSize: 11, color: theme.ink, fontFamily: theme.fontMono }}>Bend {idx + 1}</span>
+                    <IconButton
+                      label={`Delete bend point ${idx + 1}`}
+                      variant="danger"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         removeBendPoint(wire.id, idx);
                       }}
-                      style={{
-                        background: 'transparent',
-                        color: '#ff4444',
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontSize: '12px',
-                        padding: '0 4px',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}
-                      title="Delete Bend Point"
                     >
-                      ×
-                    </button>
+                      <XIcon size={14} />
+                    </IconButton>
                   </div>
                 ))}
               </div>
             )}
 
-            <button
+            <Button
+              variant="outline"
+              style={{ width: '100%' }}
               onClick={(e) => {
                 e.stopPropagation();
                 addBendPointToWire(wire.id);
               }}
-              style={{
-                width: '100%',
-                background: '#222',
-                color: '#00ffa0',
-                border: '1px dashed #00ffa0',
-                padding: '6px',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                fontSize: '10px',
-                fontWeight: 'bold',
-                transition: 'all 0.2s'
-              }}
             >
-              + Add Bend Point
-            </button>
+              <PlusIcon size={14} /> Add bend point
+            </Button>
           </div>
         </div>
-      )
-      }
-    </div >
+      )}
+    </div>
   );
 };

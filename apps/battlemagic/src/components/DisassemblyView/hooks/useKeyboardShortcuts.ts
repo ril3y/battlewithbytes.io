@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import type { CommentType } from "../../../lib/db/AnalysisDatabase";
+import { shortcutBlocked } from "@battlewithbytes/ui";
 
 /**
  * Hook for managing keyboard shortcuts
@@ -42,13 +43,8 @@ export function useKeyboardShortcuts(
 ) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle if not typing in an input
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
-      }
+      // Not while typing in a field, and not while a dialog is open.
+      if (shortcutBlocked(e)) return;
 
       // Only handle G key when mouse is over this panel and modal is not already open
       if (

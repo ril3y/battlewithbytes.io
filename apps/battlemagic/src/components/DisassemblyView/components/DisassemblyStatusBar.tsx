@@ -36,16 +36,16 @@ export function DisassemblyStatusBar({
   }
 
   return (
-    <div className="px-3 py-1 bg-gray-900 border-b border-gray-700">
+    <div className="px-3 py-1 bg-surface border-b border-line">
       {!disassemblerReady && !error && (
-        <span className="text-xs text-yellow-400">
+        <span className="text-xs text-warn">
           Initializing WASM disassembler...
         </span>
       )}
       {isLoading && disassemblerReady && (
-        <span className="text-xs text-yellow-400">Loading disassembly...</span>
+        <span className="text-xs text-warn">Loading disassembly...</span>
       )}
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      {error && <span className="text-xs text-danger">{error}</span>}
     </div>
   );
 }
@@ -58,7 +58,7 @@ export function DisassemblyStatusLine({
   lines,
 }: DisassemblyStatusLineProps) {
   return (
-    <div className="px-3 py-1 bg-gray-900 border-t border-gray-700 text-xs text-gray-400">
+    <div className="px-3 py-1 bg-surface border-t border-line text-xs text-ink-muted">
       {programCounter !== undefined && (
         <span className="mr-4">PC: {formatAddress(programCounter)}</span>
       )}

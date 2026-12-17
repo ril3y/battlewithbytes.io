@@ -17,7 +17,7 @@ import {
   getInstructionColor,
   analyzeJumps,
 } from "../utils";
-import { ArrowRight, Target } from "lucide-react";
+import { ArrowRight, Play, Repeat, Target } from "lucide-react";
 import { useAnalysisOptional } from "../../../lib/context/AnalysisContext";
 import {
   LoopColumn,
@@ -260,7 +260,7 @@ export function LinearView({
 
   if (!isConnected) {
     return (
-      <div className="text-gray-500 text-center mt-4">
+      <div className="text-ink-faint text-center mt-4">
         Connect to target to view disassembly
       </div>
     );
@@ -268,26 +268,26 @@ export function LinearView({
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-400">
+      <div className="flex flex-col items-center justify-center h-full text-ink-muted">
         <div className="text-lg mb-4">No Disassembly Loaded</div>
         <div className="text-sm text-center mb-4 max-w-md">
           To view disassembly:
           <ul className="mt-2 text-left list-disc list-inside">
             <li>
-              Click <span className="text-green-400 font-bold">Go to PC</span>{" "}
-              to view code at program counter
+              Click <span className="text-accent font-bold">Go to PC</span> to
+              view code at program counter
             </li>
             <li>
               Enter an address and click{" "}
-              <span className="text-green-400 font-bold">Go</span>
+              <span className="text-accent font-bold">Go</span>
             </li>
             <li>
-              Or click <span className="text-green-400 font-bold">Refresh</span>{" "}
-              to reload current view
+              Or click <span className="text-accent font-bold">Refresh</span> to
+              reload current view
             </li>
           </ul>
         </div>
-        <div className="text-xs text-gray-500">
+        <div className="text-xs text-ink-faint">
           {programCounter !== undefined &&
             `PC is at 0x${programCounter.toString(16).toUpperCase()}`}
         </div>
@@ -318,24 +318,24 @@ export function LinearView({
           <col style={{ width: "12rem" }} />
           <col style={{ width: "4rem" }} />
         </colgroup>
-        <thead className="sticky top-0 bg-gray-900 z-10">
-          <tr className="text-gray-500 text-xs border-b border-gray-700">
+        <thead className="sticky top-0 bg-surface z-10">
+          <tr className="text-ink-faint text-xs border-b border-line">
             {maxLoopDepth > 0 && (
               <th
-                className="text-center pb-1 bg-gray-900"
+                className="text-center pb-1 bg-surface"
                 title="Loop visualization"
               ></th>
             )}
-            <th className="text-center pb-1 bg-gray-900" title="Breakpoint">
+            <th className="text-center pb-1 bg-surface" title="Breakpoint">
               BP
             </th>
-            <th className="text-left pb-1 bg-gray-900">Address</th>
-            {showBytes && <th className="text-left pb-1 bg-gray-900">Bytes</th>}
-            <th className="text-left pb-1 bg-gray-900">Mnem</th>
-            <th className="text-left pb-1 bg-gray-900">Operands</th>
-            <th className="text-left pb-1 bg-gray-900">Comment</th>
+            <th className="text-left pb-1 bg-surface">Address</th>
+            {showBytes && <th className="text-left pb-1 bg-surface">Bytes</th>}
+            <th className="text-left pb-1 bg-surface">Mnem</th>
+            <th className="text-left pb-1 bg-surface">Operands</th>
+            <th className="text-left pb-1 bg-surface">Comment</th>
             <th
-              className="text-left pb-1 bg-gray-900"
+              className="text-left pb-1 bg-surface"
               title="Jump visualization"
             >
               Jumps
@@ -530,7 +530,10 @@ export function LinearView({
                         >
                           <div className="bg-gradient-to-r from-cyan-900/40 to-transparent p-2 rounded border border-cyan-500/50">
                             <div className="text-cyan-400 font-bold font-mono text-sm flex items-center gap-2">
-                              <span className="text-cyan-300 text-lg">▶</span>
+                              <Play
+                                aria-hidden="true"
+                                className="size-4 text-cyan-300"
+                              />
                               <span>RESET VECTOR (Entry Point)</span>
                             </div>
                             <div className="text-cyan-500 text-xs mt-1 ml-6">
@@ -842,8 +845,11 @@ export function LinearView({
                           <span
                             className={`text-xs ${line.isCurrentPC ? "text-blue-700 font-semibold" : "text-blue-400"} mr-2`}
                           >
-                            <span className="mr-1">🔄</span>;{" "}
-                            {repeatableComment.text}
+                            <Repeat
+                              aria-hidden="true"
+                              className="mr-1 inline size-3"
+                            />
+                            ; {repeatableComment.text}
                           </span>
                         )}
                         {/* Repeatable comment from xref target - blue with icon + arrow */}
@@ -851,8 +857,15 @@ export function LinearView({
                           <span
                             className={`text-xs ${line.isCurrentPC ? "text-blue-700 font-semibold" : "text-blue-400"} mr-2`}
                           >
-                            <span className="mr-1">🔄→</span>;{" "}
-                            {targetRepeatableComment.text}
+                            <Repeat
+                              aria-hidden="true"
+                              className="mr-1 inline size-3"
+                            />
+                            <ArrowRight
+                              aria-hidden="true"
+                              className="mr-1 inline size-3"
+                            />
+                            ; {targetRepeatableComment.text}
                           </span>
                         )}
                         {/* Argument annotations for bl/blx instructions (pre-computed) */}

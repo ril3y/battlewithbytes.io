@@ -1,6 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
+import { Copy, Download, Plus, Upload } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Dialog,
+  Field,
+  Input,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  Select,
+  Textarea,
+} from "@battlewithbytes/ui";
 import {
   getChipDatabase,
   type ChipDefinition,
@@ -130,74 +144,74 @@ export function ChipDatabaseSettings({ onClose }: ChipDatabaseSettingsProps) {
   const builtInCount = chips.length - customCount;
 
   return (
-    <div className="flex flex-col h-full bg-gray-900 text-gray-200">
+    <div className="flex flex-col h-full bg-surface text-ink">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-700">
+      <div className="flex items-center justify-between p-4 border-b border-line">
         <div>
-          <h2 className="text-xl font-bold">Chip Database Settings</h2>
-          <p className="text-sm text-gray-400">
+          <h2 className="font-mono text-base font-semibold">
+            Chip database settings
+          </h2>
+          <p className="text-sm text-ink-muted">
             {builtInCount} built-in, {customCount} custom
           </p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Plus aria-hidden="true" />}
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition-colors"
           >
-            Add Custom Chip
-          </button>
-          <button
+            Add custom chip
+          </Button>
+          <Button
+            size="sm"
+            icon={<Upload aria-hidden="true" />}
             onClick={() => setImportExportMode("import")}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-sm font-medium transition-colors"
           >
             Import
-          </button>
-          <button
+          </Button>
+          <Button
+            size="sm"
+            icon={<Download aria-hidden="true" />}
             onClick={handleExport}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm font-medium transition-colors"
           >
             Export
-          </button>
+          </Button>
           {onClose && (
-            <button
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm font-medium transition-colors"
-            >
+            <Button size="sm" onClick={onClose}>
               Close
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex gap-4 p-4 border-b border-gray-700">
-        <input
+      <div className="flex items-center gap-4 p-4 border-b border-line">
+        <Input
           type="text"
+          aria-label="Search chips"
           placeholder="Search chips..."
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="flex-1 px-3 py-2 bg-gray-800 border border-gray-600 rounded text-sm focus:outline-none focus:border-blue-500"
+          className="flex-1"
         />
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={showCustomOnly}
-            onChange={(e) => setShowCustomOnly(e.target.checked)}
-            className="w-4 h-4"
-          />
-          <span className="text-sm">Custom only</span>
-        </label>
+        <Checkbox
+          label="Custom only"
+          checked={showCustomOnly}
+          onChange={(e) => setShowCustomOnly(e.target.checked)}
+        />
       </div>
 
       {/* Chip Table */}
       <div className="flex-1 overflow-auto">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="text-gray-400">Loading chips...</div>
+            <div className="text-ink-muted">Loading chips...</div>
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-gray-800 border-b border-gray-700">
+            <thead className="sticky top-0 bg-surface-2 border-b border-line">
               <tr>
                 <th className="px-4 py-2 text-left font-medium">Family</th>
                 <th className="px-4 py-2 text-left font-medium">
@@ -206,8 +220,8 @@ export function ChipDatabaseSettings({ onClose }: ChipDatabaseSettingsProps) {
                 <th className="px-4 py-2 text-left font-medium">
                   Architecture
                 </th>
-                <th className="px-4 py-2 text-left font-medium">Flash Base</th>
-                <th className="px-4 py-2 text-left font-medium">RAM Base</th>
+                <th className="px-4 py-2 text-left font-medium">Flash base</th>
+                <th className="px-4 py-2 text-left font-medium">RAM base</th>
                 <th className="px-4 py-2 text-left font-medium">Type</th>
                 <th className="px-4 py-2 text-left font-medium">Actions</th>
               </tr>
@@ -221,10 +235,8 @@ export function ChipDatabaseSettings({ onClose }: ChipDatabaseSettingsProps) {
                     e.preventDefault();
                     setContextMenu({ x: e.clientX, y: e.clientY, chip });
                   }}
-                  className={`border-b border-gray-800 hover:bg-gray-800/50 cursor-pointer transition-colors ${
-                    selectedChip?.family === chip.family
-                      ? "bg-blue-600/10 border-blue-600/30"
-                      : ""
+                  className={`border-b border-line hover:bg-surface-2 cursor-pointer transition-colors ${
+                    selectedChip?.family === chip.family ? "bg-surface-3" : ""
                   }`}
                 >
                   <td className="px-4 py-2 font-mono">{chip.family}</td>
@@ -238,39 +250,36 @@ export function ChipDatabaseSettings({ onClose }: ChipDatabaseSettingsProps) {
                   </td>
                   <td className="px-4 py-2">
                     {chip.isCustom ? (
-                      <span className="px-2 py-1 bg-blue-600/20 text-blue-400 rounded text-xs">
-                        Custom
-                      </span>
+                      <Badge tone="info">Custom</Badge>
                     ) : (
-                      <span className="px-2 py-1 bg-gray-700 text-gray-400 rounded text-xs">
-                        Built-in
-                      </span>
+                      <Badge>Built-in</Badge>
                     )}
                   </td>
                   <td className="px-4 py-2">
                     {chip.isCustom ? (
                       <div className="flex gap-2">
-                        <button
+                        <Button
+                          size="xs"
                           onClick={(e) => {
                             e.stopPropagation();
                             setEditingChip(chip);
                           }}
-                          className="px-2 py-1 bg-yellow-600 hover:bg-yellow-700 rounded text-xs transition-colors"
                         >
                           Edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="danger"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDelete(chip.family);
                           }}
-                          className="px-2 py-1 bg-red-600 hover:bg-red-700 rounded text-xs transition-colors"
                         >
                           Delete
-                        </button>
+                        </Button>
                       </div>
                     ) : (
-                      <span className="text-gray-500 text-xs">Read-only</span>
+                      <span className="text-ink-faint text-xs">Read-only</span>
                     )}
                   </td>
                 </tr>
@@ -297,292 +306,265 @@ export function ChipDatabaseSettings({ onClose }: ChipDatabaseSettingsProps) {
       )}
 
       {/* Import/Export Modal */}
-      {importExportMode !== "none" && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl">
-            <h3 className="text-lg font-bold mb-4">
-              {importExportMode === "import"
-                ? "Import Custom Chips"
-                : "Export Custom Chips"}
-            </h3>
-            <textarea
-              value={importExportMode === "import" ? importJson : exportJson}
-              onChange={(e) =>
-                importExportMode === "import" && setImportJson(e.target.value)
-              }
-              readOnly={importExportMode === "export"}
-              placeholder={
-                importExportMode === "import" ? "Paste JSON here..." : ""
-              }
-              className="w-full h-64 px-3 py-2 bg-gray-900 border border-gray-600 rounded font-mono text-xs resize-none focus:outline-none focus:border-blue-500"
-            />
-            <div className="flex gap-2 mt-4">
-              {importExportMode === "import" ? (
-                <button
-                  onClick={handleImport}
-                  className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-sm font-medium transition-colors"
-                >
-                  Import
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(exportJson);
-                    alert("Copied to clipboard!");
-                  }}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition-colors"
-                >
-                  Copy to Clipboard
-                </button>
-              )}
-              <button
+      <Dialog
+        open={importExportMode !== "none"}
+        onClose={() => {
+          setImportExportMode("none");
+          setImportJson("");
+          setExportJson("");
+        }}
+        title={
+          importExportMode === "import"
+            ? "Import custom chips"
+            : "Export custom chips"
+        }
+        size="lg"
+        footer={
+          <>
+            <Button
+              onClick={() => {
+                setImportExportMode("none");
+                setImportJson("");
+                setExportJson("");
+              }}
+            >
+              Close
+            </Button>
+            {importExportMode === "import" ? (
+              <Button variant="primary" onClick={handleImport}>
+                Import
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                icon={<Copy aria-hidden="true" />}
                 onClick={() => {
-                  setImportExportMode("none");
-                  setImportJson("");
-                  setExportJson("");
+                  navigator.clipboard.writeText(exportJson);
+                  alert("Copied to clipboard!");
                 }}
-                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm font-medium transition-colors"
               >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                Copy to clipboard
+              </Button>
+            )}
+          </>
+        }
+      >
+        <Textarea
+          aria-label={
+            importExportMode === "import"
+              ? "Chips JSON to import"
+              : "Chips JSON"
+          }
+          value={importExportMode === "import" ? importJson : exportJson}
+          onChange={(e) =>
+            importExportMode === "import" && setImportJson(e.target.value)
+          }
+          readOnly={importExportMode === "export"}
+          placeholder={
+            importExportMode === "import" ? "Paste JSON here..." : ""
+          }
+          controlSize="sm"
+          className="h-64 resize-none"
+        />
+      </Dialog>
 
       {/* Context Menu */}
       {contextMenu && (
-        <div
-          className="fixed bg-gray-800 border border-gray-600 rounded shadow-lg py-1 z-50"
+        <Menu
+          className="fixed z-50"
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          <button
+          <MenuItem
             onClick={() => {
               setSelectedChip(contextMenu.chip);
               setContextMenu(null);
             }}
-            className="w-full px-4 py-2 text-left text-sm hover:bg-gray-700 transition-colors"
           >
-            View Details
-          </button>
-          <button
-            onClick={() => handleClone(contextMenu.chip)}
-            className="w-full px-4 py-2 text-left text-sm hover:bg-gray-700 transition-colors"
-          >
-            Clone Chip
-          </button>
+            View details
+          </MenuItem>
+          <MenuItem onClick={() => handleClone(contextMenu.chip)}>
+            Clone chip
+          </MenuItem>
           {contextMenu.chip.isCustom && (
             <>
-              <div className="border-t border-gray-600 my-1" />
-              <button
+              <MenuSeparator />
+              <MenuItem
                 onClick={() => {
                   setEditingChip(contextMenu.chip);
                   setContextMenu(null);
                 }}
-                className="w-full px-4 py-2 text-left text-sm hover:bg-gray-700 transition-colors"
               >
-                Edit Chip
-              </button>
-              <button
+                Edit chip
+              </MenuItem>
+              <MenuItem
+                tone="danger"
                 onClick={() => {
                   handleDelete(contextMenu.chip.family);
                   setContextMenu(null);
                 }}
-                className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-700 transition-colors"
               >
-                Delete Chip
-              </button>
+                Delete chip
+              </MenuItem>
             </>
           )}
-        </div>
+        </Menu>
       )}
 
       {/* Chip Details Panel */}
-      {selectedChip && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-gray-800 rounded-lg p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h3 className="text-xl font-bold">{selectedChip.family}</h3>
-                <p className="text-sm text-gray-400 mt-1">
-                  {selectedChip.description}
-                </p>
-              </div>
-              <button
-                onClick={() => setSelectedChip(null)}
-                className="px-3 py-1 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              {/* Basic Info */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-blue-400 uppercase tracking-wide">
-                  Basic Information
-                </h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Manufacturer:</span>
-                    <span className="font-medium">
-                      {selectedChip.manufacturer}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Architecture:</span>
-                    <span className="font-medium">
-                      {selectedChip.architecture}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Decoder Support:</span>
-                    <span
-                      className={
-                        selectedChip.supported
-                          ? "text-green-400"
-                          : "text-yellow-400"
-                      }
-                    >
-                      {selectedChip.supported ? "Yes" : "No"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Type:</span>
-                    {selectedChip.isCustom ? (
-                      <span className="px-2 py-0.5 bg-blue-600/20 text-blue-400 rounded text-xs">
-                        Custom
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 bg-gray-700 text-gray-400 rounded text-xs">
-                        Built-in
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Memory Layout */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-blue-400 uppercase tracking-wide">
-                  Memory Layout
-                </h4>
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-gray-400">Flash Base:</span>
-                      <span className="font-mono">
-                        {selectedChip.flashBase}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>Decimal:</span>
-                      <span>
-                        {parseInt(selectedChip.flashBase, 16).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-gray-400">Flash Size:</span>
-                      <span className="font-mono">
-                        {selectedChip.flashSize}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>Decimal:</span>
-                      <span>
-                        {(parseInt(selectedChip.flashSize, 16) / 1024).toFixed(
-                          0,
-                        )}{" "}
-                        KB
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-gray-400">RAM Base:</span>
-                      <span className="font-mono">{selectedChip.ramBase}</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>Decimal:</span>
-                      <span>
-                        {parseInt(selectedChip.ramBase, 16).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-gray-400">RAM Size:</span>
-                      <span className="font-mono">{selectedChip.ramSize}</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>Decimal:</span>
-                      <span>
-                        {(parseInt(selectedChip.ramSize, 16) / 1024).toFixed(0)}{" "}
-                        KB
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Vector Table Offset:</span>
-                    <span className="font-mono">
-                      0x
-                      {selectedChip.vectorTableOffset
-                        .toString(16)
-                        .padStart(4, "0")}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Detection Patterns */}
-              <div className="col-span-2 space-y-3">
-                <h4 className="text-sm font-semibold text-blue-400 uppercase tracking-wide">
-                  Detection Patterns
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {selectedChip.patterns.map((pattern, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-xs font-mono"
-                    >
-                      {pattern}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-2 mt-6 pt-4 border-t border-gray-700">
-              <button
-                onClick={() => handleClone(selectedChip)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition-colors"
-              >
-                Clone Chip
-              </button>
+      <Dialog
+        open={!!selectedChip}
+        onClose={() => setSelectedChip(null)}
+        title={selectedChip?.family ?? ""}
+        description={selectedChip?.description}
+        size="lg"
+        footer={
+          selectedChip ? (
+            <>
+              <Button onClick={() => setSelectedChip(null)}>Close</Button>
               {selectedChip.isCustom && (
-                <button
+                <Button
                   onClick={() => {
                     setEditingChip(selectedChip);
                     setSelectedChip(null);
                   }}
-                  className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm font-medium transition-colors"
                 >
-                  Edit Chip
-                </button>
+                  Edit chip
+                </Button>
               )}
-              <button
-                onClick={() => setSelectedChip(null)}
-                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm font-medium transition-colors"
+              <Button
+                variant="primary"
+                onClick={() => handleClone(selectedChip)}
               >
-                Close
-              </button>
+                Clone chip
+              </Button>
+            </>
+          ) : null
+        }
+      >
+        {selectedChip && (
+          <div className="grid grid-cols-2 gap-6">
+            {/* Basic Info */}
+            <div className="space-y-3">
+              <h4 className="text-sm font-semibold text-info uppercase tracking-wide">
+                Basic information
+              </h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Manufacturer:</span>
+                  <span className="font-medium">
+                    {selectedChip.manufacturer}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Architecture:</span>
+                  <span className="font-medium">
+                    {selectedChip.architecture}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Decoder support:</span>
+                  <span
+                    className={
+                      selectedChip.supported ? "text-accent" : "text-warn"
+                    }
+                  >
+                    {selectedChip.supported ? "Yes" : "No"}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Type:</span>
+                  {selectedChip.isCustom ? (
+                    <Badge tone="info">Custom</Badge>
+                  ) : (
+                    <Badge>Built-in</Badge>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Memory Layout */}
+            <div className="space-y-3">
+              <h4 className="text-sm font-semibold text-info uppercase tracking-wide">
+                Memory layout
+              </h4>
+              <div className="space-y-2 text-sm">
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-ink-muted">Flash base:</span>
+                    <span className="font-mono">{selectedChip.flashBase}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-ink-faint">
+                    <span>Decimal:</span>
+                    <span>
+                      {parseInt(selectedChip.flashBase, 16).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-ink-muted">Flash size:</span>
+                    <span className="font-mono">{selectedChip.flashSize}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-ink-faint">
+                    <span>Decimal:</span>
+                    <span>
+                      {(parseInt(selectedChip.flashSize, 16) / 1024).toFixed(0)}{" "}
+                      KB
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-ink-muted">RAM base:</span>
+                    <span className="font-mono">{selectedChip.ramBase}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-ink-faint">
+                    <span>Decimal:</span>
+                    <span>
+                      {parseInt(selectedChip.ramBase, 16).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-ink-muted">RAM size:</span>
+                    <span className="font-mono">{selectedChip.ramSize}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-ink-faint">
+                    <span>Decimal:</span>
+                    <span>
+                      {(parseInt(selectedChip.ramSize, 16) / 1024).toFixed(0)}{" "}
+                      KB
+                    </span>
+                  </div>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Vector table offset:</span>
+                  <span className="font-mono">
+                    0x
+                    {selectedChip.vectorTableOffset
+                      .toString(16)
+                      .padStart(4, "0")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Detection Patterns */}
+            <div className="col-span-2 space-y-3">
+              <h4 className="text-sm font-semibold text-info uppercase tracking-wide">
+                Detection patterns
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {selectedChip.patterns.map((pattern, idx) => (
+                  <Badge key={idx}>{pattern}</Badge>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 }
@@ -593,7 +575,20 @@ interface ChipEditorModalProps {
   onSave: () => void;
 }
 
+const ARCHITECTURES: Array<[string, string]> = [
+  ["ArmCortexM0", "ARM Cortex-M0"],
+  ["ArmCortexM0Plus", "ARM Cortex-M0+"],
+  ["ArmCortexM3", "ARM Cortex-M3"],
+  ["ArmCortexM4", "ARM Cortex-M4"],
+  ["ArmCortexM7", "ARM Cortex-M7"],
+  ["ArmCortexM23", "ARM Cortex-M23"],
+  ["ArmCortexM33", "ARM Cortex-M33"],
+  ["Mips32", "MIPS32"],
+  ["RiscV32", "RISC-V 32"],
+];
+
 function ChipEditorModal({ chip, onClose, onSave }: ChipEditorModalProps) {
+  const formId = useId();
   const [formData, setFormData] = useState<Omit<ChipDefinition, "isCustom">>({
     family: chip?.family || "",
     manufacturer: chip?.manufacturer || "",
@@ -640,192 +635,138 @@ function ChipEditorModal({ chip, onClose, onSave }: ChipEditorModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <h3 className="text-lg font-bold mb-4">
-          {chip ? "Edit Custom Chip" : "Add Custom Chip"}
-        </h3>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Family Name
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.family}
-                onChange={(e) =>
-                  setFormData({ ...formData, family: e.target.value })
-                }
-                disabled={!!chip}
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Manufacturer
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.manufacturer}
-                onChange={(e) =>
-                  setFormData({ ...formData, manufacturer: e.target.value })
-                }
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm focus:outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Architecture
-              </label>
-              <select
-                value={formData.architecture}
-                onChange={(e) =>
-                  setFormData({ ...formData, architecture: e.target.value })
-                }
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm focus:outline-none focus:border-blue-500"
-              >
-                <option value="ArmCortexM0">ARM Cortex-M0</option>
-                <option value="ArmCortexM0Plus">ARM Cortex-M0+</option>
-                <option value="ArmCortexM3">ARM Cortex-M3</option>
-                <option value="ArmCortexM4">ARM Cortex-M4</option>
-                <option value="ArmCortexM7">ARM Cortex-M7</option>
-                <option value="ArmCortexM23">ARM Cortex-M23</option>
-                <option value="ArmCortexM33">ARM Cortex-M33</option>
-                <option value="Mips32">MIPS32</option>
-                <option value="RiscV32">RISC-V 32</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Flash Base (hex)
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.flashBase}
-                onChange={(e) =>
-                  setFormData({ ...formData, flashBase: e.target.value })
-                }
-                placeholder="0x00000000"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm font-mono focus:outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Flash Size (hex)
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.flashSize}
-                onChange={(e) =>
-                  setFormData({ ...formData, flashSize: e.target.value })
-                }
-                placeholder="0x40000"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm font-mono focus:outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                RAM Base (hex)
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.ramBase}
-                onChange={(e) =>
-                  setFormData({ ...formData, ramBase: e.target.value })
-                }
-                placeholder="0x20000000"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm font-mono focus:outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                RAM Size (hex)
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.ramSize}
-                onChange={(e) =>
-                  setFormData({ ...formData, ramSize: e.target.value })
-                }
-                placeholder="0x10000"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm font-mono focus:outline-none focus:border-blue-500"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Detection Patterns (comma-separated)
-            </label>
-            <input
+    <Dialog
+      open
+      onClose={onClose}
+      title={chip ? "Edit custom chip" : "Add custom chip"}
+      size="lg"
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" form={formId} variant="primary">
+            {chip ? "Update" : "Add"} chip
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Family name">
+            <Input
               type="text"
               required
-              value={patternsText}
-              onChange={(e) => setPatternsText(e.target.value)}
-              placeholder="MyChip, mychip, MYCHIP"
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Description
-            </label>
-            <textarea
-              value={formData.description}
+              value={formData.family}
               onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
+                setFormData({ ...formData, family: e.target.value })
               }
-              rows={2}
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded text-sm resize-none focus:outline-none focus:border-blue-500"
+              disabled={!!chip}
             />
-          </div>
+          </Field>
 
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={formData.supported}
+          <Field label="Manufacturer">
+            <Input
+              type="text"
+              required
+              value={formData.manufacturer}
               onChange={(e) =>
-                setFormData({ ...formData, supported: e.target.checked })
+                setFormData({ ...formData, manufacturer: e.target.value })
               }
-              className="w-4 h-4"
             />
-            <label className="text-sm">
-              Decoder supported (ARM Cortex-M only)
-            </label>
-          </div>
+          </Field>
 
-          <div className="flex gap-2 pt-4">
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition-colors"
+          <Field label="Architecture">
+            <Select
+              value={formData.architecture}
+              onChange={(e) =>
+                setFormData({ ...formData, architecture: e.target.value })
+              }
             >
-              {chip ? "Update" : "Add"} Chip
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm font-medium transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+              {ARCHITECTURES.map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Flash base" aside="hex">
+            <Input
+              type="text"
+              required
+              value={formData.flashBase}
+              onChange={(e) =>
+                setFormData({ ...formData, flashBase: e.target.value })
+              }
+              placeholder="0x00000000"
+            />
+          </Field>
+
+          <Field label="Flash size" aside="hex">
+            <Input
+              type="text"
+              required
+              value={formData.flashSize}
+              onChange={(e) =>
+                setFormData({ ...formData, flashSize: e.target.value })
+              }
+              placeholder="0x40000"
+            />
+          </Field>
+
+          <Field label="RAM base" aside="hex">
+            <Input
+              type="text"
+              required
+              value={formData.ramBase}
+              onChange={(e) =>
+                setFormData({ ...formData, ramBase: e.target.value })
+              }
+              placeholder="0x20000000"
+            />
+          </Field>
+
+          <Field label="RAM size" aside="hex">
+            <Input
+              type="text"
+              required
+              value={formData.ramSize}
+              onChange={(e) =>
+                setFormData({ ...formData, ramSize: e.target.value })
+              }
+              placeholder="0x10000"
+            />
+          </Field>
+        </div>
+
+        <Field label="Detection patterns" aside="comma-separated">
+          <Input
+            type="text"
+            required
+            value={patternsText}
+            onChange={(e) => setPatternsText(e.target.value)}
+            placeholder="MyChip, mychip, MYCHIP"
+          />
+        </Field>
+
+        <Field label="Description">
+          <Textarea
+            value={formData.description}
+            onChange={(e) =>
+              setFormData({ ...formData, description: e.target.value })
+            }
+            rows={2}
+            className="resize-none"
+          />
+        </Field>
+
+        <Checkbox
+          label="Decoder supported (ARM Cortex-M only)"
+          checked={formData.supported}
+          onChange={(e) =>
+            setFormData({ ...formData, supported: e.target.checked })
+          }
+        />
+      </form>
+    </Dialog>
   );
 }

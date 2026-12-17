@@ -7,6 +7,8 @@
  */
 
 import React, { useState } from "react";
+import { Check, Lightbulb, Send, TriangleAlert } from "lucide-react";
+import { Button, Field, Input, Textarea } from "@battlewithbytes/ui";
 import {
   parseHexString,
   isValidCANId,
@@ -110,115 +112,100 @@ export default function SendPanel({ isConnected, onSend }: SendPanelProps) {
   };
 
   return (
-    <div className="p-4 bg-black space-y-4">
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="text-lg font-semibold text-purple-400 flex items-center gap-2">
-          <span>📤</span>
-          Send Message
+    <div className="space-y-4 bg-surface p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 font-mono text-sm font-semibold text-ink">
+          <Send aria-hidden="true" className="size-4 text-violet" />
+          Send message
         </h2>
         {!isConnected && (
-          <span className="text-xs text-red-400">⚠️ Not connected</span>
+          <span className="flex items-center gap-1 text-xs text-danger">
+            <TriangleAlert aria-hidden="true" className="size-3.5" />
+            Not connected
+          </span>
         )}
       </div>
 
-      {/* CAN ID Input */}
-      <div>
-        <label className="block text-xs text-gray-400 mb-1">
-          CAN ID <span className="text-gray-600">(hex)</span>
-        </label>
-        <input
+      <Field label="CAN ID" aside="(hex)">
+        <Input
           type="text"
           value={canId}
           onChange={(e) => setCanId(e.target.value)}
           placeholder="0x123 or 123"
           disabled={!isConnected}
-          className="w-full px-3 py-2 bg-gray-950 border border-purple-500/30 rounded text-white text-sm focus:outline-none focus:border-purple-500 disabled:bg-gray-900 disabled:text-gray-600"
         />
-      </div>
+      </Field>
 
-      {/* Data Input */}
-      <div>
-        <label className="block text-xs text-gray-400 mb-1">
-          Data Bytes <span className="text-gray-600">(0-8 bytes, hex)</span>
-        </label>
-        <textarea
+      <Field
+        label="Data bytes"
+        aside="(0-8 bytes, hex)"
+        hint={`Current: ${parseHexString(dataInput.trim())?.length || 0} bytes`}
+      >
+        <Textarea
           value={dataInput}
           onChange={(e) => setDataInput(e.target.value)}
           placeholder="01 02 03 04&#10;or&#10;01020304"
           rows={3}
           disabled={!isConnected}
-          className="w-full px-3 py-2 bg-gray-950 border border-purple-500/30 rounded text-white text-sm font-mono focus:outline-none focus:border-purple-500 disabled:bg-gray-900 disabled:text-gray-600 resize-none"
+          className="resize-none"
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Current: {parseHexString(dataInput.trim())?.length || 0} bytes
-        </p>
-      </div>
+      </Field>
 
-      {/* Quick Presets */}
       <div>
-        <label className="block text-xs text-gray-400 mb-2">
-          Quick Presets
-        </label>
+        <div className="mb-2 text-xs font-medium text-ink-muted">
+          Quick presets
+        </div>
         <div className="flex flex-wrap gap-1">
           {presets.map((preset) => (
-            <button
+            <Button
               key={preset.label}
+              size="xs"
               onClick={() => handlePreset(preset.data)}
               disabled={!isConnected}
-              className="px-2 py-1 text-xs bg-purple-900/30 hover:bg-purple-800/40 disabled:bg-gray-900 disabled:text-gray-600 text-purple-300 rounded border border-purple-500/30 transition-colors"
             >
               {preset.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
-      {/* Error Display */}
       {error && (
-        <div className="p-2 bg-red-600/10 border border-red-500/30 rounded text-sm text-red-400">
-          ⚠️ {error}
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-control border border-danger/40 bg-danger/10 p-2 text-sm text-danger"
+        >
+          <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
+          {error}
         </div>
       )}
 
-      {/* Last Sent */}
       {lastSent && !error && (
-        <div className="p-2 bg-green-600/10 border border-green-500/30 rounded text-sm text-green-400 font-mono">
-          ✓ Sent: {lastSent}
+        <div className="flex items-center gap-2 rounded-control border border-accent/40 bg-accent/10 p-2 font-mono text-sm text-accent">
+          <Check aria-hidden="true" className="size-4 shrink-0" />
+          Sent: {lastSent}
         </div>
       )}
 
-      {/* Action Buttons */}
       <div className="flex gap-2">
-        <button
+        <Button
+          variant="primary"
+          className="flex-1"
           onClick={handleSend}
-          disabled={!isConnected || isSending}
-          className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed text-white rounded font-medium transition-colors flex items-center justify-center gap-2"
-        >
-          {isSending ? (
-            <>
-              <span className="animate-spin">⏳</span>
-              Sending...
-            </>
-          ) : (
-            <>
-              <span>📤</span>
-              Send Message
-            </>
-          )}
-        </button>
-        <button
-          onClick={handleClear}
           disabled={!isConnected}
-          className="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-900 disabled:text-gray-600 text-gray-300 rounded border border-purple-500/30 transition-colors"
+          loading={isSending}
+          icon={isSending ? undefined : <Send aria-hidden="true" />}
         >
+          {isSending ? "Sending..." : "Send message"}
+        </Button>
+        <Button onClick={handleClear} disabled={!isConnected}>
           Clear
-        </button>
+        </Button>
       </div>
 
-      {/* Info */}
-      <div className="pt-3 border-t border-purple-500/20">
-        <p className="text-xs text-purple-400/60">
-          💡 Tip: Hex bytes can be separated by spaces, commas, or colons
+      <div className="border-t border-line pt-3">
+        <p className="flex items-center gap-1.5 text-xs text-ink-faint">
+          <Lightbulb aria-hidden="true" className="size-3.5 shrink-0" />
+          Tip: Hex bytes can be separated by spaces, commas, or colons
         </p>
       </div>
     </div>

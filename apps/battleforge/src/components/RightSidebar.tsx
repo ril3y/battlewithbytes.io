@@ -29,7 +29,10 @@ interface RightSidebarProps {
   onPlatformClick: () => void;
 
   // Libraries tab
-  onLog: (message: string, type?: "info" | "success" | "error" | "warning") => void;
+  onLog: (
+    message: string,
+    type?: "info" | "success" | "error" | "warning",
+  ) => void;
   onLibraryFilesChanged: (files: Map<string, Uint8Array>) => void;
   onLibraryUninstalled: (name: string) => void;
 
@@ -64,7 +67,7 @@ export function RightSidebar({
         setInternalTab(tab);
       }
     },
-    [onTabChange]
+    [onTabChange],
   );
 
   return (
@@ -77,18 +80,27 @@ export function RightSidebar({
       {/* Sidebar Tabs */}
       <div className="sidebar-tabs">
         <button
+          type="button"
+          data-ui="button"
+          aria-pressed={activeTab === "platform"}
           className={`sidebar-tab ${activeTab === "platform" ? "active" : ""}`}
           onClick={() => handleTabChange("platform")}
         >
           Platform
         </button>
         <button
+          type="button"
+          data-ui="button"
+          aria-pressed={activeTab === "libraries"}
           className={`sidebar-tab ${activeTab === "libraries" ? "active" : ""}`}
           onClick={() => handleTabChange("libraries")}
         >
           Libraries
         </button>
         <button
+          type="button"
+          data-ui="button"
+          aria-pressed={activeTab === "toolchains"}
           className={`sidebar-tab ${activeTab === "toolchains" ? "active" : ""}`}
           onClick={() => handleTabChange("toolchains")}
         >
@@ -148,7 +160,7 @@ export function RightSidebar({
       <style jsx>{`
         .sidebar-right {
           grid-area: sidebar-right;
-          background: #111;
+          background: var(--color-surface);
           padding: 12px;
           padding-top: 0;
           overflow-y: auto;
@@ -162,11 +174,11 @@ export function RightSidebar({
           display: flex;
           gap: 4px;
           padding: 8px 0;
-          border-bottom: 1px solid #333;
+          border-bottom: 1px solid var(--color-line);
           margin-bottom: 4px;
           position: sticky;
           top: 0;
-          background: #111;
+          background: var(--color-surface);
           z-index: 5;
         }
 
@@ -175,23 +187,23 @@ export function RightSidebar({
           padding: 8px 12px;
           background: transparent;
           border: 1px solid transparent;
-          border-radius: 4px;
-          color: #888;
+          border-radius: var(--radius-control);
+          color: var(--color-ink-muted);
+          font-family: var(--font-mono);
           font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.15s ease;
         }
 
         .sidebar-tab:hover {
-          background: rgba(255, 255, 255, 0.05);
-          color: #ccc;
+          background: var(--color-surface-2);
+          color: var(--color-ink);
         }
 
         .sidebar-tab.active {
-          background: rgba(0, 255, 157, 0.1);
-          border-color: rgba(0, 255, 157, 0.3);
-          color: #00ff9d;
+          background: var(--color-surface-3);
+          border-color: var(--color-line-strong);
+          color: var(--color-accent);
         }
 
         .library-panel-container {
@@ -209,7 +221,6 @@ export function RightSidebar({
           background: transparent;
           cursor: ew-resize;
           z-index: 10;
-          transition: background 0.15s ease;
         }
 
         .resize-handle-right {
@@ -217,11 +228,13 @@ export function RightSidebar({
         }
 
         .resize-handle-h:hover {
-          background: rgba(0, 136, 255, 0.3);
+          background: var(--color-info);
+          opacity: 0.4;
         }
 
         .resize-handle-h.resizing {
-          background: rgba(0, 255, 157, 0.3);
+          background: var(--color-accent);
+          opacity: 0.4;
         }
       `}</style>
     </div>

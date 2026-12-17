@@ -26,9 +26,9 @@ export function IDELayout({
 
       <style jsx>{`
         .battleforge-ide {
-          height: 100vh;
-          background: #0a0a0a;
-          color: #ededed;
+          height: 100%;
+          background: var(--color-ground);
+          color: var(--color-ink);
           overflow: hidden;
         }
 
@@ -42,7 +42,7 @@ export function IDELayout({
             "sidebar-left terminal sidebar-right";
           height: 100%;
           gap: 1px;
-          background: #333;
+          background: var(--color-line);
         }
 
         /* Responsive adjustments */
@@ -76,7 +76,7 @@ export function ToolbarArea({ children }: { children: ReactNode }) {
       <style jsx>{`
         .toolbar-area {
           grid-area: toolbar;
-          background: #111;
+          background: var(--color-surface);
         }
       `}</style>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button, buttonClasses } from "@battlewithbytes/ui";
 import { useWasmModule } from "../hooks/useWasmModule";
 import { loadBattleMagicCore, isWasmSupported } from "../lib/wasm-loader";
 import { WasmErrorBoundary } from "../components/WasmErrorBoundary";
@@ -169,94 +170,86 @@ export default function BattleMagicTestPage() {
 
   return (
     <WasmErrorBoundary>
-      <div className="min-h-screen bg-gray-950 text-gray-100 py-16 px-4">
+      <div className="min-h-screen bg-ground text-ink py-16 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
             <h1 className="text-4xl font-bold font-mono mb-2">
-              <span className="text-purple-400">&lt;</span> BattleMagic WASM
-              Test <span className="text-purple-400">/&gt;</span>
+              <span className="text-violet">&lt;</span> BattleMagic WASM Test{" "}
+              <span className="text-violet">/&gt;</span>
             </h1>
-            <p className="text-gray-400">
+            <p className="text-ink-muted">
               Testing Rust/WASM integration with proof-of-concept ARM
               disassembler
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <div className="text-sm text-gray-500 mb-1">WASM Support</div>
+            <div className="bg-surface border border-line rounded-panel p-4">
+              <div className="text-sm text-ink-faint mb-1">WASM Support</div>
               <div
-                className={`font-mono text-lg ${wasmSupported ? "text-green-400" : "text-red-400"}`}
+                className={`font-mono text-lg ${wasmSupported ? "text-accent" : "text-danger"}`}
               >
-                {wasmSupported ? "✓ Supported" : "✗ Not Supported"}
+                {wasmSupported ? "Supported" : "Not supported"}
               </div>
             </div>
 
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <div className="text-sm text-gray-500 mb-1">Module Status</div>
+            <div className="bg-surface border border-line rounded-panel p-4">
+              <div className="text-sm text-ink-faint mb-1">Module Status</div>
               <div
                 className={`font-mono text-lg ${
                   wasm.isInitialized
-                    ? "text-green-400"
+                    ? "text-accent"
                     : wasm.isLoading
-                      ? "text-yellow-400"
+                      ? "text-warn"
                       : wasm.error
-                        ? "text-red-400"
-                        : "text-gray-400"
+                        ? "text-danger"
+                        : "text-ink-muted"
                 }`}
               >
                 {wasm.isInitialized
-                  ? "✓ Ready"
+                  ? "Ready"
                   : wasm.isLoading
-                    ? "⟳ Loading..."
+                    ? "Loading..."
                     : wasm.error
-                      ? "✗ Error"
-                      : "○ Not Loaded"}
+                      ? "Error"
+                      : "Not loaded"}
               </div>
             </div>
 
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <div className="text-sm text-gray-500 mb-1">Progress</div>
-              <div className="font-mono text-lg text-purple-400">
+            <div className="bg-surface border border-line rounded-panel p-4">
+              <div className="text-sm text-ink-faint mb-1">Progress</div>
+              <div className="font-mono text-lg text-violet">
                 {wasm.progress}%
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-6">
+          <div className="bg-surface border border-line rounded-panel p-6 mb-6">
             <h2 className="text-xl font-semibold mb-4">ELF File Disassembly</h2>
 
             <div className="mb-4">
-              <label className="text-sm text-gray-400 mb-2 block">
-                Instruction Set Mode
-              </label>
+              <div className="mb-2 text-xs font-medium text-ink-muted">
+                Instruction set mode
+              </div>
               <div className="flex gap-3">
-                <button
+                <Button
+                  aria-pressed={mode === "arm"}
                   onClick={() => setMode("arm")}
-                  className={`px-4 py-2 rounded font-medium transition-colors ${
-                    mode === "arm"
-                      ? "bg-purple-600 text-white"
-                      : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                  }`}
                 >
                   ARM (32-bit)
-                </button>
-                <button
+                </Button>
+                <Button
+                  aria-pressed={mode === "thumb"}
                   onClick={() => setMode("thumb")}
-                  className={`px-4 py-2 rounded font-medium transition-colors ${
-                    mode === "thumb"
-                      ? "bg-purple-600 text-white"
-                      : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                  }`}
                 >
                   Thumb (16/32-bit)
-                </button>
+                </Button>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3 items-center">
-              <label className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded font-medium cursor-pointer transition-colors">
-                Choose ELF File
+            <div className="flex flex-wrap items-center gap-3">
+              <label className={buttonClasses({ variant: "secondary" })}>
+                Choose ELF file
                 <input
                   type="file"
                   accept=".elf,.bin"
@@ -266,15 +259,15 @@ export default function BattleMagicTestPage() {
               </label>
 
               {elfFile && (
-                <span className="text-sm text-gray-400 font-mono">
+                <span className="font-mono text-sm text-ink-muted">
                   {elfFile.name}
                 </span>
               )}
 
-              <button
+              <Button
+                variant="primary"
                 onClick={handleDisassembleELF}
                 disabled={!wasm.isInitialized || !elfFile}
-                className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded font-medium transition-colors"
                 title={
                   !wasm.isInitialized
                     ? "WASM still loading..."
@@ -285,25 +278,17 @@ export default function BattleMagicTestPage() {
               >
                 Disassemble ELF
                 {!wasm.isInitialized && " (Loading...)"}
-              </button>
+              </Button>
 
-              <button
-                onClick={handleClear}
-                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded font-medium transition-colors"
-              >
-                Clear Output
-              </button>
+              <Button onClick={handleClear}>Clear output</Button>
 
               {wasm.error && (
-                <button
-                  onClick={wasm.reload}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition-colors"
-                >
-                  Retry Load
-                </button>
+                <Button variant="danger" onClick={wasm.reload}>
+                  Retry load
+                </Button>
               )}
             </div>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-ink-faint mt-2">
               Upload an ARM ELF binary to disassemble. Select ARM mode for
               32-bit instructions or Thumb mode for 16/32-bit mixed
               instructions.
@@ -311,30 +296,30 @@ export default function BattleMagicTestPage() {
           </div>
 
           {wasm.error && (
-            <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6">
-              <div className="font-semibold text-red-300 mb-2">
+            <div className="bg-surface border border-danger/40 rounded-panel p-4 mb-6">
+              <div className="font-semibold text-danger mb-2">
                 Error Loading WASM
               </div>
-              <div className="text-red-200 text-sm font-mono">
+              <div className="text-danger text-sm font-mono">
                 {wasm.error.message}
               </div>
             </div>
           )}
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden">
-            <div className="bg-gray-800 px-4 py-2 border-b border-gray-700">
+          <div className="bg-surface border border-line rounded-panel overflow-hidden">
+            <div className="bg-surface-2 px-4 py-2 border-b border-line">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                <span className="ml-2 text-sm text-gray-400">
+                <div className="w-3 h-3 rounded-full bg-danger"></div>
+                <div className="w-3 h-3 rounded-full bg-warn"></div>
+                <div className="w-3 h-3 rounded-full bg-accent"></div>
+                <span className="ml-2 text-sm text-ink-muted">
                   Console Output
                 </span>
               </div>
             </div>
-            <div className="p-4 font-mono text-sm h-96 overflow-y-auto bg-black/50">
+            <div className="p-4 font-mono text-sm h-96 overflow-y-auto bg-ground">
               {output.length === 0 ? (
-                <div className="text-gray-600 italic">
+                <div className="text-ink-faint italic">
                   No output yet. Choose an ELF file and disassemble to begin...
                 </div>
               ) : (
@@ -347,11 +332,11 @@ export default function BattleMagicTestPage() {
             </div>
           </div>
 
-          <div className="mt-6 bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
-            <div className="text-sm text-blue-200">
-              <strong>ℹ️ Info:</strong> This page tests the Rust/WASM
-              integration with a proof-of-concept ARM Thumb disassembler. The
-              implementation on this page is simplified.
+          <div className="mt-6 bg-surface border border-info/40 rounded-panel p-4">
+            <div className="text-sm text-info">
+              <strong>Info:</strong> This page tests the Rust/WASM integration
+              with a proof-of-concept ARM Thumb disassembler. The implementation
+              on this page is simplified.
             </div>
           </div>
         </div>

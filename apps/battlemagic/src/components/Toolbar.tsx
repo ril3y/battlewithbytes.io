@@ -8,6 +8,16 @@
  */
 
 import React from "react";
+import {
+  HardDrive,
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  StepForward,
+} from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 import { ConnectionState } from "../lib/gdb/types";
 
 interface ToolbarProps {
@@ -46,59 +56,40 @@ export default function Toolbar({
     gdbState === ConnectionState.CONNECTED ||
     gdbState === ConnectionState.ATTACHED;
 
+  const Separator = () => <div className="mx-1 h-6 w-px bg-line" />;
+
   const ToolbarButton = ({
     icon,
     label,
     onClick,
-    disabled = false,
-    variant = "default",
+    tone,
   }: {
-    icon: string;
+    icon: React.ReactNode;
     label: string;
     onClick?: () => void;
-    disabled?: boolean;
-    variant?: "default" | "danger" | "success" | "warning" | "primary";
-  }) => {
-    const variantClasses = {
-      default: "hover:bg-gray-700 text-gray-300",
-      danger: "hover:bg-red-600/20 text-red-400 border-red-500/30",
-      success: "hover:bg-green-600/20 text-green-400 border-green-500/30",
-      warning: "hover:bg-yellow-600/20 text-yellow-400 border-yellow-500/30",
-      primary: "hover:bg-blue-600/20 text-blue-400 border-blue-500/30",
-    };
-
-    return (
-      <button
-        onClick={onClick}
-        disabled={disabled}
-        className={`px-3 py-2 flex flex-col items-center justify-center gap-1 border border-transparent transition-colors disabled:opacity-30 disabled:cursor-not-allowed group relative ${variantClasses[variant]}`}
-        title={label}
-      >
-        <span className="text-lg leading-none">{icon}</span>
-        <span className="text-[10px] leading-none opacity-70">
-          {label.split(" ")[0]}
-        </span>
-
-        {/* Tooltip */}
-        <span className="absolute bottom-full mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap border border-gray-700 z-50">
-          {label}
-        </span>
-      </button>
-    );
-  };
-
-  const Separator = () => <div className="w-px h-8 bg-gray-700 mx-1" />;
+    tone?: string;
+  }) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={onClick}
+      title={label}
+      icon={icon}
+      className={tone}
+    >
+      {label.split(" ")[0]}
+    </Button>
+  );
 
   return (
-    <div className="bg-gray-900 border-b border-gray-700 px-2 py-1 flex items-center gap-1 flex-shrink-0">
+    <div className="flex shrink-0 items-center gap-1 border-b border-line bg-surface px-2 py-1">
       {/* Target Scan */}
       {gdbConnected && !targetAttached && (
         <>
           <ToolbarButton
-            icon="🔍"
-            label="Scan Targets"
+            icon={<Search aria-hidden="true" />}
+            label="Scan targets"
             onClick={onScanTargets}
-            variant="primary"
           />
           <Separator />
         </>
@@ -108,48 +99,41 @@ export default function Toolbar({
       {targetAttached && (
         <>
           <ToolbarButton
-            icon="▶"
+            icon={<Play aria-hidden="true" />}
             label="Continue (F5)"
             onClick={onRun}
-            variant="success"
+            tone="text-accent"
           />
-
           <ToolbarButton
-            icon="⏸"
+            icon={<Pause aria-hidden="true" />}
             label="Pause (F6)"
             onClick={onHalt}
-            variant="warning"
+            tone="text-warn"
           />
-
           <ToolbarButton
-            icon="⏭"
+            icon={<StepForward aria-hidden="true" />}
             label="Step Into (F7)"
             onClick={onStep}
-            variant="primary"
+            tone="text-info"
           />
-
           <ToolbarButton
-            icon="↻"
+            icon={<RotateCcw aria-hidden="true" />}
             label="Reset"
             onClick={onReset}
-            variant="danger"
+            tone="text-danger"
           />
 
           <Separator />
 
-          {/* Refresh Controls */}
           <ToolbarButton
-            icon="🔄"
-            label="Refresh Registers"
+            icon={<RefreshCw aria-hidden="true" />}
+            label="Refresh registers"
             onClick={onRefreshRegisters}
-            variant="default"
           />
-
           <ToolbarButton
-            icon="💾"
-            label="Refresh Memory"
+            icon={<HardDrive aria-hidden="true" />}
+            label="Refresh memory"
             onClick={onRefreshMemory}
-            variant="default"
           />
         </>
       )}

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { bwbFontClassName } from "@battlewithbytes/ui/fonts";
 import "./globals.css";
 
 // Base path for production deployment
@@ -15,7 +16,7 @@ export default function SerialTerminalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={bwbFontClassName}>
       <head>
         <link rel="icon" href={`${basePath}/battleterm.png`} type="image/png" />
         <link rel="apple-touch-icon" href={`${basePath}/battleterm.png`} />

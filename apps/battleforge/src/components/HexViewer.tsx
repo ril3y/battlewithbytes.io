@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, useCallback, useRef, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button, IconButton, Input } from "@battlewithbytes/ui";
 
 interface HexViewerProps {
   data: Uint8Array;
@@ -317,35 +319,57 @@ export function HexViewer({
         </div>
         <div className="hex-controls">
           <div className="hex-jump">
-            <input
+            <Input
+              controlSize="sm"
               type="text"
+              aria-label="Go to offset"
               placeholder="Go to offset..."
               value={jumpOffset}
               onChange={(e) => setJumpOffset(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleJumpToOffset();
               }}
+              className="w-[120px]"
             />
-            <button onClick={handleJumpToOffset}>Go</button>
+            <Button size="sm" variant="ghost" onClick={handleJumpToOffset}>
+              Go
+            </Button>
           </div>
           <div className="hex-search">
-            <input
+            <Input
+              controlSize="sm"
               type="text"
+              aria-label="Search bytes"
               placeholder="Search hex (0x...) or ASCII..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSearch();
               }}
+              className="w-[180px]"
             />
-            <button onClick={handleSearch}>Find</button>
+            <Button size="sm" variant="ghost" onClick={handleSearch}>
+              Find
+            </Button>
             {searchResults.length > 0 && (
               <>
-                <button onClick={() => navigateSearch("prev")}>&lt;</button>
+                <IconButton
+                  label="Previous match"
+                  size="sm"
+                  onClick={() => navigateSearch("prev")}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </IconButton>
                 <span className="search-count">
                   {currentSearchIndex + 1}/{searchResults.length}
                 </span>
-                <button onClick={() => navigateSearch("next")}>&gt;</button>
+                <IconButton
+                  label="Next match"
+                  size="sm"
+                  onClick={() => navigateSearch("next")}
+                >
+                  <ChevronRight aria-hidden="true" />
+                </IconButton>
               </>
             )}
           </div>
@@ -480,9 +504,9 @@ export function HexViewer({
           display: flex;
           flex-direction: column;
           height: 100%;
-          background: #0a0a0a;
-          color: #e0e0e0;
-          font-family: var(--font-mono, "Consolas", "Monaco", monospace);
+          background: var(--color-ground);
+          color: var(--color-ink);
+          font-family: var(--font-mono);
           font-size: 13px;
         }
 
@@ -491,8 +515,8 @@ export function HexViewer({
           justify-content: space-between;
           align-items: center;
           padding: 8px 12px;
-          background: #111;
-          border-bottom: 1px solid #333;
+          background: var(--color-surface);
+          border-bottom: 1px solid var(--color-line);
           flex-shrink: 0;
           flex-wrap: wrap;
           gap: 8px;
@@ -505,13 +529,13 @@ export function HexViewer({
         }
 
         .hex-filename {
-          color: #00ff9d;
+          color: var(--color-accent);
           font-weight: 500;
         }
 
         .hex-size,
         .hex-rows {
-          color: #888;
+          color: var(--color-ink-muted);
           font-size: 12px;
         }
 
@@ -529,51 +553,8 @@ export function HexViewer({
           align-items: center;
         }
 
-        .hex-jump input,
-        .hex-search input {
-          background: #1a1a1a;
-          border: 1px solid #333;
-          border-radius: 4px;
-          padding: 4px 8px;
-          color: #e0e0e0;
-          font-family: inherit;
-          font-size: 12px;
-        }
-
-        .hex-jump input {
-          width: 120px;
-        }
-
-        .hex-search input {
-          width: 180px;
-        }
-
-        .hex-jump input:focus,
-        .hex-search input:focus {
-          outline: none;
-          border-color: #00ff9d;
-        }
-
-        .hex-jump button,
-        .hex-search button {
-          background: #222;
-          border: 1px solid #444;
-          border-radius: 4px;
-          padding: 4px 8px;
-          color: #ccc;
-          cursor: pointer;
-          font-size: 12px;
-        }
-
-        .hex-jump button:hover,
-        .hex-search button:hover {
-          background: #333;
-          border-color: #00ff9d;
-          color: #00ff9d;
-        }
-
         .search-count {
-          color: #888;
+          color: var(--color-ink-muted);
           font-size: 11px;
           min-width: 50px;
           text-align: center;
@@ -582,9 +563,9 @@ export function HexViewer({
         .hex-columns {
           display: flex;
           padding: 6px 12px;
-          background: #151515;
-          border-bottom: 1px solid #333;
-          color: #666;
+          background: var(--color-surface-2);
+          border-bottom: 1px solid var(--color-line);
+          color: var(--color-ink-faint);
           font-size: 11px;
           text-transform: uppercase;
           letter-spacing: 0.5px;
@@ -625,13 +606,13 @@ export function HexViewer({
         }
 
         .hex-row:hover {
-          background: rgba(255, 255, 255, 0.03);
+          background: var(--color-surface-2);
         }
 
         .hex-offset {
           width: 80px;
           flex-shrink: 0;
-          color: #666;
+          color: var(--color-ink-faint);
         }
 
         .hex-bytes {
@@ -649,33 +630,29 @@ export function HexViewer({
         }
 
         .hex-byte:hover {
-          background: rgba(0, 255, 157, 0.1);
-        }
-
-        .hex-byte:active {
-          background: rgba(0, 255, 157, 0.2);
+          background: var(--color-surface-3);
         }
 
         .hex-byte.selected {
-          background: rgba(0, 255, 157, 0.3);
-          color: #00ff9d;
+          background: var(--color-surface-3);
+          color: var(--color-accent);
         }
 
         .hex-byte.search-highlight {
-          background: rgba(255, 200, 0, 0.3);
-          color: #ffc800;
+          background: var(--color-surface-3);
+          color: var(--color-warn);
         }
 
         .hex-byte.empty {
-          color: #333;
+          color: var(--color-line);
         }
 
         .hex-ascii {
           width: 140px;
           flex-shrink: 0;
           display: flex;
-          background: rgba(255, 255, 255, 0.02);
-          border-left: 1px solid #333;
+          background: var(--color-surface);
+          border-left: 1px solid var(--color-line);
           margin-left: 8px;
           padding-left: 8px;
         }
@@ -688,35 +665,31 @@ export function HexViewer({
         }
 
         .ascii-char:hover {
-          background: rgba(0, 255, 157, 0.1);
-        }
-
-        .ascii-char:active {
-          background: rgba(0, 255, 157, 0.2);
+          background: var(--color-surface-3);
         }
 
         .ascii-char.selected {
-          background: rgba(0, 255, 157, 0.3);
-          color: #00ff9d;
+          background: var(--color-surface-3);
+          color: var(--color-accent);
         }
 
         .ascii-char.search-highlight {
-          background: rgba(255, 200, 0, 0.3);
-          color: #ffc800;
+          background: var(--color-surface-3);
+          color: var(--color-warn);
         }
 
         .ascii-char.non-printable {
-          color: #444;
+          color: var(--color-ink-faint);
         }
 
         .hex-selection-info {
           display: flex;
           gap: 24px;
           padding: 8px 12px;
-          background: #111;
-          border-top: 1px solid #333;
+          background: var(--color-surface);
+          border-top: 1px solid var(--color-line);
           font-size: 12px;
-          color: #888;
+          color: var(--color-ink-muted);
           flex-shrink: 0;
         }
 
@@ -731,16 +704,16 @@ export function HexViewer({
         }
 
         .hex-content::-webkit-scrollbar-track {
-          background: #111;
+          background: var(--color-surface);
         }
 
         .hex-content::-webkit-scrollbar-thumb {
-          background: #333;
+          background: var(--color-line-strong);
           border-radius: 4px;
         }
 
         .hex-content::-webkit-scrollbar-thumb:hover {
-          background: #00ff9d;
+          background: var(--color-ink-faint);
         }
       `}</style>
     </div>

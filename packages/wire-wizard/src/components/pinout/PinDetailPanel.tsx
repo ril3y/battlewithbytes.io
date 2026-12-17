@@ -1,10 +1,7 @@
 import React from 'react';
 import type { ConnectionPoint, PinSignalType } from '../../lib/core/types';
-import {
-  MODAL_FIELD_STYLE,
-  MODAL_LABEL_STYLE,
-  MODAL_INPUT_STYLE,
-} from '../../lib/core/styles';
+import { Field, SelectInput, TextArea, TextInput } from '../ui/primitives';
+import { theme } from '../ui/theme';
 
 interface PinDetailPanelProps {
   blockLabel: string;
@@ -31,58 +28,58 @@ export const PinDetailPanel: React.FC<PinDetailPanelProps> = ({
   return (
     <div
       style={{
-        padding: '16px',
-        background: '#0a0a0a',
-        border: '1px solid #2a2a2a',
-        borderRadius: 4,
+        padding: 16,
+        background: theme.surface,
+        border: `1px solid ${theme.line}`,
+        borderRadius: theme.radiusPanel,
         minWidth: 260,
-        fontFamily: 'Roboto Mono, monospace',
-        color: '#e5e5e5',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
+        fontFamily: theme.fontMono,
+        color: theme.ink,
         fontSize: 12,
       }}
     >
-      <div style={{ fontSize: 10, color: '#666', marginBottom: 4, letterSpacing: 1 }}>
-        {blockLabel.toUpperCase()}
-        {pin.pinNumber !== undefined && ` · PIN ${pin.pinNumber}`}
+      <div style={{ fontSize: 11, color: theme.inkFaint }}>
+        {blockLabel}
+        {pin.pinNumber !== undefined && ` · pin ${pin.pinNumber}`}
       </div>
 
-      <div style={MODAL_FIELD_STYLE}>
-        <label style={MODAL_LABEL_STYLE}>Label</label>
-        <input
+      <Field label="Label">
+        <TextInput
+          controlSize="sm"
           type="text"
           value={pin.label}
           onChange={(e) => onChange({ label: e.target.value })}
-          style={{ ...MODAL_INPUT_STYLE, color: '#e5e5e5' }}
         />
-      </div>
+      </Field>
 
-      <div style={MODAL_FIELD_STYLE}>
-        <label style={MODAL_LABEL_STYLE}>Color</label>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <input
-            type="color"
-            value={pin.color}
-            onChange={(e) => onChange({ color: e.target.value })}
-            style={{ width: 40, height: 28, padding: 0, background: 'transparent', border: '1px solid #333' }}
-          />
-          <input
-            type="text"
-            value={pin.color}
-            onChange={(e) => onChange({ color: e.target.value })}
-            style={{ ...MODAL_INPUT_STYLE, color: '#e5e5e5', flex: 1 }}
-          />
-        </div>
-      </div>
+      <Field label="Color">
+        <TextInput
+          controlSize="sm"
+          type="text"
+          value={pin.color}
+          onChange={(e) => onChange({ color: e.target.value })}
+        />
+      </Field>
+      <TextInput
+        controlSize="sm"
+        type="color"
+        aria-label="Color picker"
+        value={pin.color}
+        onChange={(e) => onChange({ color: e.target.value })}
+        style={{ width: '100%', marginTop: -6 }}
+      />
 
-      <div style={MODAL_FIELD_STYLE}>
-        <label style={MODAL_LABEL_STYLE}>Signal Type</label>
-        <select
+      <Field label="Signal type">
+        <SelectInput
+          controlSize="sm"
           value={pin.signalType ?? ''}
           onChange={(e) => {
             const v = e.target.value;
             onChange({ signalType: v ? (v as PinSignalType) : undefined });
           }}
-          style={{ ...MODAL_INPUT_STYLE, color: '#e5e5e5' }}
         >
           <option value="">— none —</option>
           {SIGNAL_TYPES.map((t) => (
@@ -90,45 +87,42 @@ export const PinDetailPanel: React.FC<PinDetailPanelProps> = ({
               {t}
             </option>
           ))}
-        </select>
-      </div>
+        </SelectInput>
+      </Field>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <div style={{ ...MODAL_FIELD_STYLE, flex: 1 }}>
-          <label style={MODAL_LABEL_STYLE}>Voltage (V)</label>
-          <input
+        <Field label="Voltage (V)" style={{ flex: 1 }}>
+          <TextInput
+            controlSize="sm"
             type="number"
             value={pin.voltage ?? ''}
             onChange={(e) => {
               const v = e.target.value;
               onChange({ voltage: v === '' ? undefined : Number(v) });
             }}
-            style={{ ...MODAL_INPUT_STYLE, color: '#e5e5e5' }}
           />
-        </div>
-        <div style={{ ...MODAL_FIELD_STYLE, flex: 1 }}>
-          <label style={MODAL_LABEL_STYLE}>Current (A)</label>
-          <input
+        </Field>
+        <Field label="Current (A)" style={{ flex: 1 }}>
+          <TextInput
+            controlSize="sm"
             type="number"
             value={pin.currentRating ?? ''}
             onChange={(e) => {
               const v = e.target.value;
               onChange({ currentRating: v === '' ? undefined : Number(v) });
             }}
-            style={{ ...MODAL_INPUT_STYLE, color: '#e5e5e5' }}
           />
-        </div>
+        </Field>
       </div>
 
-      <div style={MODAL_FIELD_STYLE}>
-        <label style={MODAL_LABEL_STYLE}>Description</label>
-        <textarea
+      <Field label="Description">
+        <TextArea
+          controlSize="sm"
           value={pin.description ?? ''}
           onChange={(e) => onChange({ description: e.target.value })}
           rows={3}
-          style={{ ...MODAL_INPUT_STYLE, color: '#e5e5e5', resize: 'vertical' }}
         />
-      </div>
+      </Field>
     </div>
   );
 };

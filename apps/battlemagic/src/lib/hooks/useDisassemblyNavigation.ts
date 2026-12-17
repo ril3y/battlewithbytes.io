@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { shortcutBlocked } from "@battlewithbytes/ui";
 
 export type ViewMode = "linear" | "graph";
 
@@ -101,13 +102,8 @@ export function useDisassemblyNavigation({
   // Keyboard navigation (Backspace/Left = back, Right = forward)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle if not typing in an input
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
-      }
+      // Not while typing in a field, and not while a dialog is open.
+      if (shortcutBlocked(e)) return;
 
       if (e.key === "Backspace" || e.key === "ArrowLeft") {
         e.preventDefault();

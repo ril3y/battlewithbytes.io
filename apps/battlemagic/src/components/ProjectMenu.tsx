@@ -7,6 +7,24 @@
  */
 
 import React, { useState, useRef, useEffect } from "react";
+import {
+  Check,
+  ChevronDown,
+  FilePlus,
+  Pencil,
+  Save,
+  Upload,
+} from "lucide-react";
+import {
+  Button,
+  Dialog,
+  Field,
+  Input,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  Textarea,
+} from "@battlewithbytes/ui";
 
 interface ProjectMenuProps {
   projectName: string;
@@ -69,6 +87,7 @@ export default function ProjectMenu({
   const handleNew = () => {
     if (hasUnsavedChanges) {
       setShowNewDialog(true);
+      setIsOpen(false);
     } else {
       // Show dialog to get project name/description
       setShowNewProjectDialog(true);
@@ -97,177 +116,112 @@ export default function ProjectMenu({
     }
   };
 
+  const isUntitled =
+    projectName === "Untitled Project" || projectName.startsWith("Untitled");
+
   return (
     <>
       <div className="relative" ref={menuRef}>
         {/* Project Name and Menu Button */}
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setIsOpen(!isOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded text-sm transition-colors"
             title="Project menu"
+            aria-haspopup="menu"
+            aria-expanded={isOpen}
           >
-            <span className="font-medium text-green-400">Project:</span>
-            <span className="text-gray-200">{projectName}</span>
+            <span className="text-accent">Project:</span>
+            <span className="max-w-[24ch] truncate" title={projectName}>
+              {projectName}
+            </span>
             {hasUnsavedChanges && (
               <span
-                className="inline-block w-2 h-2 bg-yellow-400 rounded-full"
+                className="inline-block size-2 rounded-full bg-warn"
                 title="Unsaved changes"
               />
             )}
-            <svg
-              className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
+            <ChevronDown
+              aria-hidden="true"
+              className={isOpen ? "rotate-180" : undefined}
+            />
+          </Button>
 
           {/* Auto-save indicator */}
           {autoSaveEnabled && (
-            <div className="flex items-center gap-1 text-xs text-gray-400">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <div className="flex items-center gap-1 text-xs text-ink-muted">
+              <div className="size-2 rounded-full bg-accent" />
               <span>Auto-save</span>
             </div>
           )}
         </div>
 
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".bmproj,.json"
+          onChange={handleLoad}
+          aria-label="Load project file"
+          className="hidden"
+        />
+
         {/* Dropdown Menu */}
         {isOpen && (
-          <div className="absolute top-full left-0 mt-1 w-64 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-[60]">
-            <div className="p-2 space-y-1">
-              {/* New Project */}
-              <button
-                onClick={handleNew}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-800 rounded text-sm text-left transition-colors"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-                <span>New Project</span>
-              </button>
-
-              {/* Save Project */}
-              <button
-                onClick={handleSave}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-800 rounded text-sm text-left transition-colors"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                  />
-                </svg>
-                <span>
-                  {projectName === "Untitled Project" ||
-                  projectName.startsWith("Untitled")
-                    ? "Save As..."
-                    : "Save Project"}
-                </span>
-                {hasUnsavedChanges && (
-                  <span className="ml-auto text-xs text-yellow-400">*</span>
-                )}
-              </button>
-
-              {/* Load Project */}
-              <label className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-800 rounded text-sm cursor-pointer transition-colors">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                  />
-                </svg>
-                <span>Load Project</span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".bmproj,.json"
-                  onChange={handleLoad}
-                  className="hidden"
-                />
-              </label>
-
-              <div className="border-t border-gray-700 my-1" />
-
-              {/* Edit Project Info */}
-              <button
-                onClick={() => {
-                  setShowEditDialog(true);
-                  setIsOpen(false);
-                }}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-800 rounded text-sm text-left transition-colors"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
-                <span>Edit Project Info</span>
-              </button>
-
-              {/* Auto-save Toggle */}
-              <button
-                onClick={() => {
-                  onAutoSaveToggle(!autoSaveEnabled);
-                }}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-800 rounded text-sm text-left transition-colors"
-              >
-                <div className="w-4 h-4 flex items-center justify-center">
-                  {autoSaveEnabled ? (
-                    <svg
-                      className="w-4 h-4 text-green-400"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                  ) : (
-                    <div className="w-3 h-3 border-2 border-gray-600 rounded" />
-                  )}
-                </div>
-                <span>Auto-save (30s)</span>
-              </button>
-            </div>
-          </div>
+          <Menu
+            focusFirst
+            onClose={() => {
+              setIsOpen(false);
+              menuRef.current
+                ?.querySelector<HTMLElement>('[aria-haspopup="menu"]')
+                ?.focus();
+            }}
+            className="absolute right-0 top-full z-[60] mt-1 w-64"
+          >
+            <MenuItem
+              icon={<FilePlus aria-hidden="true" />}
+              onClick={handleNew}
+            >
+              New project
+            </MenuItem>
+            <MenuItem
+              icon={<Save aria-hidden="true" />}
+              onClick={handleSave}
+              shortcut={hasUnsavedChanges ? "*" : undefined}
+            >
+              {isUntitled ? "Save as..." : "Save project"}
+            </MenuItem>
+            <MenuItem
+              icon={<Upload aria-hidden="true" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Load project
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem
+              icon={<Pencil aria-hidden="true" />}
+              onClick={() => {
+                setShowEditDialog(true);
+                setIsOpen(false);
+              }}
+            >
+              Edit project info
+            </MenuItem>
+            <MenuItem
+              role="menuitemcheckbox"
+              aria-checked={autoSaveEnabled}
+              icon={
+                autoSaveEnabled ? (
+                  <Check aria-hidden="true" className="text-accent" />
+                ) : (
+                  <span aria-hidden="true" className="size-3.5" />
+                )
+              }
+              onClick={() => onAutoSaveToggle(!autoSaveEnabled)}
+            >
+              Auto-save (30s)
+            </MenuItem>
+          </Menu>
         )}
       </div>
 
@@ -278,8 +232,8 @@ export default function ProjectMenu({
           title={
             projectName === "Untitled Project" ||
             projectName.startsWith("Untitled")
-              ? "Save Project As"
-              : "Edit Project Info"
+              ? "Save project as"
+              : "Edit project info"
           }
           onSave={(name, description) => {
             // Update metadata first
@@ -301,7 +255,7 @@ export default function ProjectMenu({
       {showNewProjectDialog && (
         <EditProjectDialog
           currentName=""
-          title="New Project"
+          title="New project"
           onSave={(name, description) => {
             // Create new project first
             onNew();
@@ -317,9 +271,9 @@ export default function ProjectMenu({
       {/* New Project Confirmation Dialog (when unsaved changes exist) */}
       {showNewDialog && (
         <ConfirmDialog
-          title="Unsaved Changes"
+          title="Unsaved changes"
           message="You have unsaved changes. Creating a new project will discard them. Continue?"
-          confirmLabel="Create New"
+          confirmLabel="Create new"
           onConfirm={confirmNew}
           onCancel={() => setShowNewDialog(false)}
         />
@@ -340,7 +294,7 @@ interface EditProjectDialogProps {
 
 function EditProjectDialog({
   currentName,
-  title = "Edit Project Info",
+  title = "Edit project info",
   onSave,
   onCancel,
 }: EditProjectDialogProps) {
@@ -361,57 +315,45 @@ function EditProjectDialog({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[70]">
-      <div className="bg-gray-900 border border-green-400 rounded-lg p-6 w-[500px] max-w-[90vw]">
-        <h2 className="text-lg font-bold text-green-400 mb-4">{title}</h2>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Project Name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-gray-200 focus:outline-none focus:border-green-400"
-              placeholder="My Debug Session"
-              autoFocus
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Description (optional)
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-gray-200 focus:outline-none focus:border-green-400"
-              placeholder="Add notes about this debugging session..."
-              rows={3}
-            />
-          </div>
-        </div>
-
-        <div className="flex gap-3 mt-6">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-gray-200 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
+    <Dialog
+      open
+      onClose={onCancel}
+      title={title}
+      size="md"
+      footer={
+        <>
+          <Button onClick={onCancel}>Cancel</Button>
+          <Button
+            variant="primary"
             onClick={handleSave}
             disabled={!name.trim()}
-            className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-500 disabled:bg-gray-600 rounded text-white font-medium transition-colors"
           >
             Save
-          </button>
-        </div>
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="Project name">
+          <Input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={handleKeyPress}
+            placeholder="My Debug Session"
+            data-autofocus
+          />
+        </Field>
+        <Field label="Description" aside="optional">
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Add notes about this debugging session..."
+            rows={3}
+          />
+        </Field>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -434,26 +376,23 @@ function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[70]">
-      <div className="bg-gray-900 border border-yellow-400 rounded-lg p-6 w-[400px] max-w-[90vw]">
-        <h2 className="text-lg font-bold text-yellow-400 mb-4">{title}</h2>
-        <p className="text-gray-300 mb-6">{message}</p>
-
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-gray-200 transition-colors"
-          >
+    <Dialog
+      open
+      onClose={onCancel}
+      title={title}
+      size="sm"
+      footer={
+        <>
+          <Button data-autofocus onClick={onCancel}>
             Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 px-4 py-2 bg-yellow-600 hover:bg-yellow-500 rounded text-white font-medium transition-colors"
-          >
+          </Button>
+          <Button variant="danger" onClick={onConfirm}>
             {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      <p className="text-sm text-ink-muted">{message}</p>
+    </Dialog>
   );
 }

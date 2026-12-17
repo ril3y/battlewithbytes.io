@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import type { BoardIndexEntry } from "../../lib/registry/types";
 import { withBasePath } from "@battlewithbytes/utils";
+import { CircuitBoard, Search } from "lucide-react";
+import { Button, Input, Select } from "@battlewithbytes/ui";
 
 interface BoardBrowserProps {
   boards: BoardIndexEntry[];
@@ -60,136 +62,145 @@ export function BoardBrowser({ boards, onSelect }: BoardBrowserProps) {
   const hasActiveFilters = searchQuery || selectedVendor || selectedFeature;
 
   return (
-    <div className="board-browser">
-      <h3 className="step-title">Select Your Board</h3>
-      <p className="step-subtitle">
+    <div className="py-5">
+      <h3 className="mb-2 font-mono text-lg font-semibold text-ink">
+        Select your board
+      </h3>
+      <p className="mb-5 text-sm text-ink-muted">
         Choose the specific development board you&apos;re using
       </p>
 
       {/* Filters */}
-      <div className="filter-bar">
-        <div className="search-box">
-          <svg
-            className="search-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="M21 21l-4.35-4.35" />
-          </svg>
-          <input
+      <div className="mb-4 flex flex-wrap gap-3">
+        <div className="relative min-w-[200px] flex-1">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-faint"
+          />
+          <Input
             type="text"
+            aria-label="Search boards"
             placeholder="Search boards..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
+            className="pl-9"
           />
         </div>
 
-        <select
+        <Select
+          aria-label="Vendor"
           value={selectedVendor || ""}
           onChange={(e) => setSelectedVendor(e.target.value || null)}
-          className="filter-select"
+          wrapperClassName="w-auto min-w-[140px]"
         >
-          <option value="">All Vendors</option>
+          <option value="">All vendors</option>
           {vendors.map((vendor) => (
             <option key={vendor} value={vendor}>
               {vendor.charAt(0).toUpperCase() + vendor.slice(1)}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select
+        <Select
+          aria-label="Feature"
           value={selectedFeature || ""}
           onChange={(e) => setSelectedFeature(e.target.value || null)}
-          className="filter-select"
+          wrapperClassName="w-auto min-w-[140px]"
         >
-          <option value="">All Features</option>
+          <option value="">All features</option>
           {features.map((feature) => (
             <option key={feature} value={feature}>
               {feature}
             </option>
           ))}
-        </select>
+        </Select>
 
         {hasActiveFilters && (
-          <button className="clear-filters" onClick={clearFilters}>
-            Clear Filters
-          </button>
+          <Button variant="secondary" className="h-9" onClick={clearFilters}>
+            Clear filters
+          </Button>
         )}
       </div>
 
       {/* Results count */}
-      <div className="results-count">
+      <div className="mb-4 font-mono text-xs text-ink-faint">
         {filteredBoards.length} board{filteredBoards.length !== 1 ? "s" : ""}{" "}
         found
       </div>
 
       {/* Board Grid */}
-      <div className="board-grid">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
         {filteredBoards.length === 0 ? (
-          <div className="no-results">
+          <div className="col-span-full px-6 py-12 text-center text-ink-faint">
             <p>No boards match your filters</p>
             {hasActiveFilters && (
-              <button onClick={clearFilters}>Clear all filters</button>
+              <Button
+                variant="secondary"
+                className="mt-3"
+                onClick={clearFilters}
+              >
+                Clear all filters
+              </Button>
             )}
           </div>
         ) : (
           filteredBoards.map((board) => (
             <button
               key={board.id}
-              className="board-card"
+              type="button"
+              data-ui="button"
+              className="flex cursor-pointer flex-col overflow-hidden rounded-panel border border-line-strong bg-surface-2 text-left transition-colors hover:border-accent"
               onClick={() => onSelect(board)}
             >
-              <div className="board-thumbnail">
+              <div className="flex h-[140px] items-center justify-center overflow-hidden bg-ground">
                 {board.thumbnail ? (
                   // eslint-disable-next-line @next/next/no-img-element -- static export + images.unoptimized, and `board.thumbnail` may be an arbitrary remote URL from the board registry, which next/image would reject without a remotePatterns entry
                   <img
-                    src={board.thumbnail.startsWith('/') ? withBasePath(board.thumbnail) : board.thumbnail}
+                    src={
+                      board.thumbnail.startsWith("/")
+                        ? withBasePath(board.thumbnail)
+                        : board.thumbnail
+                    }
                     alt={board.name}
+                    className="size-full object-contain p-3"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = "none";
                     }}
                   />
                 ) : (
-                  <div className="placeholder-icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <rect x="3" y="3" width="18" height="18" rx="2" />
-                      <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-                      <circle cx="16" cy="8" r="1.5" fill="currentColor" />
-                      <circle cx="8" cy="16" r="1.5" fill="currentColor" />
-                      <circle cx="16" cy="16" r="1.5" fill="currentColor" />
-                      <rect x="10" y="10" width="4" height="4" rx="0.5" />
-                    </svg>
-                  </div>
+                  <CircuitBoard
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="size-16 text-line-strong"
+                  />
                 )}
               </div>
-              <div className="board-info">
-                <div className="board-name">{board.name}</div>
-                <div className="board-vendor">{board.vendor}</div>
+              <div className="flex flex-col gap-1.5 p-4">
+                <div className="font-mono text-sm font-semibold leading-snug text-ink">
+                  {board.name}
+                </div>
+                <div className="text-xs capitalize text-ink-faint">
+                  {board.vendor}
+                </div>
                 {board.features && board.features.length > 0 && (
-                  <div className="board-features">
+                  <div className="mt-1 flex flex-wrap gap-1.5">
                     {board.features.slice(0, 3).map((feature) => (
-                      <span key={feature} className="feature-tag">
+                      <span
+                        key={feature}
+                        className="rounded-control bg-accent/10 px-2 py-0.5 font-mono text-[11px] text-accent"
+                      >
                         {feature}
                       </span>
                     ))}
                     {board.features.length > 3 && (
-                      <span className="feature-more">
+                      <span className="rounded-control bg-surface-3 px-2 py-0.5 font-mono text-[11px] text-ink-faint">
                         +{board.features.length - 3}
                       </span>
                     )}
                   </div>
                 )}
                 {board.exampleCount !== undefined && board.exampleCount > 0 && (
-                  <div className="board-examples">
+                  <div className="mt-1 font-mono text-xs text-info">
                     {board.exampleCount} example
                     {board.exampleCount !== 1 ? "s" : ""}
                   </div>
@@ -199,213 +210,6 @@ export function BoardBrowser({ boards, onSelect }: BoardBrowserProps) {
           ))
         )}
       </div>
-
-      <style jsx>{`
-        .board-browser {
-          padding: 20px 0;
-        }
-
-        .step-title {
-          margin: 0 0 8px 0;
-          font-size: 1.25rem;
-          font-weight: 600;
-          color: #fff;
-        }
-
-        .step-subtitle {
-          margin: 0 0 20px 0;
-          font-size: 0.9rem;
-          color: #888;
-        }
-
-        .filter-bar {
-          display: flex;
-          gap: 12px;
-          margin-bottom: 16px;
-          flex-wrap: wrap;
-        }
-
-        .search-box {
-          flex: 1;
-          min-width: 200px;
-          position: relative;
-        }
-
-        .search-icon {
-          position: absolute;
-          left: 12px;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 16px;
-          height: 16px;
-          color: #666;
-        }
-
-        .search-input {
-          width: 100%;
-          padding: 10px 12px 10px 36px;
-          background: #1a1a1a;
-          border: 1px solid #333;
-          border-radius: 8px;
-          color: #fff;
-          font-size: 0.9rem;
-        }
-
-        .search-input:focus {
-          outline: none;
-          border-color: #00ff9d;
-        }
-
-        .filter-select {
-          padding: 10px 12px;
-          background: #1a1a1a;
-          border: 1px solid #333;
-          border-radius: 8px;
-          color: #fff;
-          font-size: 0.9rem;
-          cursor: pointer;
-          min-width: 140px;
-        }
-
-        .filter-select:focus {
-          outline: none;
-          border-color: #00ff9d;
-        }
-
-        .clear-filters {
-          padding: 10px 16px;
-          background: transparent;
-          border: 1px solid #555;
-          border-radius: 8px;
-          color: #888;
-          font-size: 0.85rem;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-
-        .clear-filters:hover {
-          border-color: #888;
-          color: #fff;
-        }
-
-        .results-count {
-          font-size: 0.8rem;
-          color: #666;
-          margin-bottom: 16px;
-        }
-
-        .board-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          gap: 16px;
-        }
-
-        .no-results {
-          grid-column: 1 / -1;
-          text-align: center;
-          padding: 48px 24px;
-          color: #666;
-        }
-
-        .no-results button {
-          margin-top: 12px;
-          padding: 8px 16px;
-          background: transparent;
-          border: 1px solid #444;
-          border-radius: 6px;
-          color: #888;
-          cursor: pointer;
-        }
-
-        .board-card {
-          display: flex;
-          flex-direction: column;
-          background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
-          border: 2px solid #2a2a2a;
-          border-radius: 12px;
-          overflow: hidden;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          text-align: left;
-        }
-
-        .board-card:hover {
-          border-color: #00ff9d;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 20px rgba(0, 255, 157, 0.15);
-        }
-
-        .board-thumbnail {
-          height: 140px;
-          background: #0a0a0a;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-        }
-
-        .board-thumbnail img {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-          padding: 12px;
-        }
-
-        .placeholder-icon {
-          width: 64px;
-          height: 64px;
-          color: #333;
-        }
-
-        .board-info {
-          padding: 16px;
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-
-        .board-name {
-          font-size: 0.95rem;
-          font-weight: 600;
-          color: #e0e0e0;
-          line-height: 1.3;
-        }
-
-        .board-vendor {
-          font-size: 0.8rem;
-          color: #666;
-          text-transform: capitalize;
-        }
-
-        .board-features {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          margin-top: 4px;
-        }
-
-        .feature-tag {
-          font-size: 0.65rem;
-          padding: 3px 8px;
-          background: rgba(0, 255, 157, 0.1);
-          color: #00ff9d;
-          border-radius: 4px;
-        }
-
-        .feature-more {
-          font-size: 0.65rem;
-          padding: 3px 8px;
-          background: rgba(255, 255, 255, 0.05);
-          color: #666;
-          border-radius: 4px;
-        }
-
-        .board-examples {
-          font-size: 0.75rem;
-          color: #0088ff;
-          margin-top: 4px;
-        }
-      `}</style>
     </div>
   );
 }

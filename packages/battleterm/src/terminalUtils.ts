@@ -235,6 +235,7 @@ export function formatDuration(milliseconds: number): string {
  * Detect if data contains ANSI escape codes
  */
 export function containsAnsiCodes(text: string): boolean {
+  // eslint-disable-next-line no-control-regex -- ESC is what an ANSI sequence starts with
   return /\x1b\[[0-9;]*m/.test(text);
 }
 
@@ -242,6 +243,7 @@ export function containsAnsiCodes(text: string): boolean {
  * Strip ANSI escape codes from text
  */
 export function stripAnsiCodes(text: string): string {
+  // eslint-disable-next-line no-control-regex -- ESC is what an ANSI sequence starts with
   return text.replace(/\x1b\[[0-9;]*m/g, "");
 }
 

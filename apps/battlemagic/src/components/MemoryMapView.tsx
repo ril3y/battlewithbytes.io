@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Download, Minus, Plus, RefreshCw } from "lucide-react";
+import { Button, Checkbox, IconButton } from "@battlewithbytes/ui";
 import {
   MemoryMapParser,
   MemoryRegion,
@@ -383,69 +385,70 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-900 text-gray-100">
+    <div className="flex flex-col h-full bg-slate-900 text-ink">
       {/* Toolbar */}
-      <div className="flex items-center justify-between p-3 bg-slate-800 border-b border-slate-700">
+      <div className="flex items-center justify-between border-b border-line bg-surface p-3">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<RefreshCw aria-hidden="true" />}
             onClick={loadMemoryRegions}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition-colors"
             title="Refresh memory map"
           >
             Refresh
-          </button>
-          <button
+          </Button>
+          <IconButton
+            variant="secondary"
+            size="sm"
+            label="Zoom in"
             onClick={zoomIn}
-            className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-medium transition-colors"
-            title="Zoom in"
           >
-            +
-          </button>
-          <button
+            <Plus aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="secondary"
+            size="sm"
+            label="Zoom out"
             onClick={zoomOut}
-            className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-medium transition-colors"
-            title="Zoom out"
           >
-            −
-          </button>
-          <button
+            <Minus aria-hidden="true" />
+          </IconButton>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={resetView}
-            className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-medium transition-colors"
             title="Reset view"
           >
             Reset
-          </button>
-          <span className="text-sm text-gray-400 ml-2">
+          </Button>
+          <span className="ml-2 font-mono text-xs text-ink-muted">
             Zoom: {(viewState.zoom * 100).toFixed(0)}%
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={showMinimap}
-              onChange={(e) => setShowMinimap(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500"
-            />
-            Minimap
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={showStatistics}
-              onChange={(e) => setShowStatistics(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500"
-            />
-            Statistics
-          </label>
-          <button
+        <div className="flex items-center gap-3">
+          <Checkbox
+            label="Minimap"
+            className="text-xs"
+            checked={showMinimap}
+            onChange={(e) => setShowMinimap(e.target.checked)}
+          />
+          <Checkbox
+            label="Statistics"
+            className="text-xs"
+            checked={showStatistics}
+            onChange={(e) => setShowStatistics(e.target.checked)}
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Download aria-hidden="true" />}
             onClick={exportAsImage}
-            className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-medium transition-colors"
             title="Export as image"
           >
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -469,11 +472,11 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
 
           {/* Tooltip */}
           {viewState.hoveredRegion && (
-            <div className="absolute top-4 left-4 bg-slate-800 border border-slate-600 rounded-lg p-3 pointer-events-none shadow-xl">
+            <div className="absolute top-4 left-4 bg-surface border border-line-strong rounded-panel p-3 pointer-events-none shadow-[0_12px_32px_-8px_rgb(0_0_0/0.8)]">
               <div className="font-semibold text-sm mb-2">
                 {viewState.hoveredRegion.name}
               </div>
-              <div className="text-xs space-y-1 text-gray-400">
+              <div className="text-xs space-y-1 text-ink-muted">
                 <div>Type: {viewState.hoveredRegion.type}</div>
                 <div>
                   Start:{" "}
@@ -500,7 +503,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                   </div>
                 )}
                 {viewState.hoveredRegion.description && (
-                  <div className="mt-2 text-gray-300">
+                  <div className="mt-2 text-ink">
                     {viewState.hoveredRegion.description}
                   </div>
                 )}
@@ -511,14 +514,14 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
 
         {/* Statistics panel */}
         {showStatistics && statistics && (
-          <div className="w-64 bg-slate-800 border-l border-slate-700 p-4 overflow-y-auto">
-            <h3 className="font-semibold mb-4">Memory Statistics</h3>
+          <div className="w-64 bg-surface border-l border-line p-4 overflow-y-auto">
+            <h3 className="font-semibold mb-4">Memory statistics</h3>
 
             <div className="space-y-4">
               {/* Flash statistics */}
               <div>
-                <div className="text-sm text-gray-400 mb-1">Flash Memory</div>
-                <div className="bg-slate-900 rounded p-2">
+                <div className="text-sm text-ink-muted mb-1">Flash memory</div>
+                <div className="bg-ground rounded p-2">
                   <div className="flex justify-between text-sm">
                     <span>Total:</span>
                     <span>
@@ -533,7 +536,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                           {MemoryMapParser.formatSize(statistics.usedFlash)}
                         </span>
                       </div>
-                      <div className="mt-2 h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="mt-2 h-2 bg-surface-3 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-blue-500"
                           style={{
@@ -548,8 +551,8 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
 
               {/* RAM statistics */}
               <div>
-                <div className="text-sm text-gray-400 mb-1">RAM</div>
-                <div className="bg-slate-900 rounded p-2">
+                <div className="text-sm text-ink-muted mb-1">RAM</div>
+                <div className="bg-ground rounded p-2">
                   <div className="flex justify-between text-sm">
                     <span>Total:</span>
                     <span>
@@ -564,7 +567,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                           {MemoryMapParser.formatSize(statistics.usedRam)}
                         </span>
                       </div>
-                      <div className="mt-2 h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="mt-2 h-2 bg-surface-3 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-green-500"
                           style={{
@@ -582,11 +585,13 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                 statistics.heapStart ||
                 statistics.vectorTableAddress) && (
                 <div>
-                  <div className="text-sm text-gray-400 mb-1">Runtime Info</div>
-                  <div className="bg-slate-900 rounded p-2 space-y-1">
+                  <div className="text-sm text-ink-muted mb-1">
+                    Runtime info
+                  </div>
+                  <div className="bg-ground rounded p-2 space-y-1">
                     {statistics.stackPointer && (
                       <div className="flex justify-between text-sm">
-                        <span>Stack Pointer:</span>
+                        <span>Stack pointer:</span>
                         <span className="font-mono text-xs">
                           {MemoryMapParser.formatAddress(
                             statistics.stackPointer,
@@ -596,7 +601,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                     )}
                     {statistics.heapStart && (
                       <div className="flex justify-between text-sm">
-                        <span>Heap Start:</span>
+                        <span>Heap start:</span>
                         <span className="font-mono text-xs">
                           {MemoryMapParser.formatAddress(statistics.heapStart)}
                         </span>
@@ -604,7 +609,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                     )}
                     {statistics.heapEnd && (
                       <div className="flex justify-between text-sm">
-                        <span>Heap End:</span>
+                        <span>Heap end:</span>
                         <span className="font-mono text-xs">
                           {MemoryMapParser.formatAddress(statistics.heapEnd)}
                         </span>
@@ -612,7 +617,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                     )}
                     {statistics.vectorTableAddress && (
                       <div className="flex justify-between text-sm">
-                        <span>Vector Table:</span>
+                        <span>Vector table:</span>
                         <span className="font-mono text-xs">
                           {MemoryMapParser.formatAddress(
                             statistics.vectorTableAddress,
@@ -626,7 +631,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
 
               {/* Legend */}
               <div>
-                <div className="text-sm text-gray-400 mb-2">Memory Types</div>
+                <div className="text-sm text-ink-muted mb-2">Memory types</div>
                 <div className="space-y-1">
                   {Object.entries(MEMORY_TYPE_COLORS).map(([type, color]) => (
                     <div key={type} className="flex items-center gap-2">
@@ -647,7 +652,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-800 border-t border-slate-700 text-xs text-gray-400">
+      <div className="flex items-center justify-between px-3 py-2 bg-surface border-t border-line text-xs text-ink-muted">
         <div className="flex items-center gap-4">
           <span>{regions.length} regions</span>
           {viewState.selectedRegion && (

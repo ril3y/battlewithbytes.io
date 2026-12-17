@@ -274,9 +274,15 @@ export function decodeMessage(
 }
 
 /**
- * Format a decoded field for display
+ * Format a decoded field for display.
+ *
+ * In plain text an invalid value ends with a warning mark. Pass
+ * `mark: false` where the caller draws its own warning icon.
  */
-export function formatDecodedField(field: DecodedField): string {
+export function formatDecodedField(
+  field: DecodedField,
+  { mark = true }: { mark?: boolean } = {},
+): string {
   let valueStr: string;
 
   if (typeof field.value === "boolean") {
@@ -298,7 +304,7 @@ export function formatDecodedField(field: DecodedField): string {
   }
 
   // Add validity indicator if invalid
-  if (!field.valid) {
+  if (!field.valid && mark) {
     valueStr += " ⚠️";
   }
 

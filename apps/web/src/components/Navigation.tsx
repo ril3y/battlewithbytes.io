@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Menu, X } from "lucide-react";
+import { IconButton } from "@battlewithbytes/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -44,13 +46,10 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center">
-            <Link
-              href="/"
-              className="text-teal-300 font-mono font-bold text-xl"
-            >
-              <span className="text-white">&lt;</span>
-              Battle<span className="text-white">With</span>Bytes
-              <span className="text-white">/&gt;</span>
+            <Link href="/" className="text-accent font-mono font-bold text-xl">
+              <span className="text-ink">&lt;</span>
+              Battle<span className="text-ink">With</span>Bytes
+              <span className="text-ink">/&gt;</span>
             </Link>
           </div>
           {/* Desktop Menu */}
@@ -73,48 +72,19 @@ export default function Navigation() {
           </div>
           {/* Mobile Menu Button */}
           <div className="md:hidden">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500"
+            <IconButton
+              variant="ghost"
+              label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-controls="mobile-menu"
               aria-expanded={isMobileMenuOpen}
               onClick={toggleMobileMenu}
             >
-              <span className="sr-only">Open main menu</span>
               {isMobileMenuOpen ? (
-                <svg // Close Icon
-                  className="block h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
+                <X aria-hidden="true" className="size-5" />
               ) : (
-                <svg // Hamburger Icon
-                  className="block h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
+                <Menu aria-hidden="true" className="size-5" />
               )}
-            </button>
+            </IconButton>
           </div>
         </div>
       </div>
@@ -132,10 +102,11 @@ export default function Navigation() {
                 <Link
                   key={item.name}
                   href={item.path}
+                  data-ui="link"
                   className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
                     isActive
-                      ? "bg-teal-500 text-black"
-                      : "text-gray-300 hover:bg-gray-700 hover:text-white"
+                      ? "bg-accent text-on-accent"
+                      : "text-ink-muted hover:bg-surface-3 hover:text-ink"
                   }`}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setIsMobileMenuOpen(false)} // Close menu on click

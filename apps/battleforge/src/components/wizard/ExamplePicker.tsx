@@ -5,10 +5,18 @@ import type { BoardManifest, BoardExample } from "../../lib/registry/types";
 import { getTemplatesForPlatform } from "../../lib/project/TemplateLoader";
 import type { ProjectTemplate } from "../../lib/project/types";
 import { withBasePath } from "@battlewithbytes/utils";
+import {
+  CircuitBoard,
+  ExternalLink,
+  FilePlus,
+  FileText,
+  Loader2,
+} from "lucide-react";
+import { Button, buttonClasses } from "@battlewithbytes/ui";
 
 function resolveImagePath(path: string | undefined): string | undefined {
   if (!path) return undefined;
-  return path.startsWith('/') ? withBasePath(path) : path;
+  return path.startsWith("/") ? withBasePath(path) : path;
 }
 
 interface ExamplePickerProps {
@@ -25,7 +33,9 @@ export function ExamplePicker({
   onSelect,
 }: ExamplePickerProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [frameworkTemplates, setFrameworkTemplates] = useState<ProjectTemplate[]>([]);
+  const [frameworkTemplates, setFrameworkTemplates] = useState<
+    ProjectTemplate[]
+  >([]);
   const [templatesLoading, setTemplatesLoading] = useState(false);
 
   // Get board-specific examples
@@ -44,7 +54,7 @@ export function ExamplePicker({
     getTemplatesForPlatform(
       board.chip.platform,
       board.chip.family,
-      board.chip.architecture
+      board.chip.architecture,
     )
       .then((templates) => {
         if (cancelled) return;
@@ -80,7 +90,12 @@ export function ExamplePicker({
     return () => {
       cancelled = true;
     };
-  }, [selectedFramework, board.chip.platform, board.chip.family, board.chip.architecture]);
+  }, [
+    selectedFramework,
+    board.chip.platform,
+    board.chip.family,
+    board.chip.architecture,
+  ]);
 
   // Combine board examples and framework templates
   const examples = boardExamples;
@@ -100,50 +115,51 @@ export function ExamplePicker({
     return examples.filter((ex) => ex.category === selectedCategory);
   }, [examples, selectedCategory]);
 
-  const getDifficultyColor = (difficulty?: string) => {
+  const difficultyClass = (difficulty?: string) => {
     switch (difficulty) {
       case "beginner":
-        return "#00ff9d";
+        return "text-accent";
       case "intermediate":
-        return "#ffaa00";
+        return "text-warn";
       case "advanced":
-        return "#ff4444";
+        return "text-danger";
       default:
-        return "#888";
+        return "text-ink-muted";
     }
   };
 
   return (
-    <div className="example-picker">
-      <h3 className="step-title">Choose a Template</h3>
-      <p className="step-subtitle">
+    <div className="py-5">
+      <h3 className="mb-2 font-mono text-lg font-semibold text-ink">
+        Choose a template
+      </h3>
+      <p className="mb-5 text-sm text-ink-muted">
         Start with an example or create a blank project
       </p>
 
       {/* Board info summary */}
-      <div className="board-summary">
-        <div className="board-thumb">
+      <div className="mb-5 flex items-center gap-4 rounded-panel border border-line bg-ground p-4">
+        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-control bg-surface-2">
           {board.assets?.thumbnail ? (
             // eslint-disable-next-line @next/next/no-img-element -- static export + images.unoptimized, and the src is a registry-supplied path resolved at runtime, so next/image gains nothing and would need intrinsic dimensions the registry does not provide
-            <img src={resolveImagePath(board.assets.thumbnail)} alt={board.name} />
+            <img
+              src={resolveImagePath(board.assets.thumbnail)}
+              alt={board.name}
+              className="size-full object-contain"
+            />
           ) : (
-            <div className="board-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-                <circle cx="16" cy="8" r="1.5" fill="currentColor" />
-              </svg>
-            </div>
+            <CircuitBoard
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="size-8 text-ink-faint"
+            />
           )}
         </div>
-        <div className="board-details">
-          <div className="board-name">{board.name}</div>
-          <div className="board-meta">
+        <div className="flex-1">
+          <div className="font-mono text-base font-semibold text-ink">
+            {board.name}
+          </div>
+          <div className="mt-0.5 text-xs text-ink-faint">
             {board.chip.architecture} • {board.vendor}
           </div>
         </div>
@@ -152,18 +168,10 @@ export function ExamplePicker({
             href={board.documentation.product}
             target="_blank"
             rel="noopener noreferrer"
-            className="docs-link"
+            data-ui="button"
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-              <polyline points="15,3 21,3 21,9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
+            <ExternalLink aria-hidden="true" />
             Docs
           </a>
         )}
@@ -171,428 +179,154 @@ export function ExamplePicker({
 
       {/* Category filter */}
       {categories.length > 1 && (
-        <div className="category-filter">
-          <button
-            className={`category-btn ${!selectedCategory ? "active" : ""}`}
+        <div className="mb-4 flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            aria-pressed={!selectedCategory}
             onClick={() => setSelectedCategory(null)}
           >
             All
-          </button>
+          </Button>
           {categories.map((cat) => (
-            <button
+            <Button
               key={cat}
-              className={`category-btn ${selectedCategory === cat ? "active" : ""}`}
+              size="sm"
+              aria-pressed={selectedCategory === cat}
               onClick={() => setSelectedCategory(cat)}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
       )}
 
       {/* Example grid */}
-      <div className="example-grid">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
         {/* Blank project option */}
         <button
-          className={`example-card blank ${selectedExample === null ? "selected" : ""}`}
+          type="button"
+          data-ui="button"
+          aria-pressed={selectedExample === null}
+          className={`${CARD} border-dashed ${selectedExample === null ? CARD_SELECTED : CARD_IDLE}`}
           onClick={() => onSelect(null)}
         >
-          <div className="example-icon blank-icon">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-              <polyline points="14,2 14,8 20,8" />
-              <line x1="12" y1="18" x2="12" y2="12" />
-              <line x1="9" y1="15" x2="15" y2="15" />
-            </svg>
-          </div>
-          <div className="example-name">Blank Project</div>
-          <div className="example-desc">Start with an empty main.cpp file</div>
+          <FilePlus aria-hidden="true" className="size-9 text-ink-faint" />
+          <div className={CARD_NAME}>Blank project</div>
+          <div className={CARD_DESC}>Start with an empty main.cpp file</div>
         </button>
 
-        {filteredExamples.map((example) => (
-          <button
-            key={example.id}
-            className={`example-card ${selectedExample?.id === example.id ? "selected" : ""}`}
-            onClick={() => onSelect(example)}
-          >
-            <div className="example-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                <polyline points="14,2 14,8 20,8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-            </div>
-            <div className="example-header">
-              <div className="example-name">{example.name}</div>
-              {example.difficulty && (
-                <span
-                  className="difficulty-badge"
-                  style={{ color: getDifficultyColor(example.difficulty) }}
-                >
-                  {example.difficulty}
-                </span>
+        {filteredExamples.map((example) => {
+          const selected = selectedExample?.id === example.id;
+          return (
+            <button
+              key={example.id}
+              type="button"
+              data-ui="button"
+              aria-pressed={selected}
+              className={`${CARD} ${selected ? CARD_SELECTED : CARD_IDLE}`}
+              onClick={() => onSelect(example)}
+            >
+              <FileText aria-hidden="true" className="size-9 text-accent" />
+              <div className="flex items-center gap-2">
+                <div className={CARD_NAME}>{example.name}</div>
+                {example.difficulty && (
+                  <span
+                    className={`font-mono text-[11px] font-semibold ${difficultyClass(example.difficulty)}`}
+                  >
+                    {example.difficulty}
+                  </span>
+                )}
+              </div>
+              <div className={CARD_DESC}>{example.description}</div>
+              {example.libraries && example.libraries.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {example.libraries.map((lib) => (
+                    <span
+                      key={lib}
+                      className="rounded-control bg-info/10 px-2 py-0.5 font-mono text-[11px] text-info"
+                    >
+                      {lib}
+                    </span>
+                  ))}
+                </div>
               )}
-            </div>
-            <div className="example-desc">{example.description}</div>
-            {example.libraries && example.libraries.length > 0 && (
-              <div className="example-libs">
-                {example.libraries.map((lib) => (
-                  <span key={lib} className="lib-tag">
-                    {lib}
-                  </span>
-                ))}
-              </div>
-            )}
-            {example.features && example.features.length > 0 && (
-              <div className="example-features">
-                {example.features.map((feat) => (
-                  <span key={feat} className="feature-tag">
-                    {feat}
-                  </span>
-                ))}
-              </div>
-            )}
-          </button>
-        ))}
+              {example.features && example.features.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {example.features.map((feat) => (
+                    <span
+                      key={feat}
+                      className="rounded-control bg-surface-3 px-2 py-0.5 font-mono text-[11px] text-ink-muted"
+                    >
+                      {feat}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </button>
+          );
+        })}
 
         {/* Framework templates from data/boards */}
         {templatesLoading && (
-          <div className="example-card loading">
-            <div className="loading-spinner" />
-            <div className="example-name">Loading templates...</div>
+          <div
+            role="status"
+            className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-panel border border-dashed border-line-strong p-5"
+          >
+            <Loader2
+              aria-hidden="true"
+              className="size-6 animate-spin text-accent"
+            />
+            <div className={CARD_NAME}>Loading templates...</div>
           </div>
         )}
-        {frameworkTemplates.map((template) => (
-          <button
-            key={template.id}
-            className={`example-card template ${selectedExample && "id" in selectedExample && selectedExample.id === template.id ? "selected" : ""}`}
-            onClick={() => onSelect(template)}
-          >
-            <div className="example-icon template-icon">
-              <span className="template-emoji">{template.icon || "📄"}</span>
-            </div>
-            <div className="example-header">
-              <div className="example-name">{template.name}</div>
-              <span className="template-badge">Template</span>
-            </div>
-            <div className="example-desc">{template.description}</div>
-          </button>
-        ))}
+        {frameworkTemplates.map((template) => {
+          const selected =
+            !!selectedExample &&
+            "id" in selectedExample &&
+            selectedExample.id === template.id;
+          return (
+            <button
+              key={template.id}
+              type="button"
+              data-ui="button"
+              aria-pressed={selected}
+              className={`${CARD} ${selected ? "border-info bg-info/10" : "border-info/50 bg-surface-2 hover:border-info"}`}
+              onClick={() => onSelect(template)}
+            >
+              {template.icon ? (
+                <span className="text-2xl">{template.icon}</span>
+              ) : (
+                <FileText aria-hidden="true" className="size-9 text-info" />
+              )}
+              <div className="flex items-center gap-2">
+                <div className={CARD_NAME}>{template.name}</div>
+                <span className="rounded-control bg-info/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-info">
+                  Template
+                </span>
+              </div>
+              <div className={CARD_DESC}>{template.description}</div>
+            </button>
+          );
+        })}
       </div>
 
-      {examples.length === 0 && frameworkTemplates.length === 0 && !templatesLoading && (
-        <div className="no-examples">
-          <p>No examples available for this board yet.</p>
-          <p className="hint">You can still create a blank project.</p>
-        </div>
-      )}
-
-      <style jsx>{`
-        .example-picker {
-          padding: 20px 0;
-        }
-
-        .step-title {
-          margin: 0 0 8px 0;
-          font-size: 1.25rem;
-          font-weight: 600;
-          color: #fff;
-        }
-
-        .step-subtitle {
-          margin: 0 0 20px 0;
-          font-size: 0.9rem;
-          color: #888;
-        }
-
-        .board-summary {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          padding: 16px;
-          background: #0a0a0a;
-          border: 1px solid #222;
-          border-radius: 10px;
-          margin-bottom: 20px;
-        }
-
-        .board-thumb {
-          width: 56px;
-          height: 56px;
-          border-radius: 8px;
-          background: #1a1a1a;
-          overflow: hidden;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .board-thumb img {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-        }
-
-        .board-icon {
-          width: 32px;
-          height: 32px;
-          color: #444;
-        }
-
-        .board-details {
-          flex: 1;
-        }
-
-        .board-name {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #fff;
-        }
-
-        .board-meta {
-          font-size: 0.8rem;
-          color: #666;
-          margin-top: 2px;
-        }
-
-        .docs-link {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 12px;
-          background: rgba(0, 136, 255, 0.1);
-          border: 1px solid rgba(0, 136, 255, 0.3);
-          border-radius: 6px;
-          color: #0088ff;
-          font-size: 0.8rem;
-          text-decoration: none;
-          transition: all 0.2s;
-        }
-
-        .docs-link:hover {
-          background: rgba(0, 136, 255, 0.2);
-        }
-
-        .docs-link svg {
-          width: 14px;
-          height: 14px;
-        }
-
-        .category-filter {
-          display: flex;
-          gap: 8px;
-          margin-bottom: 16px;
-          flex-wrap: wrap;
-        }
-
-        .category-btn {
-          padding: 6px 14px;
-          background: transparent;
-          border: 1px solid #333;
-          border-radius: 6px;
-          color: #888;
-          font-size: 0.8rem;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-
-        .category-btn:hover {
-          border-color: #555;
-          color: #fff;
-        }
-
-        .category-btn.active {
-          background: rgba(0, 255, 157, 0.1);
-          border-color: #00ff9d;
-          color: #00ff9d;
-        }
-
-        .example-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-          gap: 16px;
-        }
-
-        .example-card {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          padding: 20px;
-          background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
-          border: 2px solid #2a2a2a;
-          border-radius: 12px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          text-align: left;
-        }
-
-        .example-card:hover {
-          border-color: #00ff9d;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 20px rgba(0, 255, 157, 0.15);
-        }
-
-        .example-card.selected {
-          border-color: #00ff9d;
-          background: linear-gradient(
-            180deg,
-            rgba(0, 255, 157, 0.15) 0%,
-            rgba(0, 255, 157, 0.05) 100%
-          );
-          box-shadow: 0 0 20px rgba(0, 255, 157, 0.2);
-        }
-
-        .example-card.blank {
-          border-style: dashed;
-        }
-
-        .example-icon {
-          width: 36px;
-          height: 36px;
-          color: #00ff9d;
-        }
-
-        .blank-icon {
-          color: #666;
-        }
-
-        .example-header {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .example-name {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #e0e0e0;
-        }
-
-        .example-card.selected .example-name {
-          color: #fff;
-        }
-
-        .difficulty-badge {
-          font-size: 0.65rem;
-          font-weight: 600;
-          text-transform: uppercase;
-        }
-
-        .example-desc {
-          font-size: 0.8rem;
-          color: #666;
-          line-height: 1.4;
-        }
-
-        .example-libs,
-        .example-features {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          margin-top: 4px;
-        }
-
-        .lib-tag {
-          font-size: 0.65rem;
-          padding: 2px 8px;
-          background: rgba(0, 136, 255, 0.1);
-          color: #0088ff;
-          border-radius: 4px;
-        }
-
-        .feature-tag {
-          font-size: 0.65rem;
-          padding: 2px 8px;
-          background: rgba(255, 255, 255, 0.05);
-          color: #888;
-          border-radius: 4px;
-        }
-
-        .example-card.template {
-          border-color: #3b82f6;
-        }
-
-        .example-card.template:hover {
-          border-color: #60a5fa;
-          box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
-        }
-
-        .example-card.template.selected {
-          border-color: #60a5fa;
-          background: linear-gradient(
-            180deg,
-            rgba(59, 130, 246, 0.15) 0%,
-            rgba(59, 130, 246, 0.05) 100%
-          );
-          box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
-        }
-
-        .template-icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .template-emoji {
-          font-size: 1.5rem;
-        }
-
-        .template-badge {
-          font-size: 0.6rem;
-          padding: 2px 6px;
-          background: rgba(59, 130, 246, 0.2);
-          color: #60a5fa;
-          border-radius: 3px;
-          text-transform: uppercase;
-          font-weight: 600;
-        }
-
-        .no-examples {
-          text-align: center;
-          padding: 32px;
-          color: #666;
-        }
-
-        .no-examples .hint {
-          font-size: 0.85rem;
-          color: #555;
-          margin-top: 8px;
-        }
-
-        .example-card.loading {
-          align-items: center;
-          justify-content: center;
-          min-height: 120px;
-          border-style: dashed;
-          border-color: #333;
-        }
-
-        .loading-spinner {
-          width: 24px;
-          height: 24px;
-          border: 2px solid #333;
-          border-top-color: #00ff9d;
-          border-radius: 50%;
-          animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-          to {
-            transform: rotate(360deg);
-          }
-        }
-      `}</style>
+      {examples.length === 0 &&
+        frameworkTemplates.length === 0 &&
+        !templatesLoading && (
+          <div className="p-8 text-center text-ink-faint">
+            <p>No examples available for this board yet.</p>
+            <p className="mt-2 text-sm">
+              You can still create a blank project.
+            </p>
+          </div>
+        )}
     </div>
   );
 }
+
+const CARD =
+  "flex cursor-pointer flex-col gap-2 rounded-panel border p-5 text-left transition-colors";
+const CARD_IDLE = "border-line-strong bg-surface-2 hover:border-accent";
+const CARD_SELECTED = "border-accent bg-accent/10";
+const CARD_NAME = "font-mono text-base font-semibold text-ink";
+const CARD_DESC = "text-xs leading-snug text-ink-muted";

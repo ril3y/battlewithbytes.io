@@ -7,6 +7,17 @@
  */
 
 import React, { useState, useCallback } from "react";
+import { Download, Plus, Upload } from "lucide-react";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Field,
+  Input,
+  Panel,
+  Select,
+  Textarea,
+} from "@battlewithbytes/ui";
 import {
   CpuDefinition,
   MemoryRegionDefinition,
@@ -177,26 +188,55 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
     return "0x" + addr.toString(16).toUpperCase().padStart(8, "0");
   };
 
+  const archGroups = Object.entries(
+    architectures.reduce(
+      (groups: Record<string, typeof architectures>, arch) => {
+        if (!groups[arch.family]) groups[arch.family] = [];
+        groups[arch.family].push(arch);
+        return groups;
+      },
+      {},
+    ),
+  );
+
+  const setPermission = (
+    index: number,
+    region: MemoryRegionDefinition,
+    key: "read" | "write" | "execute",
+    value: boolean,
+  ) =>
+    updateRegion(index, {
+      ...region,
+      permissions: {
+        read: region.permissions?.read || false,
+        write: region.permissions?.write || false,
+        execute: region.permissions?.execute || false,
+        [key]: value,
+      },
+    });
+
   return (
-    <div className="flex flex-col h-full bg-gray-950 text-gray-200">
+    <div className="flex flex-col h-full bg-ground text-ink">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-gray-700">
-        <h2 className="text-sm font-bold text-[#00ff9d]">
-          CPU DEFINITION EDITOR
+      <div className="flex items-center justify-between p-3 border-b border-line">
+        <h2 className="font-mono text-sm font-semibold text-accent">
+          CPU definition editor
         </h2>
         <div className="flex gap-2">
-          <button
+          <Button
+            size="sm"
+            icon={<Download aria-hidden="true" />}
             onClick={handleExport}
-            className="px-3 py-1 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 transition-colors"
           >
             Export JSON
-          </button>
-          <button
+          </Button>
+          <Button
+            size="sm"
+            icon={<Upload aria-hidden="true" />}
             onClick={() => setShowImportDialog(true)}
-            className="px-3 py-1 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 transition-colors"
           >
             Import JSON
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -204,85 +244,63 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* Validation Error */}
         {validationError && (
-          <div className="p-3 bg-red-900/20 border border-red-500/50 rounded text-red-300 text-sm">
+          <div
+            role="alert"
+            className="p-3 bg-danger/10 border border-danger/50 rounded-control text-danger text-sm"
+          >
             {validationError}
           </div>
         )}
 
         {/* Basic Info */}
-        <div className="bg-gray-900 rounded p-3">
-          <h3 className="text-xs font-bold text-gray-400 mb-3">
-            BASIC INFORMATION
-          </h3>
+        <Panel title="Basic information" bodyClassName="p-3">
           <div className="space-y-2">
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">
-                CPU ID *
-              </label>
-              <input
+            <Field label="CPU ID *">
+              <Input
+                controlSize="sm"
                 type="text"
                 value={definition.id || ""}
                 onChange={(e) => updateField("id", e.target.value)}
-                className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                 placeholder="e.g., stm32f407vg"
               />
-            </div>
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Name *</label>
-              <input
+            </Field>
+            <Field label="Name *">
+              <Input
+                controlSize="sm"
                 type="text"
                 value={definition.name || ""}
                 onChange={(e) => updateField("name", e.target.value)}
-                className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                 placeholder="e.g., STM32F407VG"
               />
-            </div>
+            </Field>
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Family *
-                </label>
-                <input
+              <Field label="Family *">
+                <Input
+                  controlSize="sm"
                   type="text"
                   value={definition.family || ""}
                   onChange={(e) => updateField("family", e.target.value)}
-                  className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                   placeholder="e.g., ARM Cortex-M4"
                 />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Vendor
-                </label>
-                <input
+              </Field>
+              <Field label="Vendor">
+                <Input
+                  controlSize="sm"
                   type="text"
                   value={definition.vendor || ""}
                   onChange={(e) => updateField("vendor", e.target.value)}
-                  className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                   placeholder="e.g., STMicroelectronics"
                 />
-              </div>
+              </Field>
             </div>
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">
-                Architecture
-              </label>
-              <select
+            <Field label="Architecture">
+              <Select
+                controlSize="sm"
                 value={definition.architecture || ""}
                 onChange={(e) => updateField("architecture", e.target.value)}
-                className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
               >
                 <option value="">Select architecture...</option>
-                {Object.entries(
-                  architectures.reduce(
-                    (groups: Record<string, typeof architectures>, arch) => {
-                      if (!groups[arch.family]) groups[arch.family] = [];
-                      groups[arch.family].push(arch);
-                      return groups;
-                    },
-                    {},
-                  ),
-                ).map(([family, archs]) => (
+                {archGroups.map(([family, archs]) => (
                   <optgroup key={family} label={family}>
                     {archs.map((arch) => (
                       <option key={arch.id} value={arch.name}>
@@ -291,14 +309,12 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                     ))}
                   </optgroup>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Flash Size (bytes)
-                </label>
-                <input
+              <Field label="Flash size" aside="bytes">
+                <Input
+                  controlSize="sm"
                   type="number"
                   value={definition.flashSize || ""}
                   onChange={(e) =>
@@ -307,15 +323,12 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                       parseInt(e.target.value) || undefined,
                     )
                   }
-                  className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                   placeholder="e.g., 1048576"
                 />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  RAM Size (bytes)
-                </label>
-                <input
+              </Field>
+              <Field label="RAM size" aside="bytes">
+                <Input
+                  controlSize="sm"
                   type="number"
                   value={definition.ramSize || ""}
                   onChange={(e) =>
@@ -324,86 +337,82 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                       parseInt(e.target.value) || undefined,
                     )
                   }
-                  className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                   placeholder="e.g., 196608"
                 />
-              </div>
+              </Field>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  CPU URL
-                </label>
-                <input
+              <Field label="CPU URL">
+                <Input
+                  controlSize="sm"
                   type="url"
                   value={definition.url || ""}
                   onChange={(e) => updateField("url", e.target.value)}
-                  className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                   placeholder="https://..."
                 />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Datasheet URL
-                </label>
-                <input
+              </Field>
+              <Field label="Datasheet URL">
+                <Input
+                  controlSize="sm"
                   type="url"
                   value={definition.datasheet || ""}
                   onChange={(e) => updateField("datasheet", e.target.value)}
-                  className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                   placeholder="https://..."
                 />
-              </div>
+              </Field>
             </div>
           </div>
-        </div>
+        </Panel>
 
         {/* Memory Regions */}
-        <div className="bg-gray-900 rounded p-3">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold text-gray-400">
-              MEMORY REGIONS *
-            </h3>
-            <button
+        <Panel
+          title="Memory regions *"
+          bodyClassName="p-3"
+          actions={
+            <Button
+              size="xs"
+              variant="outline"
+              icon={<Plus aria-hidden="true" />}
               onClick={addRegion}
-              className="px-3 py-1 text-xs rounded border bg-[#00ff9d]/10 border-[#00ff9d] text-[#00ff9d] hover:bg-[#00ff9d]/20 transition-colors"
             >
-              + Add Region
-            </button>
-          </div>
-
+              Add region
+            </Button>
+          }
+        >
           <div className="space-y-2">
             {definition.memoryRegions?.map((region, index) => (
-              <div key={index} className="bg-gray-800 rounded p-2">
+              <div
+                key={index}
+                className="bg-surface-2 rounded-control border border-line p-2"
+              >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-gray-300">
+                  <span className="text-xs font-mono text-ink">
                     {region.name}
                   </span>
                   <div className="flex gap-1">
-                    <button
+                    <Button
+                      size="xs"
                       onClick={() =>
                         setEditingRegion(editingRegion === index ? null : index)
                       }
-                      className="px-2 py-1 text-xs rounded border border-gray-700 text-gray-400 hover:bg-gray-700 transition-colors"
                     >
                       {editingRegion === index ? "Done" : "Edit"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="danger"
                       onClick={() => deleteRegion(index)}
-                      className="px-2 py-1 text-xs rounded border border-red-700 text-red-400 hover:bg-red-900/20 transition-colors"
                     >
                       Delete
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {editingRegion === index && (
-                  <div className="mt-2 space-y-2 border-t border-gray-700 pt-2">
-                    <div>
-                      <label className="block text-xs text-gray-500 mb-1">
-                        Name
-                      </label>
-                      <input
+                  <div className="mt-2 space-y-2 border-t border-line pt-2">
+                    <Field label="Name">
+                      <Input
+                        controlSize="sm"
                         type="text"
                         value={region.name}
                         onChange={(e) =>
@@ -412,14 +421,11 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                             name: e.target.value,
                           })
                         }
-                        className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-xs text-gray-500 mb-1">
-                        Type
-                      </label>
-                      <select
+                    </Field>
+                    <Field label="Type">
+                      <Select
+                        controlSize="sm"
                         value={region.type}
                         onChange={(e) =>
                           updateRegion(index, {
@@ -428,7 +434,6 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                               .value as MemoryRegionDefinition["type"],
                           })
                         }
-                        className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                       >
                         <option value="flash">Flash (Orange)</option>
                         <option value="ram">RAM (Green)</option>
@@ -443,14 +448,12 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                         <option value="system">System (Red)</option>
                         <option value="reserved">Reserved (Gray)</option>
                         <option value="rom">ROM</option>
-                      </select>
-                    </div>
+                      </Select>
+                    </Field>
                     <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-xs text-gray-500 mb-1">
-                          Start Address
-                        </label>
-                        <input
+                      <Field label="Start address">
+                        <Input
+                          controlSize="sm"
                           type="text"
                           value={formatAddress(region.start)}
                           onChange={(e) => {
@@ -463,14 +466,11 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                               size,
                             });
                           }}
-                          className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded text-gray-300 font-mono focus:outline-none focus:border-[#0088ff]"
                         />
-                      </div>
-                      <div>
-                        <label className="block text-xs text-gray-500 mb-1">
-                          Size (bytes)
-                        </label>
-                        <input
+                      </Field>
+                      <Field label="Size" aside="bytes">
+                        <Input
+                          controlSize="sm"
                           type="number"
                           value={region.size}
                           onChange={(e) => {
@@ -478,76 +478,58 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                             const end = region.start + size - 1;
                             updateRegion(index, { ...region, size, end });
                           }}
-                          className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
+                        />
+                      </Field>
+                    </div>
+                    <div>
+                      <div className="text-xs font-medium text-ink-muted mb-1.5">
+                        Permissions
+                      </div>
+                      <div className="flex gap-3">
+                        <Checkbox
+                          label="Read"
+                          className="text-xs"
+                          checked={region.permissions?.read || false}
+                          onChange={(e) =>
+                            setPermission(
+                              index,
+                              region,
+                              "read",
+                              e.target.checked,
+                            )
+                          }
+                        />
+                        <Checkbox
+                          label="Write"
+                          className="text-xs"
+                          checked={region.permissions?.write || false}
+                          onChange={(e) =>
+                            setPermission(
+                              index,
+                              region,
+                              "write",
+                              e.target.checked,
+                            )
+                          }
+                        />
+                        <Checkbox
+                          label="Execute"
+                          className="text-xs"
+                          checked={region.permissions?.execute || false}
+                          onChange={(e) =>
+                            setPermission(
+                              index,
+                              region,
+                              "execute",
+                              e.target.checked,
+                            )
+                          }
                         />
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-xs text-gray-500 mb-2">
-                        Permissions
-                      </label>
-                      <div className="flex gap-3">
-                        <label className="flex items-center text-xs">
-                          <input
-                            type="checkbox"
-                            checked={region.permissions?.read || false}
-                            onChange={(e) =>
-                              updateRegion(index, {
-                                ...region,
-                                permissions: {
-                                  read: e.target.checked,
-                                  write: region.permissions?.write || false,
-                                  execute: region.permissions?.execute || false,
-                                },
-                              })
-                            }
-                            className="mr-1"
-                          />
-                          Read
-                        </label>
-                        <label className="flex items-center text-xs">
-                          <input
-                            type="checkbox"
-                            checked={region.permissions?.write || false}
-                            onChange={(e) =>
-                              updateRegion(index, {
-                                ...region,
-                                permissions: {
-                                  read: region.permissions?.read || false,
-                                  write: e.target.checked,
-                                  execute: region.permissions?.execute || false,
-                                },
-                              })
-                            }
-                            className="mr-1"
-                          />
-                          Write
-                        </label>
-                        <label className="flex items-center text-xs">
-                          <input
-                            type="checkbox"
-                            checked={region.permissions?.execute || false}
-                            onChange={(e) =>
-                              updateRegion(index, {
-                                ...region,
-                                permissions: {
-                                  read: region.permissions?.read || false,
-                                  write: region.permissions?.write || false,
-                                  execute: e.target.checked,
-                                },
-                              })
-                            }
-                            className="mr-1"
-                          />
-                          Execute
-                        </label>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs text-gray-500 mb-1">
-                        Description (optional)
-                      </label>
-                      <textarea
+                    <Field label="Description" aside="optional">
+                      <Textarea
+                        controlSize="sm"
                         value={region.description || ""}
                         onChange={(e) =>
                           updateRegion(index, {
@@ -555,15 +537,14 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
                             description: e.target.value,
                           })
                         }
-                        className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
                         rows={2}
                       />
-                    </div>
+                    </Field>
                   </div>
                 )}
 
                 {editingRegion !== index && (
-                  <div className="text-xs font-mono text-gray-500 space-y-1">
+                  <div className="text-xs font-mono text-ink-faint space-y-1">
                     <div>Type: {region.type}</div>
                     <div>
                       Range: {formatAddress(region.start)} -{" "}
@@ -582,81 +563,74 @@ export const CpuDefinitionEditor: React.FC<CpuDefinitionEditorProps> = ({
 
             {(!definition.memoryRegions ||
               definition.memoryRegions.length === 0) && (
-              <div className="text-xs text-gray-500 text-center py-4">
-                No memory regions defined. Click &ldquo;Add Region&rdquo; to
+              <div className="text-xs text-ink-faint text-center py-4">
+                No memory regions defined. Click &ldquo;Add region&rdquo; to
                 start.
               </div>
             )}
           </div>
-        </div>
+        </Panel>
 
         {/* Notes */}
-        <div className="bg-gray-900 rounded p-3">
-          <h3 className="text-xs font-bold text-gray-400 mb-2">NOTES</h3>
-          <textarea
+        <Panel title="Notes" bodyClassName="p-3">
+          <Textarea
+            aria-label="Notes"
+            controlSize="sm"
             value={definition.notes || ""}
             onChange={(e) => updateField("notes", e.target.value)}
-            className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 focus:outline-none focus:border-[#0088ff]"
             rows={3}
             placeholder="Additional notes about this CPU..."
           />
-        </div>
+        </Panel>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between p-3 border-t border-gray-700">
-        <div className="text-xs text-gray-500">* Required fields</div>
+      <div className="flex items-center justify-between p-3 border-t border-line">
+        <div className="text-xs text-ink-faint">* Required fields</div>
         <div className="flex gap-2">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            className="px-4 py-2 text-xs rounded border bg-[#00ff9d]/10 border-[#00ff9d] text-[#00ff9d] hover:bg-[#00ff9d]/20 transition-colors"
-          >
-            Save Definition
-          </button>
+          <Button onClick={onCancel}>Cancel</Button>
+          <Button variant="primary" onClick={handleSave}>
+            Save definition
+          </Button>
         </div>
       </div>
 
       {/* Import Dialog */}
-      {showImportDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-gray-900 border border-gray-700 rounded-lg p-4 w-[600px] max-w-[90vw]">
-            <h3 className="text-sm font-bold text-[#00ff9d] mb-3">
-              IMPORT CPU DEFINITION
-            </h3>
-            <textarea
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-700 rounded text-gray-300 font-mono focus:outline-none focus:border-[#0088ff]"
-              rows={15}
-              placeholder="Paste JSON here..."
-            />
-            <div className="flex gap-2 mt-3">
-              <button
-                onClick={() => {
-                  setShowImportDialog(false);
-                  setImportText("");
-                  setValidationError(null);
-                }}
-                className="px-4 py-2 text-xs rounded border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleImport}
-                className="px-4 py-2 text-xs rounded border bg-[#00ff9d]/10 border-[#00ff9d] text-[#00ff9d] hover:bg-[#00ff9d]/20 transition-colors"
-              >
-                Import
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Dialog
+        open={showImportDialog}
+        onClose={() => {
+          setShowImportDialog(false);
+          setImportText("");
+          setValidationError(null);
+        }}
+        title="Import CPU definition"
+        size="lg"
+        footer={
+          <>
+            <Button
+              onClick={() => {
+                setShowImportDialog(false);
+                setImportText("");
+                setValidationError(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleImport}>
+              Import
+            </Button>
+          </>
+        }
+      >
+        <Textarea
+          aria-label="CPU definition JSON"
+          controlSize="sm"
+          value={importText}
+          onChange={(e) => setImportText(e.target.value)}
+          rows={15}
+          placeholder="Paste JSON here..."
+        />
+      </Dialog>
     </div>
   );
 };

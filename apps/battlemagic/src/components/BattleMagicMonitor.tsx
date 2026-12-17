@@ -11,8 +11,14 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import "@/app/battlemagic.css";
-import Image from "next/image";
-import Link from "next/link";
+import { AlertTriangle, Info, X } from "lucide-react";
+import {
+  AppHeader,
+  Button,
+  Dialog,
+  IconButton,
+  useLeaveGuard,
+} from "@battlewithbytes/ui";
 import { withBasePath } from "@battlewithbytes/utils";
 import { GdbClient, GdbClientCallbacks } from "../lib/gdb/GdbClient";
 import { ConnectionState, StopReply } from "../lib/gdb/types";
@@ -65,7 +71,7 @@ import { useGdbOrchestrator } from "./BattleMagicMonitor/hooks/useGdbOrchestrato
 function ResizableDivider({ onMouseDown }: { onMouseDown: () => void }) {
   return (
     <div
-      className="w-1 h-full bg-gray-700 hover:bg-green-500 cursor-col-resize transition-colors flex-shrink-0"
+      className="w-1 h-full bg-line-strong hover:bg-accent cursor-col-resize transition-colors flex-shrink-0"
       onMouseDown={onMouseDown}
       role="separator"
       aria-orientation="vertical"
@@ -318,10 +324,8 @@ export default function BattleMagicMonitor() {
 
   // GDB and UART handlers are now managed by useGdbOrchestrator
 
-
   // Debug panel handlers - Define these first before they're used in other handlers
   // Debug handlers managed by orchestrator
-
 
   const handleReadMemory = useCallback(
     async (address: number, length: number): Promise<Uint8Array | null> => {
@@ -360,7 +364,6 @@ export default function BattleMagicMonitor() {
   // Target control handlers
   // Target control handlers managed by orchestrator
 
-
   // Note: Version check and port management now handled by menu/toolbar
 
   // Breakpoint management - unified handler for both DisassemblyView and BreakpointsManager
@@ -376,9 +379,7 @@ export default function BattleMagicMonitor() {
         gdb.addGdbOutput(
           "[Warning] Target is running - halt it first before setting debug.breakpoints",
         );
-        gdb.addGdbOutput(
-          "[Tip] Click the Pause (⏸) button to halt the target",
-        );
+        gdb.addGdbOutput("[Tip] Click the Pause (⏸) button to halt the target");
         return;
       }
 
@@ -765,13 +766,14 @@ export default function BattleMagicMonitor() {
     gdb.gdbState === ConnectionState.ATTACHED;
   const targetAttached = gdb.gdbState === ConnectionState.ATTACHED;
 
+  // Leaving the page drops the probe and UART connections, so ask first.
+  useLeaveGuard(gdbConnected || uart.uartConnected);
+
   // Don't render until projectManager is initialized
   if (!project.projectManager) {
     return (
-      <div className="flex items-center justify-center h-screen w-screen bg-gray-950">
-        <div className="text-gray-400 font-mono">
-          Initializing project manager...
-        </div>
+      <div className="flex h-dvh w-screen items-center justify-center bg-ground font-mono text-sm text-ink-muted">
+        Initializing project manager…
       </div>
     );
   }
@@ -779,47 +781,29 @@ export default function BattleMagicMonitor() {
   return (
     <ProjectProvider projectManager={project.projectManager}>
       <XrefProvider>
-        <div className="battlemagic-container flex flex-col h-screen bg-gray-950 text-white overflow-hidden">
-          {/* Header - Compact with logo and project menu */}
-          <div className="bg-gray-900 border-b border-gray-700 px-4 py-2 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <Image
-                src={withBasePath("/battlemagiclogo.png")}
-                alt="BattleMagic Logo"
-                width={60}
-                height={60}
-                className="rounded"
+        <div className="battlemagic-container flex h-dvh w-screen flex-col overflow-hidden bg-ground text-ink">
+          <AppHeader
+            name={
+              <>
+                <span className="text-accent">Battle</span>Magic
+              </>
+            }
+            tagline="Black Magic Probe debugger"
+            logoSrc={withBasePath("/battlemagiclogo.png")}
+          >
+            {isClient && (
+              <ProjectMenu
+                projectName={project.projectName}
+                hasUnsavedChanges={project.hasUnsavedChanges}
+                autoSaveEnabled={project.autoSaveEnabled}
+                onNew={project.handleNewProject}
+                onSave={project.handleSaveProject}
+                onLoad={project.handleLoadProject}
+                onAutoSaveToggle={project.handleSetAutoSave}
+                onEditMetadata={project.handleUpdateMetadata}
               />
-              <div>
-                <h1 className="text-2xl font-bold font-mono leading-tight">
-                  <span className="text-green-400">Battle</span>Magic
-                </h1>
-                <p className="text-xs text-gray-400">
-                  Black Magic Probe Debugger
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              {isClient && (
-                <ProjectMenu
-                  projectName={project.projectName}
-                  hasUnsavedChanges={project.hasUnsavedChanges}
-                  autoSaveEnabled={project.autoSaveEnabled}
-                  onNew={project.handleNewProject}
-                  onSave={project.handleSaveProject}
-                  onLoad={project.handleLoadProject}
-                  onAutoSaveToggle={project.handleSetAutoSave}
-                  onEditMetadata={project.handleUpdateMetadata}
-                />
-              )}
-              <Link
-                href="https://battlewithbytes.io"
-                className="text-gray-300 hover:text-green-400 transition-colors font-mono text-xs flex items-center gap-1"
-              >
-                <span>← BattleWithBytes</span>
-              </Link>
-            </div>
-          </div>
+            )}
+          </AppHeader>
 
           {/* Menu Bar - IDA Pro style with integrated connection controls */}
           {isClient && (
@@ -896,7 +880,9 @@ export default function BattleMagicMonitor() {
                           registers={debug.registers}
                           stackFrames={debug.stackFrames}
                           programCounter={debug.programCounter}
-                          onRefreshRegisters={orchestrator.handleRefreshRegisters}
+                          onRefreshRegisters={
+                            orchestrator.handleRefreshRegisters
+                          }
                           onRefreshStack={orchestrator.handleRefreshStack}
                           onReadMemory={handleReadMemory}
                           onOutput={gdb.addGdbOutput}
@@ -1048,20 +1034,20 @@ export default function BattleMagicMonitor() {
                     <>
                       <ResizableDivider onMouseDown={handleMouseDown} />
                       <div
-                        className="h-full overflow-hidden flex flex-col bg-black"
+                        className="h-full overflow-hidden flex flex-col bg-ground"
                         style={{ width: `${panels.consoleWidth}%` }}
                       >
-                        <div className="bg-gray-900 border-b border-gray-700 px-3 py-1.5 flex items-center justify-between">
-                          <h3 className="text-xs font-mono text-green-400 font-bold">
-                            CONSOLE
+                        <div className="flex items-center justify-between border-b border-line bg-surface px-3 py-1">
+                          <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                            Console
                           </h3>
-                          <button
+                          <IconButton
+                            size="xs"
+                            label="Close console"
                             onClick={() => panels.togglePanel("console")}
-                            className="text-xs px-2 py-0.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded"
-                            title="Close console"
                           >
-                            ✕
-                          </button>
+                            <X aria-hidden="true" />
+                          </IconButton>
                         </div>
                         <div className="flex-1 overflow-hidden">
                           <GdbPanel
@@ -1151,61 +1137,71 @@ export default function BattleMagicMonitor() {
               </>
             ) : (
               <div className="flex items-center justify-center h-full w-full">
-                <div className="text-gray-400 font-mono">Initializing...</div>
+                <div className="font-mono text-ink-muted">Initializing...</div>
               </div>
             )}
           </div>
 
           {/* Auto-Analysis Prompt Dialog */}
           {analysis.showAnalysisPrompt && analysis.detectedArchInfo && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[70]">
-              <div className="bg-gray-900 border-2 border-green-500 rounded-lg p-6 max-w-lg shadow-2xl">
-                <h2 className="text-xl font-bold text-green-400 mb-4 font-mono">
-                  {analysis.existingAnalysisDetected
-                    ? "Analysis Found"
-                    : "Firmware Analysis Available"}
-                </h2>
-                <div className="space-y-3 mb-4 font-mono text-sm">
+            <Dialog
+              open
+              size="sm"
+              title={
+                analysis.existingAnalysisDetected
+                  ? "Analysis found"
+                  : "Firmware analysis available"
+              }
+              onClose={() => {
+                analysis.setShowAnalysisPrompt(false);
+                gdb.addGdbOutput(
+                  analysis.existingAnalysisDetected
+                    ? "[Analysis prompt dismissed]"
+                    : "[Analysis prompt dismissed - you can manually analyze later via Tools → Firmware Dump]",
+                );
+              }}
+            >
+              <div>
+                <dl className="mb-4 space-y-2 font-mono text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Architecture:</span>
-                    <span className="text-green-400">
+                    <dt className="text-ink-muted">Architecture</dt>
+                    <dd className="text-accent">
                       {analysis.detectedArchInfo.architecture}
-                    </span>
+                    </dd>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Manufacturer:</span>
-                    <span className="text-white">
+                    <dt className="text-ink-muted">Manufacturer</dt>
+                    <dd className="text-ink">
                       {analysis.detectedArchInfo.manufacturer}
-                    </span>
+                    </dd>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Chip:</span>
-                    <span className="text-white">
+                    <dt className="text-ink-muted">Chip</dt>
+                    <dd className="text-ink">
                       {analysis.detectedArchInfo.chip_name}
-                    </span>
+                    </dd>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Confidence:</span>
-                    <span className="text-green-400">
+                    <dt className="text-ink-muted">Confidence</dt>
+                    <dd className="text-accent">
                       {(analysis.detectedArchInfo.confidence * 100).toFixed(1)}%
-                    </span>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 {analysis.existingAnalysisDetected ? (
                   <>
-                    <div className="bg-blue-900/30 border border-blue-600 rounded p-3 mb-4">
-                      <p className="text-blue-400 text-sm font-mono">
-                        ℹ️ Previous analysis found in database
-                      </p>
+                    <div className="mb-4 flex items-center gap-2 rounded-control border border-info/40 bg-info/10 p-3 font-mono text-sm text-info">
+                      <Info aria-hidden="true" className="size-4 shrink-0" />
+                      Previous analysis found in database
                     </div>
-                    <p className="text-gray-300 mb-6 text-sm">
+                    <p className="mb-6 text-sm text-ink-muted">
                       You can load the existing analysis (fast) or re-analyze
                       the firmware (will reset chip to capture at interrupt
                       vector).
                     </p>
                     <div className="flex flex-col gap-3">
-                      <button
+                      <Button
                         onClick={async () => {
                           analysis.setShowAnalysisPrompt(false);
                           if (
@@ -1349,11 +1345,12 @@ export default function BattleMagicMonitor() {
                             }
                           }
                         }}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded font-mono transition-colors"
+                        variant="primary"
+                        block
                       >
-                        Load Previous Analysis (Fast)
-                      </button>
-                      <button
+                        Load previous analysis (fast)
+                      </Button>
+                      <Button
                         onClick={() => {
                           analysis.setShowAnalysisPrompt(false);
                           analysis.setShouldAutoStartAnalysis(true);
@@ -1364,36 +1361,39 @@ export default function BattleMagicMonitor() {
                             "[Re-analyzing] Starting firmware dump & analysis...",
                           );
                         }}
-                        className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-4 rounded font-mono transition-colors"
+                        variant="secondary"
+                        block
                       >
-                        Re-analyze Firmware (Will Reset Chip)
-                      </button>
-                      <button
+                        Re-analyze firmware (will reset chip)
+                      </Button>
+                      <Button
                         onClick={() => {
                           analysis.setShowAnalysisPrompt(false);
                           gdb.addGdbOutput("[Analysis prompt dismissed]");
                         }}
-                        className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded font-mono transition-colors"
+                        variant="ghost"
+                        block
                       >
-                        Not Now
-                      </button>
+                        Not now
+                      </Button>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="bg-amber-900/30 border border-amber-600 rounded p-3 mb-4">
-                      <p className="text-amber-400 text-sm font-mono">
-                        ⚠️ Will reset chip to capture firmware at interrupt
-                        vector
-                      </p>
+                    <div className="mb-4 flex items-center gap-2 rounded-control border border-warn/40 bg-warn/10 p-3 font-mono text-sm text-warn">
+                      <AlertTriangle
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                      />
+                      Will reset chip to capture firmware at interrupt vector
                     </div>
-                    <p className="text-gray-300 mb-6 text-sm">
+                    <p className="mb-6 text-sm text-ink-muted">
                       This chip is supported for firmware analysis. The chip
                       will be reset to capture the firmware starting at the
                       interrupt vector table.
                     </p>
                     <div className="flex gap-3">
-                      <button
+                      <Button
                         onClick={() => {
                           analysis.setShowAnalysisPrompt(false);
                           analysis.setShouldAutoStartAnalysis(true);
@@ -1404,40 +1404,39 @@ export default function BattleMagicMonitor() {
                             "[Firmware Dump] Starting dump & analysis...",
                           );
                         }}
-                        className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded font-mono transition-colors"
+                        variant="primary"
+                        className="flex-1"
                       >
-                        Dump & Analyze
-                      </button>
-                      <button
+                        Dump & analyze
+                      </Button>
+                      <Button
                         onClick={() => {
                           analysis.setShowAnalysisPrompt(false);
                           gdb.addGdbOutput(
                             "[Analysis prompt dismissed - you can manually analyze later via Tools → Firmware Dump]",
                           );
                         }}
-                        className="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded font-mono transition-colors"
+                        className="flex-1"
                       >
-                        Not Now
-                      </button>
+                        Not now
+                      </Button>
                     </div>
                   </>
                 )}
               </div>
-            </div>
+            </Dialog>
           )}
 
-          {/* Status Bar - IDA Pro style */}
-          {isClient && (
-            <StatusBar
-              gdbState={gdb.gdbState}
-              uartConnected={uart.uartConnected}
-              bmpVersion={gdb.bmpVersion}
-              currentTarget={gdb.currentTarget}
-              programCounter={debug.programCounter}
-              executionState={debug.executionState}
-              lastUpdate={project.lastUpdate}
-            />
-          )}
+          {/* Status bar: link state, target, version */}
+          <StatusBar
+            gdbState={gdb.gdbState}
+            uartConnected={uart.uartConnected}
+            bmpVersion={gdb.bmpVersion}
+            currentTarget={gdb.currentTarget}
+            programCounter={debug.programCounter}
+            executionState={debug.executionState}
+            lastUpdate={project.lastUpdate}
+          />
 
           {/* Loading from database progress modal */}
           <AnalysisProgressModal

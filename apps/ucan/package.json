@@ -10,7 +10,9 @@
     "test": "jest"
   },
   "dependencies": {
+    "@battlewithbytes/ui": "workspace:^",
     "@battlewithbytes/utils": "workspace:^",
+    "lucide-react": "^0.553.0",
     "nanoid": "^5.1.5",
     "next": "15.3.0",
     "react": "^19.0.0",
@@ -18,7 +20,6 @@
   },
   "devDependencies": {
     "@battlewithbytes/eslint-config": "workspace:*",
-    "@battlewithbytes/tailwind-config": "workspace:^",
     "@battlewithbytes/tsconfig": "workspace:^",
     "@tailwindcss/postcss": "^4.1.3",
     "@testing-library/jest-dom": "^6.9.1",

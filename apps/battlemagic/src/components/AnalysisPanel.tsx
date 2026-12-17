@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useCallback, useEffect } from "react";
+import { Button, Checkbox, Field, Input, Select } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 import { WasmDisassembler } from "../lib/disasm/WasmDisassembler";
 import {
@@ -24,6 +25,9 @@ import {
   Shield,
   AlertTriangle,
   Settings,
+  ChevronDown,
+  ChevronRight,
+  Info,
 } from "lucide-react";
 import {
   loadWasmAnalyzer,
@@ -588,94 +592,96 @@ export default function AnalysisPanel({
   }, [onOutput, clearAnalysis]);
 
   return (
-    <div className="h-full flex flex-col bg-gray-950 text-white">
+    <div className="h-full flex flex-col bg-ground text-ink">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-gray-700">
-        <h2 className="text-sm font-bold text-green-400">BINARY ANALYSIS</h2>
+      <div className="flex items-center justify-between p-3 border-b border-line">
+        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          Binary analysis
+        </h2>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             onClick={handleAnalyzeBinary}
             disabled={!isConnected || analysisState.analyzing}
-            className="px-3 py-1 text-xs bg-green-600 hover:bg-green-500 disabled:bg-gray-600 disabled:cursor-not-allowed rounded transition-colors font-mono"
+            loading={analysisState.analyzing}
           >
-            {analysisState.analyzing ? "Analyzing..." : "Analyze Binary"}
-          </button>
-          <button
+            {analysisState.analyzing ? "Analyzing..." : "Analyze binary"}
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
             onClick={handleClearAnalysis}
             disabled={!analysisState.results}
-            className="px-3 py-1 text-xs bg-red-600 hover:bg-red-500 disabled:bg-gray-600 disabled:cursor-not-allowed rounded transition-colors font-mono"
           >
             Clear
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-auto p-4">
         {!isConnected ? (
-          <div className="text-center text-gray-400 text-sm mt-8">
+          <div className="text-center text-ink-muted text-sm mt-8">
             Connect to target to analyze binary
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Memory Detection Controls */}
-            <div className="p-3 bg-gray-900 border border-gray-700 rounded">
+            {/* Memory detection controls */}
+            <div className="p-3 bg-surface border border-line rounded-control">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-cyan-400" />
-                  <span className="text-xs font-bold text-cyan-400">
+                  <Cpu className="w-4 h-4 text-info" />
+                  <span className="text-xs font-bold text-info">
                     Target Configuration
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={handleAutoDetect}
-                  disabled={detecting || analysisState.analyzing}
-                  className="px-3 py-1 text-xs bg-cyan-600 hover:bg-cyan-500 disabled:bg-gray-600 disabled:cursor-not-allowed rounded transition-colors font-mono"
+                  disabled={analysisState.analyzing}
+                  loading={detecting}
                 >
-                  {detecting ? (
-                    <span className="flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      Detecting...
-                    </span>
-                  ) : (
-                    "Auto-Detect"
-                  )}
-                </button>
+                  {detecting ? "Detecting..." : "Auto-detect"}
+                </Button>
               </div>
 
               {/* Detection Results */}
               {detectionResult && (
                 <div className="space-y-2 mb-3">
-                  <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                    <span className="text-xs text-gray-400">MCU:</span>
-                    <span className="text-xs text-cyan-400 font-mono">
+                  <div className="flex items-center justify-between py-1 border-b border-line">
+                    <span className="text-xs text-ink-muted">MCU:</span>
+                    <span className="text-xs text-info font-mono">
                       {detectionResult.mcu.name} ({detectionResult.mcu.family})
                     </span>
                   </div>
-                  <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                    <span className="text-xs text-gray-400">Flash Base:</span>
-                    <span className="text-xs text-cyan-400 font-mono">
+                  <div className="flex items-center justify-between py-1 border-b border-line">
+                    <span className="text-xs text-ink-muted">Flash Base:</span>
+                    <span className="text-xs text-info font-mono">
                       0x
                       {detectionResult.recommendedFlashBase
                         .toString(16)
                         .toUpperCase()}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                    <span className="text-xs text-gray-400">Architecture:</span>
-                    <span className="text-xs text-cyan-400 font-mono">
+                  <div className="flex items-center justify-between py-1 border-b border-line">
+                    <span className="text-xs text-ink-muted">
+                      Architecture:
+                    </span>
+                    <span className="text-xs text-info font-mono">
                       {detectionResult.mcu.architecture}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1">
-                    <span className="text-xs text-gray-400">Protection:</span>
+                    <span className="text-xs text-ink-muted">Protection:</span>
                     <span
                       className={`text-xs font-mono flex items-center gap-1 ${
                         detectionResult.protection.status === "None"
-                          ? "text-green-400"
+                          ? "text-accent"
                           : detectionResult.protection.status === "Unknown"
-                            ? "text-yellow-400"
-                            : "text-red-400"
+                            ? "text-warn"
+                            : "text-danger"
                       }`}
                     >
                       {detectionResult.protection.status === "None" ? (
@@ -693,22 +699,22 @@ export default function AnalysisPanel({
 
               {/* Protection Warning */}
               {detectionResult && !detectionResult.protection.canRead && (
-                <div className="p-2 bg-red-900/20 border border-red-700 rounded mb-3">
+                <div className="p-2 bg-danger/10 border border-danger/50 rounded-control mb-3">
                   <div className="flex items-start gap-2">
-                    <Shield className="w-3 h-3 text-red-400 flex-shrink-0 mt-0.5" />
+                    <Shield className="w-3 h-3 text-danger flex-shrink-0 mt-0.5" />
                     <div className="flex-1">
-                      <div className="text-xs font-bold text-red-400 mb-1">
+                      <div className="text-xs font-bold text-danger mb-1">
                         Read Protection Enabled
                       </div>
-                      <div className="text-xs text-red-300">
+                      <div className="text-xs text-danger">
                         {detectionResult.protection.details}
                       </div>
                       {detectionResult.protection.unlockInstructions && (
                         <details className="mt-2">
-                          <summary className="text-xs text-yellow-400 cursor-pointer">
+                          <summary className="text-xs text-warn cursor-pointer">
                             How to unlock
                           </summary>
-                          <div className="mt-1 text-xs text-gray-300 whitespace-pre-line">
+                          <div className="mt-1 text-xs text-ink whitespace-pre-line">
                             {detectionResult.protection.unlockInstructions.join(
                               "\n",
                             )}
@@ -721,25 +727,31 @@ export default function AnalysisPanel({
               )}
 
               {/* Manual Configuration Toggle */}
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
+                block
+                className="!justify-between"
+                aria-expanded={showManualConfig}
                 onClick={() => setShowManualConfig(!showManualConfig)}
-                className="w-full px-2 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded transition-colors font-mono flex items-center justify-between"
               >
                 <span className="flex items-center gap-1">
-                  <Settings className="w-3 h-3" />
-                  Manual Configuration
+                  <Settings aria-hidden="true" />
+                  Manual configuration
                 </span>
-                <span>{showManualConfig ? "▼" : "▶"}</span>
-              </button>
+                {showManualConfig ? (
+                  <ChevronDown aria-hidden="true" />
+                ) : (
+                  <ChevronRight aria-hidden="true" />
+                )}
+              </Button>
 
               {/* Manual Configuration Panel */}
               {showManualConfig && (
-                <div className="mt-2 p-2 bg-gray-800 rounded space-y-2">
-                  <div>
-                    <label className="text-xs text-gray-400 block mb-1">
-                      Flash Base Address:
-                    </label>
-                    <input
+                <div className="mt-2 p-2 bg-surface-2 rounded-control space-y-2">
+                  <Field label="Flash base address">
+                    <Input
+                      controlSize="sm"
                       type="text"
                       value={`0x${manualConfig.flashBase.toString(16).toUpperCase()}`}
                       onChange={(e) => {
@@ -749,14 +761,11 @@ export default function AnalysisPanel({
                           setManualConfig({ ...manualConfig, flashBase: num });
                         }
                       }}
-                      className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded font-mono text-cyan-400"
                     />
-                  </div>
-                  <div>
-                    <label className="text-xs text-gray-400 block mb-1">
-                      Read Size:
-                    </label>
-                    <select
+                  </Field>
+                  <Field label="Read size">
+                    <Select
+                      controlSize="sm"
                       value={manualConfig.readSize}
                       onChange={(e) =>
                         setManualConfig({
@@ -764,20 +773,17 @@ export default function AnalysisPanel({
                           readSize: parseInt(e.target.value),
                         })
                       }
-                      className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded font-mono text-cyan-400"
                     >
                       <option value={0x4000}>16 KB</option>
                       <option value={0x8000}>32 KB</option>
                       <option value={0x10000}>64 KB</option>
                       <option value={0x20000}>128 KB</option>
                       <option value={0x40000}>256 KB</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs text-gray-400 block mb-1">
-                      Architecture:
-                    </label>
-                    <select
+                    </Select>
+                  </Field>
+                  <Field label="Architecture">
+                    <Select
+                      controlSize="sm"
                       value={manualConfig.architecture}
                       onChange={(e) =>
                         setManualConfig({
@@ -785,50 +791,40 @@ export default function AnalysisPanel({
                           architecture: e.target.value as Architecture,
                         })
                       }
-                      className="w-full px-2 py-1 text-xs bg-gray-900 border border-gray-700 rounded font-mono text-cyan-400"
                     >
                       <option value="ARM Thumb">ARM Thumb</option>
                       <option value="ARM">ARM</option>
                       <option value="RISC-V">RISC-V</option>
-                    </select>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="force-manual"
-                      checked={manualConfig.force}
-                      onChange={(e) =>
-                        setManualConfig({
-                          ...manualConfig,
-                          force: e.target.checked,
-                        })
-                      }
-                      className="w-3 h-3"
-                    />
-                    <label
-                      htmlFor="force-manual"
-                      className="text-xs text-gray-400"
-                    >
-                      Force manual config (ignore auto-detect)
-                    </label>
-                  </div>
+                    </Select>
+                  </Field>
+                  <Checkbox
+                    label="Force manual config (ignore auto-detect)"
+                    className="text-xs text-ink-muted"
+                    checked={manualConfig.force}
+                    onChange={(e) =>
+                      setManualConfig({
+                        ...manualConfig,
+                        force: e.target.checked,
+                      })
+                    }
+                  />
                 </div>
               )}
             </div>
 
             {/* Status */}
-            <div className="p-3 bg-gray-900 border border-gray-700 rounded">
+            <div className="p-3 bg-surface border border-line rounded-control">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-gray-400">Status:</span>
+                <span className="text-xs text-ink-muted">Status:</span>
                 <span
                   className={`text-xs font-mono ${
                     analysisState.error
-                      ? "text-red-400"
+                      ? "text-danger"
                       : analysisState.analyzing
-                        ? "text-yellow-400"
+                        ? "text-warn"
                         : analysisState.results
-                          ? "text-green-400"
-                          : "text-gray-400"
+                          ? "text-accent"
+                          : "text-ink-muted"
                   }`}
                 >
                   {analysisState.status}
@@ -836,7 +832,7 @@ export default function AnalysisPanel({
               </div>
 
               {/* Progress Bar */}
-              <div className="relative h-4 bg-gray-800 rounded overflow-hidden">
+              <div className="relative h-4 bg-surface-3 rounded overflow-hidden">
                 <div
                   className="absolute top-0 left-0 h-full bg-green-500 transition-all duration-300"
                   style={{ width: `${analysisState.progress}%` }}
@@ -851,10 +847,10 @@ export default function AnalysisPanel({
 
             {/* Error Display */}
             {analysisState.error && (
-              <div className="p-3 bg-red-900/20 border border-red-700 rounded">
+              <div className="p-3 bg-danger/10 border border-danger/50 rounded-control">
                 <div className="flex items-start gap-2">
                   <svg
-                    className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5"
+                    className="w-4 h-4 text-danger flex-shrink-0 mt-0.5"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -867,10 +863,10 @@ export default function AnalysisPanel({
                     />
                   </svg>
                   <div className="flex-1">
-                    <div className="text-xs font-bold text-red-400 mb-1">
+                    <div className="text-xs font-bold text-danger mb-1">
                       Analysis Error
                     </div>
-                    <div className="text-xs text-red-300 font-mono">
+                    <div className="text-xs text-danger font-mono">
                       {analysisState.error}
                     </div>
                   </div>
@@ -881,35 +877,35 @@ export default function AnalysisPanel({
             {/* Results */}
             {analysisState.results && analysisStats && (
               <div className="space-y-3">
-                <div className="p-3 bg-gray-900 border border-gray-700 rounded">
+                <div className="p-3 bg-surface border border-line rounded-control">
                   <div className="flex items-center gap-2 mb-3">
-                    <CheckCircle className="w-4 h-4 text-green-400" />
-                    <div className="text-xs font-bold text-green-400">
+                    <CheckCircle className="w-4 h-4 text-accent" />
+                    <div className="text-xs font-bold text-accent">
                       Analysis Results
                     </div>
                   </div>
                   <div className="space-y-2 font-mono text-xs">
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">Instructions:</span>
-                      <span className="text-green-400 font-bold">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">Instructions:</span>
+                      <span className="text-accent font-bold">
                         {analysisState.results.totalInstructions.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">Cross-refs:</span>
-                      <span className="text-green-400 font-bold">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">Cross-refs:</span>
+                      <span className="text-accent font-bold">
                         {analysisState.results.xrefsBuilt.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">Unique Targets:</span>
-                      <span className="text-green-400 font-bold">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">Unique Targets:</span>
+                      <span className="text-accent font-bold">
                         {analysisStats.uniqueTargets.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between py-1">
-                      <span className="text-gray-400">Time:</span>
-                      <span className="text-green-400 font-bold">
+                      <span className="text-ink-muted">Time:</span>
+                      <span className="text-accent font-bold">
                         {analysisState.results.analysisTimeMs}ms
                       </span>
                     </div>
@@ -917,43 +913,43 @@ export default function AnalysisPanel({
                 </div>
 
                 {/* Xref Breakdown by Type */}
-                <div className="p-3 bg-gray-900 border border-gray-700 rounded">
+                <div className="p-3 bg-surface border border-line rounded-control">
                   <div className="flex items-center gap-2 mb-3">
-                    <Activity className="w-4 h-4 text-blue-400" />
-                    <div className="text-xs font-bold text-blue-400">
+                    <Activity className="w-4 h-4 text-info" />
+                    <div className="text-xs font-bold text-info">
                       Cross-Reference Breakdown
                     </div>
                   </div>
                   <div className="space-y-2 font-mono text-xs">
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">Calls (bl/blx):</span>
-                      <span className="text-blue-400 font-bold">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">Calls (bl/blx):</span>
+                      <span className="text-info font-bold">
                         {analysisStats.xrefsByType.Call.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">Branches (b):</span>
-                      <span className="text-blue-400 font-bold">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">Branches (b):</span>
+                      <span className="text-info font-bold">
                         {analysisStats.xrefsByType.Branch.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">
                         Conditional (b.eq/ne):
                       </span>
-                      <span className="text-blue-400 font-bold">
+                      <span className="text-info font-bold">
                         {analysisStats.xrefsByType.ConditionalBranch.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between py-1 border-b border-gray-800">
-                      <span className="text-gray-400">Data Reads (ldr):</span>
-                      <span className="text-blue-400 font-bold">
+                    <div className="flex items-center justify-between py-1 border-b border-line">
+                      <span className="text-ink-muted">Data Reads (ldr):</span>
+                      <span className="text-info font-bold">
                         {analysisStats.xrefsByType.DataRead.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between py-1">
-                      <span className="text-gray-400">Data Writes (str):</span>
-                      <span className="text-blue-400 font-bold">
+                      <span className="text-ink-muted">Data Writes (str):</span>
+                      <span className="text-info font-bold">
                         {analysisStats.xrefsByType.DataWrite.toLocaleString()}
                       </span>
                     </div>
@@ -961,14 +957,14 @@ export default function AnalysisPanel({
                 </div>
 
                 {/* Address Range */}
-                <div className="p-3 bg-gray-900 border border-gray-700 rounded">
-                  <div className="text-xs font-bold text-yellow-400 mb-2">
+                <div className="p-3 bg-surface border border-line rounded-control">
+                  <div className="text-xs font-bold text-warn mb-2">
                     Address Range
                   </div>
                   <div className="space-y-1 font-mono text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-400">Start:</span>
-                      <span className="text-yellow-400">
+                      <span className="text-ink-muted">Start:</span>
+                      <span className="text-warn">
                         0x
                         {analysisStats.addressRange.start
                           .toString(16)
@@ -976,8 +972,8 @@ export default function AnalysisPanel({
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-400">End:</span>
-                      <span className="text-yellow-400">
+                      <span className="text-ink-muted">End:</span>
+                      <span className="text-warn">
                         0x
                         {analysisStats.addressRange.end
                           .toString(16)
@@ -990,61 +986,49 @@ export default function AnalysisPanel({
             )}
 
             {/* Export Database (Future Feature) */}
-            <div className="p-3 bg-gray-900 border border-gray-700 rounded opacity-50">
+            <div className="p-3 bg-surface border border-line rounded-control opacity-50">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-bold text-gray-400 mb-1">
+                  <div className="text-xs font-bold text-ink-muted mb-1">
                     Export Database
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-ink-faint">
                     Save analysis results to database file
                   </div>
                 </div>
-                <button
-                  disabled
-                  className="px-3 py-1 text-xs bg-gray-600 rounded cursor-not-allowed font-mono"
-                >
+                <Button size="sm" disabled>
                   Export
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Info Box */}
-            <div className="p-3 bg-blue-900/20 border border-blue-700 rounded">
+            <div className="p-3 bg-info/10 border border-info/50 rounded-control">
               <div className="flex items-start gap-2">
-                <svg
-                  className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+                <Info
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-info"
+                />
                 <div className="flex-1">
-                  <div className="text-xs font-bold text-blue-400 mb-1">
+                  <div className="text-xs font-bold text-info mb-1">
                     Analysis Information
                   </div>
-                  <div className="text-xs text-blue-300 space-y-1">
+                  <div className="text-xs text-info space-y-1">
                     <p>• Auto-detects MCU type and memory layout</p>
                     <p>• Supports STM32, nRF52, ESP32, RP2040</p>
                     <p>• Detects read protection (RDP/APPROTECT)</p>
                     <p>• Disassembles ARM Thumb/ARM/RISC-V code</p>
                     <p>• Builds cross-reference database with Rust/WASM</p>
-                    <p className="text-green-400 mt-2">
+                    <p className="text-accent mt-2">
                       {wasmModule ? (
-                        "✓ WASM analyzer loaded"
+                        "WASM analyzer loaded"
                       ) : wasmLoading ? (
                         <span className="flex items-center gap-1">
                           <Loader2 className="w-3 h-3 animate-spin" />
                           Loading analyzer...
                         </span>
                       ) : (
-                        "⚠ WASM analyzer not loaded"
+                        "WASM analyzer not loaded"
                       )}
                     </p>
                   </div>
@@ -1056,8 +1040,8 @@ export default function AnalysisPanel({
       </div>
 
       {/* Status Bar */}
-      <div className="px-3 py-2 border-t border-gray-700 bg-gray-900">
-        <div className="flex items-center justify-between text-xs text-gray-400 font-mono">
+      <div className="px-3 py-2 border-t border-line bg-surface">
+        <div className="flex items-center justify-between text-xs text-ink-muted font-mono">
           <span>
             {analysisState.results
               ? "Analysis complete - Results available"

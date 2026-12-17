@@ -29,6 +29,8 @@
 "use client";
 
 import React, { useState, useCallback, useEffect } from "react";
+import { Check, Download, FileDown, X } from "lucide-react";
+import { Badge, Button, Checkbox, Panel } from "@battlewithbytes/ui";
 import { GdbClient } from "../lib/gdb/GdbClient";
 import { ConnectionState } from "../lib/gdb/types";
 import {
@@ -973,15 +975,19 @@ export function FirmwareDumpWorkflow({
     checkAnalysisState();
   }, [projectContext]);
 
+  const hex8 = (n: number) => n.toString(16).toUpperCase().padStart(8, "0");
+
   return (
     <>
-      <div className="flex flex-col h-full bg-gray-900 text-gray-100">
+      <div className="flex flex-col h-full bg-surface text-ink">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700">
-          <h2 className="text-lg font-semibold">Firmware Dump & Analysis</h2>
-          <div className="text-sm text-gray-400">
+        <div className="flex items-center justify-between p-4 border-b border-line">
+          <h2 className="font-mono text-base font-semibold">
+            Firmware dump &amp; analysis
+          </h2>
+          <div className="text-sm text-ink-muted">
             {gdbClient.getState() === ConnectionState.CONNECTED && (
-              <span className="text-green-500">● Connected</span>
+              <Badge tone="accent">Connected</Badge>
             )}
           </div>
         </div>
@@ -989,31 +995,27 @@ export function FirmwareDumpWorkflow({
         {/* Main Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Progress Section */}
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <h3 className="text-sm font-semibold mb-3">Workflow Progress</h3>
-
+          <Panel title="Workflow progress" bodyClassName="p-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span
                   className={
-                    progress.stage === "error"
-                      ? "text-red-400"
-                      : "text-gray-300"
+                    progress.stage === "error" ? "text-danger" : "text-ink"
                   }
                 >
                   {progress.message}
                 </span>
                 {progress.stage !== "idle" && progress.stage !== "error" && (
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-ink-faint">
                     {progress.stage}
                   </span>
                 )}
               </div>
 
               {progress.progress !== undefined && (
-                <div className="w-full bg-gray-700 rounded-full h-2">
+                <div className="w-full bg-surface-3 rounded-full h-2">
                   <div
-                    className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                    className="bg-info h-2 rounded-full transition-all duration-300"
                     style={{ width: `${progress.progress}%` }}
                   />
                 </div>
@@ -1021,88 +1023,75 @@ export function FirmwareDumpWorkflow({
 
               {progress.bytesRead !== undefined &&
                 progress.totalBytes !== undefined && (
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-ink-faint">
                     {progress.bytesRead.toLocaleString()} /{" "}
                     {progress.totalBytes.toLocaleString()} bytes
                   </div>
                 )}
             </div>
-          </div>
+          </Panel>
 
           {/* Reset Before Dump Option */}
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={shouldResetBeforeDump}
-                onChange={(e) => setShouldResetBeforeDump(e.target.checked)}
-                className="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500"
-              />
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-gray-200">
-                  Reset target before dump (recommended)
-                </span>
-                <span className="text-xs text-gray-400">
-                  Ensures accurate vector table detection and base address
-                  identification
-                </span>
-              </div>
-            </label>
+          <Panel bodyClassName="p-4">
+            <Checkbox
+              label="Reset target before dump (recommended)"
+              checked={shouldResetBeforeDump}
+              onChange={(e) => setShouldResetBeforeDump(e.target.checked)}
+            />
+            <p className="mt-1 ml-6 text-xs text-ink-muted">
+              Ensures accurate vector table detection and base address
+              identification
+            </p>
             {detectedBaseAddress !== null && (
-              <div className="mt-2 text-xs text-green-400 ml-7">
-                Detected base address: 0x
-                {detectedBaseAddress
-                  .toString(16)
-                  .toUpperCase()
-                  .padStart(8, "0")}
+              <div className="mt-2 text-xs text-accent ml-6">
+                Detected base address: 0x{hex8(detectedBaseAddress)}
               </div>
             )}
-          </div>
+          </Panel>
 
           {/* Existing Analysis Option */}
           {hasExistingAnalysis && !analysisResults && (
-            <div className="bg-gray-800 rounded-lg p-4 border border-blue-700">
+            <Panel className="border-info/50" bodyClassName="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-blue-400">
-                    Existing Analysis Found
+                  <h3 className="text-sm font-semibold text-info">
+                    Existing analysis found
                   </h3>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-ink-muted mt-1">
                     {analysisStateMessage}
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button
+                  <Button
+                    variant="primary"
                     onClick={handleLoadAnalysis}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition-colors"
                     title="Load analysis from database (fast)"
                   >
-                    Load Analysis
-                  </button>
+                    Load analysis
+                  </Button>
                   {dump && (
-                    <button
+                    <Button
                       onClick={handleAnalyzeFirmware}
                       disabled={archInfo !== null && !archInfo.supported}
-                      className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded text-sm font-medium transition-colors"
                       title="Re-analyze firmware (slower)"
                     >
                       Re-analyze
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
-            </div>
+            </Panel>
           )}
 
           {/* Cached Firmware Option */}
           {cachedFirmware && !dump && (
-            <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <Panel bodyClassName="p-4">
               <div className="flex items-start justify-between">
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-sm font-semibold text-gray-200">
-                    Cached Firmware Available
+                  <h3 className="text-sm font-semibold">
+                    Cached firmware available
                   </h3>
-                  <div className="text-xs text-gray-400 space-y-1">
+                  <div className="text-xs text-ink-muted space-y-1">
                     <div>
                       Size: {cachedFirmware.size.toLocaleString()} bytes (
                       {(cachedFirmware.size / 1024).toFixed(1)} KB)
@@ -1115,38 +1104,33 @@ export function FirmwareDumpWorkflow({
                     <div>Hash: {cachedFirmware.hash.substring(0, 16)}...</div>
                   </div>
                 </div>
-                <button
-                  onClick={handleUseCachedFirmware}
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 rounded text-sm font-medium transition-colors"
-                >
-                  Use Cached
-                </button>
+                <Button onClick={handleUseCachedFirmware}>Use cached</Button>
               </div>
-            </div>
+            </Panel>
           )}
 
           {/* Actions */}
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="primary"
+              icon={<Download aria-hidden="true" />}
               onClick={handleDumpFirmware}
               disabled={
                 progress.stage === "dumping" || progress.stage === "analyzing"
               }
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded text-sm font-medium transition-colors"
             >
-              {cachedFirmware ? "Re-dump Firmware" : "Dump Firmware"}
-            </button>
+              {cachedFirmware ? "Re-dump firmware" : "Dump firmware"}
+            </Button>
 
             {/* Only show "Analyze" button if no existing analysis OR if already showing results */}
             {dump && (!hasExistingAnalysis || analysisResults) && (
               <>
-                <button
+                <Button
                   onClick={handleAnalyzeFirmware}
                   disabled={
                     progress.stage === "analyzing" ||
                     (archInfo !== null && !archInfo.supported)
                   }
-                  className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded text-sm font-medium transition-colors"
                   title={
                     archInfo && !archInfo.supported
                       ? `${archInfo.architecture} not supported`
@@ -1154,34 +1138,30 @@ export function FirmwareDumpWorkflow({
                   }
                 >
                   {analysisResults ? "Re-analyze" : "Analyze with WASM"}
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  icon={<FileDown aria-hidden="true" />}
                   onClick={handleDownloadDump}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm font-medium transition-colors"
                 >
                   Download .bin
-                </button>
+                </Button>
               </>
             )}
           </div>
 
           {/* Dump Info */}
           {dump && (
-            <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <h3 className="text-sm font-semibold mb-3">
-                Firmware Information
-              </h3>
-
+            <Panel title="Firmware information" bodyClassName="p-4">
               <div className="space-y-2 text-sm font-mono">
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Target:</span>
-                  <span className="text-blue-400">{dump.chipInfo?.name}</span>
+                  <span className="text-ink-muted">Target:</span>
+                  <span className="text-info">{dump.chipInfo?.name}</span>
                 </div>
 
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Voltage:</span>
-                  <span className="text-green-400">
+                  <span className="text-ink-muted">Voltage:</span>
+                  <span className="text-accent">
                     {dump.chipInfo?.voltage
                       ? `${dump.chipInfo.voltage.toFixed(2)}V`
                       : "N/A"}
@@ -1191,12 +1171,10 @@ export function FirmwareDumpWorkflow({
                 {archInfo && (
                   <>
                     <div className="flex justify-between">
-                      <span className="text-gray-400">Architecture:</span>
+                      <span className="text-ink-muted">Architecture:</span>
                       <span
                         className={
-                          archInfo.supported
-                            ? "text-green-400"
-                            : "text-yellow-400"
+                          archInfo.supported ? "text-accent" : "text-warn"
                         }
                       >
                         {archInfo.architecture}
@@ -1204,29 +1182,35 @@ export function FirmwareDumpWorkflow({
                     </div>
 
                     <div className="flex justify-between">
-                      <span className="text-gray-400">Manufacturer:</span>
-                      <span className="text-blue-400">
-                        {archInfo.manufacturer}
-                      </span>
+                      <span className="text-ink-muted">Manufacturer:</span>
+                      <span className="text-info">{archInfo.manufacturer}</span>
                     </div>
 
                     <div className="flex justify-between">
-                      <span className="text-gray-400">Analysis Support:</span>
+                      <span className="text-ink-muted">Analysis support:</span>
                       <span
-                        className={
-                          archInfo.supported ? "text-green-400" : "text-red-400"
-                        }
+                        className={`inline-flex items-center gap-1 ${
+                          archInfo.supported ? "text-accent" : "text-danger"
+                        }`}
                       >
-                        {archInfo.supported
-                          ? "✅ Supported"
-                          : "❌ Not Supported"}
+                        {archInfo.supported ? (
+                          <>
+                            <Check aria-hidden="true" className="size-3.5" />
+                            Supported
+                          </>
+                        ) : (
+                          <>
+                            <X aria-hidden="true" className="size-3.5" />
+                            Not supported
+                          </>
+                        )}
                       </span>
                     </div>
                   </>
                 )}
 
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Size:</span>
+                  <span className="text-ink-muted">Size:</span>
                   <span>
                     {dump.size.toLocaleString()} bytes (
                     {(dump.size / 1024).toFixed(1)} KB)
@@ -1234,77 +1218,53 @@ export function FirmwareDumpWorkflow({
                 </div>
 
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Base Address:</span>
-                  <span>
-                    0x
-                    {dump.baseAddress
-                      .toString(16)
-                      .toUpperCase()
-                      .padStart(8, "0")}
-                  </span>
+                  <span className="text-ink-muted">Base address:</span>
+                  <span>0x{hex8(dump.baseAddress)}</span>
                 </div>
 
                 {dump.vectorTable && (
-                  <div className="border-t border-gray-700 pt-2 mt-2">
-                    <div className="text-gray-400 mb-1">Vector Table:</div>
+                  <div className="border-t border-line pt-2 mt-2">
+                    <div className="text-ink-muted mb-1">Vector table:</div>
 
                     <div className="flex justify-between ml-4">
-                      <span className="text-gray-400">Initial SP:</span>
-                      <span>
-                        0x
-                        {dump.vectorTable.initialSP
-                          .toString(16)
-                          .toUpperCase()
-                          .padStart(8, "0")}
-                      </span>
+                      <span className="text-ink-muted">Initial SP:</span>
+                      <span>0x{hex8(dump.vectorTable.initialSP)}</span>
                     </div>
 
                     <div className="flex justify-between ml-4">
-                      <span className="text-gray-400">Reset Vector:</span>
-                      <span>
-                        0x
-                        {dump.vectorTable.resetVector
-                          .toString(16)
-                          .toUpperCase()
-                          .padStart(8, "0")}
-                      </span>
+                      <span className="text-ink-muted">Reset vector:</span>
+                      <span>0x{hex8(dump.vectorTable.resetVector)}</span>
                     </div>
 
                     <div className="flex justify-between ml-4">
-                      <span className="text-gray-400">Reset Address:</span>
-                      <span className="text-yellow-400">
-                        0x
-                        {dump.vectorTable.resetAddress
-                          .toString(16)
-                          .toUpperCase()
-                          .padStart(8, "0")}
+                      <span className="text-ink-muted">Reset address:</span>
+                      <span className="text-warn">
+                        0x{hex8(dump.vectorTable.resetAddress)}
                       </span>
                     </div>
                   </div>
                 )}
               </div>
-            </div>
+            </Panel>
           )}
 
           {/* Analysis Results */}
           {analysisResults && (
-            <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <h3 className="text-sm font-semibold mb-3">Analysis Results</h3>
-
+            <Panel title="Analysis results" bodyClassName="p-4">
               <div className="space-y-4">
                 {/* Summary */}
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-400">
-                      Total Cross-References:
+                    <span className="text-ink-muted">
+                      Total cross-references:
                     </span>
-                    <span className="font-mono text-green-400">
+                    <span className="font-mono text-accent">
                       {analysisResults.xrefs.length}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Total Instructions:</span>
-                    <span className="font-mono text-green-400">
+                    <span className="text-ink-muted">Total instructions:</span>
+                    <span className="font-mono text-accent">
                       {analysisResults.total_instructions}
                     </span>
                   </div>
@@ -1312,14 +1272,14 @@ export function FirmwareDumpWorkflow({
 
                 {/* Cross-References Table */}
                 {analysisResults.xrefs && analysisResults.xrefs.length > 0 && (
-                  <div className="border-t border-gray-700 pt-3">
-                    <h4 className="text-xs font-semibold text-gray-400 mb-2">
-                      Cross-References (showing first 20)
+                  <div className="border-t border-line pt-3">
+                    <h4 className="text-xs font-semibold text-ink-muted mb-2">
+                      Cross-references (showing first 20)
                     </h4>
                     <div className="max-h-64 overflow-y-auto">
                       <table className="w-full text-xs font-mono">
-                        <thead className="sticky top-0 bg-gray-800">
-                          <tr className="text-gray-400 border-b border-gray-700">
+                        <thead className="sticky top-0 bg-surface">
+                          <tr className="text-ink-muted border-b border-line">
                             <th className="text-left py-1 px-2">From</th>
                             <th className="text-left py-1 px-2">To</th>
                             <th className="text-left py-1 px-2">Type</th>
@@ -1332,23 +1292,15 @@ export function FirmwareDumpWorkflow({
                             .map((xref: XrefResult, idx: number) => (
                               <tr
                                 key={idx}
-                                className="border-b border-gray-700/50 hover:bg-gray-700/30"
+                                className="border-b border-line hover:bg-surface-2"
                               >
-                                <td className="py-1 px-2 text-blue-400">
-                                  0x
-                                  {xref.from_addr
-                                    .toString(16)
-                                    .toUpperCase()
-                                    .padStart(8, "0")}
+                                <td className="py-1 px-2 text-info">
+                                  0x{hex8(xref.from_addr)}
                                 </td>
-                                <td className="py-1 px-2 text-green-400">
-                                  0x
-                                  {xref.to_addr
-                                    .toString(16)
-                                    .toUpperCase()
-                                    .padStart(8, "0")}
+                                <td className="py-1 px-2 text-accent">
+                                  0x{hex8(xref.to_addr)}
                                 </td>
-                                <td className="py-1 px-2 text-yellow-400">
+                                <td className="py-1 px-2 text-warn">
                                   {[
                                     "Call",
                                     "Branch",
@@ -1357,7 +1309,7 @@ export function FirmwareDumpWorkflow({
                                     "DataWrite",
                                   ][xref.xref_type] || "Unknown"}
                                 </td>
-                                <td className="py-1 px-2 text-gray-300 truncate max-w-xs">
+                                <td className="py-1 px-2 text-ink truncate max-w-xs">
                                   {xref.instruction || ""}
                                 </td>
                               </tr>
@@ -1365,7 +1317,7 @@ export function FirmwareDumpWorkflow({
                         </tbody>
                       </table>
                       {analysisResults.xrefs.length > 20 && (
-                        <div className="text-center text-xs text-gray-500 py-2">
+                        <div className="text-center text-xs text-ink-faint py-2">
                           ... and {analysisResults.xrefs.length - 20} more
                           cross-references
                         </div>
@@ -1374,7 +1326,7 @@ export function FirmwareDumpWorkflow({
                   </div>
                 )}
               </div>
-            </div>
+            </Panel>
           )}
         </div>
       </div>

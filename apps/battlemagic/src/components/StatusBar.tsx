@@ -3,11 +3,12 @@
 /**
  * StatusBar Component
  *
- * Bottom status bar showing connection state, target info, and execution state
- * IDA Pro-inspired design
+ * The bottom bar: probe and UART link state, target, execution state, and the
+ * build version.
  */
 
 import React from "react";
+import { AppFooter, StatusItem } from "@battlewithbytes/ui";
 import { ConnectionState, BmpVersion, Target } from "../lib/gdb/types";
 
 interface StatusBarProps {
@@ -19,6 +20,12 @@ interface StatusBarProps {
   executionState?: "running" | "stopped" | "stepping";
   lastUpdate?: Date;
 }
+
+const EXECUTION = {
+  running: { label: "Running", tone: "ok" },
+  stopped: { label: "Stopped", tone: "warn" },
+  stepping: { label: "Stepping", tone: "info" },
+} as const;
 
 export default function StatusBar({
   gdbState,
@@ -34,124 +41,35 @@ export default function StatusBar({
     gdbState === ConnectionState.ATTACHED;
   const targetAttached = gdbState === ConnectionState.ATTACHED;
 
-  const StatusItem = ({
-    label,
-    value,
-    color = "text-gray-400",
-  }: {
-    label: string;
-    value: string | React.ReactNode;
-    color?: string;
-  }) => (
-    <div className="flex items-center gap-2 px-3 border-r border-gray-700 last:border-r-0">
-      <span className="text-xs text-gray-500">{label}:</span>
-      <span className={`text-xs font-mono ${color}`}>{value}</span>
-    </div>
-  );
-
-  const ConnectionIndicator = ({
-    connected,
-    label,
-  }: {
-    connected: boolean;
-    label: string;
-  }) => (
-    <div className="flex items-center gap-1.5">
-      <span
-        className={`w-2 h-2 rounded-full ${
-          connected ? "bg-green-400" : "bg-gray-600"
-        }`}
-      />
-      <span className="text-xs">{label}</span>
-    </div>
-  );
-
   return (
-    <div className="bg-gray-900 border-t border-gray-700 px-2 py-1 flex items-center justify-between text-xs font-mono flex-shrink-0">
-      {/* Left Side - Connection Status */}
-      <div className="flex items-center gap-3">
-        <StatusItem
-          label="GDB"
-          value={
-            <ConnectionIndicator connected={gdbConnected} label={gdbState} />
-          }
-        />
-
-        <StatusItem
-          label="UART"
-          value={
-            <ConnectionIndicator
-              connected={uartConnected}
-              label={uartConnected ? "Connected" : "Disconnected"}
-            />
-          }
-        />
-
-        {bmpVersion && (
-          <StatusItem
-            label="BMP"
-            value={bmpVersion.firmware}
-            color="text-blue-400"
-          />
-        )}
-
-        {currentTarget && (
-          <StatusItem
-            label="Target"
-            value={currentTarget.description}
-            color="text-purple-400"
-          />
-        )}
-      </div>
-
-      {/* Right Side - Execution State */}
-      <div className="flex items-center gap-3">
-        {targetAttached && (
-          <>
-            {programCounter !== undefined && (
-              <StatusItem
-                label="PC"
-                value={`0x${programCounter.toString(16).toUpperCase().padStart(8, "0")}`}
-                color="text-green-400"
-              />
-            )}
-
-            <StatusItem
-              label="State"
-              value={
-                <span
-                  className={`
-                  ${executionState === "running" ? "text-green-400" : ""}
-                  ${executionState === "stopped" ? "text-yellow-400" : ""}
-                  ${executionState === "stepping" ? "text-blue-400" : ""}
-                `}
-                >
-                  {executionState === "running" && "▶ Running"}
-                  {executionState === "stopped" && "⏸ Stopped"}
-                  {executionState === "stepping" && "⏭ Stepping"}
-                </span>
-              }
-            />
-          </>
-        )}
-
-        {lastUpdate && (
-          <StatusItem
-            label="Updated"
-            value={lastUpdate.toLocaleTimeString()}
-            color="text-gray-500"
-          />
-        )}
-
-        {/* Ready indicator */}
-        <div className="px-3">
-          <span
-            className={`text-xs ${targetAttached ? "text-green-400" : "text-gray-500"}`}
-          >
-            {targetAttached ? "● Ready" : "○ Idle"}
-          </span>
-        </div>
-      </div>
-    </div>
+    <AppFooter>
+      <StatusItem label="GDB" tone={gdbConnected ? "ok" : "idle"}>
+        {gdbState}
+      </StatusItem>
+      <StatusItem label="UART" tone={uartConnected ? "ok" : "idle"}>
+        {uartConnected ? "connected" : "disconnected"}
+      </StatusItem>
+      {bmpVersion ? (
+        <StatusItem label="BMP">{bmpVersion.firmware}</StatusItem>
+      ) : null}
+      {currentTarget ? (
+        <StatusItem label="Target">{currentTarget.description}</StatusItem>
+      ) : null}
+      {targetAttached && programCounter !== undefined ? (
+        <StatusItem label="PC">
+          0x{programCounter.toString(16).toUpperCase().padStart(8, "0")}
+        </StatusItem>
+      ) : null}
+      {targetAttached ? (
+        <StatusItem label="State" tone={EXECUTION[executionState].tone}>
+          {EXECUTION[executionState].label}
+        </StatusItem>
+      ) : null}
+      {lastUpdate ? (
+        <StatusItem label="Updated">
+          {lastUpdate.toLocaleTimeString()}
+        </StatusItem>
+      ) : null}
+    </AppFooter>
   );
 }

@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { VersionTag } from "@battlewithbytes/ui";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-900 text-gray-400 py-8 border-t border-gray-800">
+    <footer className="bg-surface text-ink-muted py-8 border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <h3 className="text-green-400 font-mono text-lg font-semibold mb-4">
-              Battle<span className="text-white">With</span>Bytes
+            <h3 className="text-accent font-mono text-lg font-semibold mb-4">
+              Battle<span className="text-ink">With</span>Bytes
             </h3>
             <p className="text-sm font-mono">
               Ask me about little data.
@@ -21,14 +22,14 @@ export default function Footer() {
             </p>
           </div>
           <div>
-            <h3 className="text-green-400 font-mono text-lg font-semibold mb-4">
+            <h3 className="text-accent font-mono text-lg font-semibold mb-4">
               Links
             </h3>
             <ul className="space-y-2 font-mono text-sm">
               <li>
                 <Link
                   href="/blog"
-                  className="hover:text-green-400 transition-colors"
+                  className="hover:text-accent transition-colors"
                 >
                   Blog
                 </Link>
@@ -36,7 +37,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/tools"
-                  className="hover:text-green-400 transition-colors"
+                  className="hover:text-accent transition-colors"
                 >
                   Tools
                 </Link>
@@ -44,7 +45,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/projects"
-                  className="hover:text-green-400 transition-colors"
+                  className="hover:text-accent transition-colors"
                 >
                   Projects
                 </Link>
@@ -52,7 +53,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/about"
-                  className="hover:text-green-400 transition-colors"
+                  className="hover:text-accent transition-colors"
                 >
                   About
                 </Link>
@@ -60,7 +61,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h3 className="text-green-400 font-mono text-lg font-semibold mb-4">
+            <h3 className="text-accent font-mono text-lg font-semibold mb-4">
               Connect
             </h3>
             <ul className="space-y-2 font-mono text-sm">
@@ -69,7 +70,7 @@ export default function Footer() {
                   href="https://github.com/ril3y"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-green-400 transition-colors flex items-center gap-2"
+                  className="hover:text-accent transition-colors flex items-center gap-2"
                 >
                   <svg
                     width="24"
@@ -88,7 +89,7 @@ export default function Footer() {
                   href="https://bsky.app/profile/ril3s.bsky.social"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-green-400 transition-colors flex items-center gap-2"
+                  className="hover:text-accent transition-colors flex items-center gap-2"
                 >
                   <svg
                     width="24"
@@ -112,7 +113,7 @@ export default function Footer() {
                   href="https://www.flux.ai/ril3y"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-green-400 transition-colors flex items-center gap-2"
+                  className="hover:text-accent transition-colors flex items-center gap-2"
                 >
                   <Image
                     src="https://www.flux.ai/static/media/flux_icon.eca0a11ea2f721d680d9.svg"
@@ -129,7 +130,7 @@ export default function Footer() {
                   href="/rss.xml"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-green-400 transition-colors flex items-center gap-2"
+                  className="hover:text-accent transition-colors flex items-center gap-2"
                 >
                   <svg
                     width="20"
@@ -175,7 +176,7 @@ export default function Footer() {
                   href="https://www.linkedin.com/in/rileycporter/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-green-400 transition-colors flex items-center gap-2"
+                  className="hover:text-accent transition-colors flex items-center gap-2"
                 >
                   <svg
                     width="20"
@@ -193,11 +194,14 @@ export default function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-8 pt-6 border-t border-gray-800 text-center font-mono text-xs">
-          <p> {currentYear} Battle With Bytes. All rights reserved.</p>
+        <div className="mt-8 pt-6 border-t border-line text-center font-mono text-xs">
+          <p>
+            © {currentYear} Battle With Bytes. All rights reserved.{" "}
+            <VersionTag className="ml-2" />
+          </p>
           <p className="mt-2">
-            <span className="text-green-400">$</span> Press{" "}
-            <kbd className="bg-gray-800 px-2 py-1 rounded text-xs">~</kbd> to
+            <span className="text-accent">$</span> Press{" "}
+            <kbd className="bg-surface-3 px-2 py-1 rounded text-xs">~</kbd> to
             access terminal
           </p>
         </div>

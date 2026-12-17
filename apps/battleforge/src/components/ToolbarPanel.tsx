@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import battleforgeLogo from "../battleforge.png";
+import { Hammer, Save, Zap } from "lucide-react";
+import { Button } from "@battlewithbytes/ui";
 
 interface ToolbarPanelProps {
   onLoadCompiler: () => void;
@@ -35,66 +35,63 @@ export function ToolbarPanel({
   // Show simplified loading view when compiler is loading
   if (isLoading) {
     return (
-      <div className="toolbar toolbar-loading">
-        <Image
-          src={battleforgeLogo}
-          alt="BattleForge"
-          height={80}
-          className="toolbar-logo"
-          style={{ marginRight: "20px" }}
-        />
-        <div className="toolbar-loading-indicator">
-          <span className="loading-spinner-small" />
-          <span>Loading Compiler...</span>
-        </div>
+      <div className="flex h-11 items-center gap-2 border-b border-line bg-surface px-3 font-mono text-xs text-ink-muted">
+        <span className="loading-spinner-small" />
+        Loading compiler…
       </div>
     );
   }
 
   return (
-    <div className="toolbar">
-      <Image
-        src={battleforgeLogo}
-        alt="BattleForge"
-        height={80}
-        className="toolbar-logo"
-        style={{ marginRight: "20px" }}
-      />
+    <div className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface px-3 py-1.5">
       {!compilerReady && (
-        <button onClick={onLoadCompiler}>Load Compiler</button>
+        <Button size="sm" variant="outline" onClick={onLoadCompiler}>
+          Load compiler
+        </Button>
       )}
-      <button
+      <Button
+        size="sm"
+        variant="primary"
+        icon={<Hammer aria-hidden="true" />}
         onClick={onCompile}
         disabled={!compilerReady}
-        style={{ opacity: compilerReady ? 1 : 0.5 }}
       >
         Compile
-      </button>
-      <button
-        onClick={onClean}
-        disabled={!hasBuildArtifacts}
-        style={{ opacity: hasBuildArtifacts ? 1 : 0.5 }}
-      >
-        Clean
-      </button>
-      <button
+      </Button>
+      <Button
+        size="sm"
+        icon={<Zap aria-hidden="true" />}
         onClick={onFlash}
         disabled={!compilerReady}
-        style={{ opacity: compilerReady ? 1 : 0.5 }}
       >
         Flash
-      </button>
-      <button
+      </Button>
+      <Button
+        size="sm"
+        icon={<Save aria-hidden="true" />}
         onClick={onSave}
         disabled={!canSave}
-        style={{ opacity: canSave ? 1 : 0.5 }}
       >
         Save
-      </button>
-      <div style={{ flex: 1 }} />
-      <button onClick={onOpenWasmTools}>WASM Tools</button>
-      <button onClick={onEditProject}>Edit Project</button>
-      <button onClick={onCloseProject}>Close Project</button>
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={onClean}
+        disabled={!hasBuildArtifacts}
+      >
+        Clean
+      </Button>
+      <div className="flex-1" />
+      <Button size="sm" variant="ghost" onClick={onOpenWasmTools}>
+        WASM tools
+      </Button>
+      <Button size="sm" variant="ghost" onClick={onEditProject}>
+        Edit project
+      </Button>
+      <Button size="sm" variant="ghost" onClick={onCloseProject}>
+        Close project
+      </Button>
     </div>
   );
 }

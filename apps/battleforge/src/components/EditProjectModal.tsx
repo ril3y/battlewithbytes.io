@@ -1,6 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Field,
+  Input,
+  Textarea,
+} from "@battlewithbytes/ui";
 import { useProject } from "../lib/project/ProjectContext";
 
 interface EditProjectModalProps {
@@ -63,88 +71,79 @@ export function EditProjectModal({ isOpen, onClose }: EditProjectModalProps) {
     );
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>Edit Project</h2>
-          <button className="modal-close" onClick={onClose}>
-            &times;
-          </button>
-        </div>
-
-        <div className="modal-body">
-          <div className="form-group">
-            <label htmlFor="project-name">Project Name</label>
-            <input
-              id="project-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="My Project"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="project-description">Description</label>
-            <textarea
-              id="project-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="A brief description of your project..."
-              rows={3}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Libraries</label>
-            <div className="library-list">
-              {AVAILABLE_LIBRARIES.map((lib) => (
-                <label key={lib.id} className="library-item">
-                  <input
-                    type="checkbox"
-                    checked={selectedLibraries.includes(lib.id)}
-                    onChange={() => toggleLibrary(lib.id)}
-                  />
-                  <div className="library-info">
-                    <span className="library-name">{lib.name}</span>
-                    <span className="library-desc">{lib.description}</span>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="compiler-flags">Custom Compiler Flags</label>
-            <input
-              id="compiler-flags"
-              type="text"
-              value={compilerFlags}
-              onChange={(e) => setCompilerFlags(e.target.value)}
-              placeholder="-O2 -Wall"
-            />
-            <span className="form-hint">
-              Additional flags passed to the compiler
-            </span>
-          </div>
-        </div>
-
-        <div className="modal-footer">
-          <button className="btn-secondary" onClick={onClose}>
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title="Edit project"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            className="btn-primary"
-            onClick={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? "Saving..." : "Save Changes"}
-          </button>
+          </Button>
+          <Button variant="primary" onClick={handleSave} disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save changes"}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <Field label="Project name">
+          <Input
+            id="project-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="My Project"
+          />
+        </Field>
+
+        <Field label="Description">
+          <Textarea
+            id="project-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="A brief description of your project..."
+            rows={3}
+          />
+        </Field>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-ink-muted">Libraries</span>
+          <div className="flex flex-col gap-2">
+            {AVAILABLE_LIBRARIES.map((lib) => (
+              <Checkbox
+                key={lib.id}
+                checked={selectedLibraries.includes(lib.id)}
+                onChange={() => toggleLibrary(lib.id)}
+                label={
+                  <span className="flex flex-col">
+                    <span className="font-mono text-sm text-ink">
+                      {lib.name}
+                    </span>
+                    <span className="text-xs text-ink-faint">
+                      {lib.description}
+                    </span>
+                  </span>
+                }
+              />
+            ))}
+          </div>
         </div>
+
+        <Field
+          label="Custom compiler flags"
+          hint="Additional flags passed to the compiler"
+        >
+          <Input
+            id="compiler-flags"
+            type="text"
+            value={compilerFlags}
+            onChange={(e) => setCompilerFlags(e.target.value)}
+            placeholder="-O2 -Wall"
+          />
+        </Field>
       </div>
-    </div>
+    </Dialog>
   );
 }
