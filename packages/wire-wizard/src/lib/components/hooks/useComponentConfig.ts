@@ -10,6 +10,7 @@ import { snapToGrid } from '../../core/utils';
 import { viewportCenterInWorld, measureCanvas } from '../../canvas/viewportCenter';
 import { reconcilePoints, reattachWires } from '../reconcilePoints';
 import {
+  COMPONENT_GEOMETRY_VERSION,
   generateComponent,
   getComponent,
   type ComponentDefinition,
@@ -108,6 +109,7 @@ export function useComponentConfig({
       componentConfig,
       componentType: component.metadata.id,
       rotation: 0,
+      geometryVersion: COMPONENT_GEOMETRY_VERSION,
       wiresOnTop: wiresOnTop ?? true,
     };
 
@@ -175,6 +177,7 @@ export function useComponentConfig({
           width: w,
           height: h,
           svgViewBox: `0 0 ${w} ${h}`,
+          geometryVersion: COMPONENT_GEOMETRY_VERSION,
           wiresOnTop: wiresOnTop ?? block.wiresOnTop,
           label: blockName?.trim() ? blockName.trim() : block.label,
         };
@@ -223,6 +226,7 @@ export function useComponentConfig({
         componentConfig,
         componentType: componentToConfig.metadata.id,
         rotation: 0,
+        geometryVersion: COMPONENT_GEOMETRY_VERSION,
         wiresOnTop: wiresOnTop ?? true,
       };
 

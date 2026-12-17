@@ -12,14 +12,15 @@ describe('legend', () => {
   });
 });
 
-// Saved diagrams attach wires to these points by id and position, so a
-// redrawn component has to keep them exactly.
+// Saved diagrams attach wires to these points by id, so a redrawn component
+// has to keep the ids. Positions are pinned too: moving one is allowed, but it
+// changes saved diagrams and needs COMPONENT_GEOMETRY_VERSION bumped.
 describe('redrawn controls keep their wire points', () => {
   const points = (id: string, config = {}) =>
     generateComponent(id, config).connectionPoints.map((p) => [p.id, p.x, p.y]);
 
   it.each([
-    ['pushbutton', {}, [['term1', 21, 80], ['term2', 39, 80]]],
+    ['pushbutton', {}, [['term1', 20, 80], ['term2', 40, 80]]],
     ['toggle-switch', {}, [['top', 30, 5], ['bottom', 30, 75]]],
     ['spst-switch', {}, [['in', 0, 25], ['out', 80, 25]]],
     ['kill-switch', {}, [['nc1', 25, 100], ['nc2', 55, 100]]],

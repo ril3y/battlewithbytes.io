@@ -25,8 +25,8 @@ const VOLTAGE_COLORS: Record<number, string> = {
 
 const SIZES = {
   SB50: { width: 60, height: 50, terminalWidth: 8, terminalSpacing: 20 },
-  SB175: { width: 75, height: 60, terminalWidth: 12, terminalSpacing: 28 },
-  SB350: { width: 95, height: 75, terminalWidth: 16, terminalSpacing: 36 },
+  SB175: { width: 80, height: 60, terminalWidth: 12, terminalSpacing: 30 },
+  SB350: { width: 100, height: 80, terminalWidth: 16, terminalSpacing: 40 },
 };
 
 const DEFAULT_CONFIG: Required<AndersonConnectorConfig> = {

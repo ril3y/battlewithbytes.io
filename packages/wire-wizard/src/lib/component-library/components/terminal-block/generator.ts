@@ -24,23 +24,34 @@ const DEFAULT_CONFIG: Required<TerminalBlockConfig> = {
   bodyColor: '#1a1a1a',
   screwColor: '#cfd2d6',
   showPositionNumbers: true,
-  spacing: 22,
+  spacing: 20,
 };
 
 // Layout constants — top-down view.
-const ROW_GAP = 18;          // vertical spacing between dual-row screw centers
-const TOP_PAD = 12;
-const BOTTOM_PAD = 12;
-const END_CAP_W = 14;        // width of the wider end cap with mounting hole
+const ROW_GAP = 20;          // vertical spacing between dual-row screw centers
+const TOP_PAD = 15;
+const BOTTOM_PAD = 15;
+const END_CAP_W = 15;        // width of the wider end cap with mounting hole
 const SCREW_R = 5;
 const BARRIER_W = 2;
+
+/**
+ * Distance between terminals: a whole number of 10 px steps, so every screw
+ * (half a pitch in from the end cap) lands on the canvas grid. `spacing` is
+ * not in the schema, so it arrives unchecked: anything but a finite number
+ * comes back as NaN, which the registry refuses to draw.
+ */
+function pitch(spacing: unknown): number {
+  if (typeof spacing !== 'number' || !Number.isFinite(spacing)) return NaN;
+  return Math.max(20, Math.round(spacing / 10) * 10);
+}
 
 export function getDimensions(config: TerminalBlockConfig = {}): { width: number; height: number } {
   const c = { ...DEFAULT_CONFIG, ...config };
   const positions = Math.max(2, Math.floor(c.positions));
   const rows = c.rows === 1 ? 1 : 2;
-  const width = END_CAP_W * 2 + positions * c.spacing;
-  const height = rows === 2 ? TOP_PAD + ROW_GAP + BOTTOM_PAD : TOP_PAD + BOTTOM_PAD + 6;
+  const width = END_CAP_W * 2 + positions * pitch(c.spacing);
+  const height = rows === 2 ? TOP_PAD + ROW_GAP + BOTTOM_PAD : TOP_PAD + BOTTOM_PAD;
   return { width, height };
 }
 
@@ -50,6 +61,7 @@ export function generate(config: TerminalBlockConfig = {}): GeneratorResult {
   const rows = c.rows === 1 ? 1 : 2;
   const id = Math.random().toString(36).substring(2, 9);
   const { width, height } = getDimensions(c);
+  const spacing = pitch(c.spacing);
 
   const bodyLight = lightenColor(c.bodyColor, 18);
   const bodyDark = darkenColor(c.bodyColor, 35);
@@ -66,12 +78,12 @@ export function generate(config: TerminalBlockConfig = {}): GeneratorResult {
   const connectionPoints: ConnectionPointDefinition[] = [];
 
   for (let i = 0; i < positions; i++) {
-    const cx = END_CAP_W + i * c.spacing + c.spacing / 2;
+    const cx = END_CAP_W + i * spacing + spacing / 2;
 
     // Barrier between this position and the next (skipped on last position;
     // outer end caps draw their own walls).
     if (i < positions - 1) {
-      const bx = END_CAP_W + (i + 1) * c.spacing - BARRIER_W / 2;
+      const bx = END_CAP_W + (i + 1) * spacing - BARRIER_W / 2;
       positionsSvg += `
         <rect x="${bx}" y="2" width="${BARRIER_W}" height="${height - 4}" fill="${bodyDark}" stroke="${bodyDark}" stroke-width="0.3"/>
       `;

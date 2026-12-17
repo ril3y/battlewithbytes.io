@@ -84,8 +84,8 @@ export function generate(config: PrechargeResistorConfig = {}): GeneratorResult 
   const shrinkLight = lightenColor(c.terminalColor, 15);
   const [b1, b2, b3, b4] = computeBandColors(c.resistance);
 
-  const leftRingCx = 9;
-  const rightRingCx = 131;
+  const leftRingCx = 10;
+  const rightRingCx = 130;
   const studR = studHoleRadius(c.studSize);
 
   const valueLabel = `${c.resistance}Ω ${c.wattage}W`;

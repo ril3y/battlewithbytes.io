@@ -46,20 +46,20 @@ export function generate(config: SHCA1600Config = {}): GeneratorResult {
 
   // ---------- Connection-point coordinates ----------
   // Signal side (LEFT panel)
-  const rca1 = { x: 56, y: 60 };
+  const rca1 = { x: 55, y: 60 };
   const rca2 = { x: 90, y: 60 };
-  const rca3 = { x: 56, y: 130 };
+  const rca3 = { x: 55, y: 130 };
   const rca4 = { x: 90, y: 130 };
 
   // Power side (RIGHT panel)
-  const gnd = { x: 376, y: 80 };
-  const rem = { x: 408, y: 80 };
-  const v12 = { x: 440, y: 80 };
+  const gnd = { x: 375, y: 80 };
+  const rem = { x: 410, y: 80 };
+  const v12 = { x: 445, y: 80 };
 
   // Speaker strip — two rows of binding posts, CH1+ CH1- CH2+ CH2-
   const spkY1 = 130;
   const spkY2 = 168;
-  const spkXs = [378, 410, 442, 474];
+  const spkXs = [375, 410, 445, 480];
   const ch1Pos = { x: spkXs[0], y: spkY1 };
   const ch1Neg = { x: spkXs[1], y: spkY1 };
   const ch2Pos = { x: spkXs[2], y: spkY1 };
@@ -69,8 +69,8 @@ export function generate(config: SHCA1600Config = {}): GeneratorResult {
   // avoid clutter; the user wires to the top row.
 
   // Fans on the outer wings
-  const fanLeft = { x: 9, y: 105 };
-  const fanRight = { x: WIDTH - 9, y: 105 };
+  const fanLeft = { x: 10, y: 105 };
+  const fanRight = { x: WIDTH - 10, y: 105 };
 
   // ---------- SVG body ----------
   const svg = `
@@ -141,7 +141,7 @@ export function generate(config: SHCA1600Config = {}): GeneratorResult {
 
       <!-- INPUT label -->
       <text x="73" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" fill="#fff" font-weight="bold">INPUT</text>
-      <text x="56" y="46" text-anchor="end" font-family="Arial, sans-serif" font-size="6" fill="#fff">1CH</text>
+      <text x="55" y="46" text-anchor="end" font-family="Arial, sans-serif" font-size="6" fill="#fff">1CH</text>
       <text x="90" y="46" text-anchor="start" font-family="Arial, sans-serif" font-size="6" fill="#fff">2CH</text>
 
       <!-- RCA jacks (upper pair) -->

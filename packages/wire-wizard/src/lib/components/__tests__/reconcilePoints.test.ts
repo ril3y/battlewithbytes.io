@@ -1,6 +1,7 @@
 import { generateComponent } from '../../component-library';
 import type { ConnectionPoint } from '../../core/types';
 import { reconcilePoints, reattachWires, recordOverrides } from '../reconcilePoints';
+import { upgradeDiagramGeometry } from '../upgradeGeometry';
 import { canOpenPinout } from '../../pinout/pinoutTarget';
 import type { Block, Wire } from '../../core/types';
 
@@ -346,7 +347,9 @@ describe('canOpenPinout', () => {
 
 describe('the bundled demo diagram (saved before the pinout generators)', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const demo = require('../../../../../../apps/web/src/app/tools/wire-wizard/demo-diagram.json') as { blocks: Block[]; wires: Wire[] };
+  const saved = require('../../../../../../apps/web/src/app/tools/wire-wizard/demo-diagram.json') as { blocks: Block[]; wires: Wire[] };
+  // As the app loads it: components saved with an older layout laid out again.
+  const demo = upgradeDiagramGeometry(saved);
 
   it('updating each Kelly and hub motor keeps every wire and infers no edits', () => {
     let wires = demo.wires;

@@ -105,6 +105,7 @@ export interface Block {
   flipH?: boolean; // Mirror the block visual horizontally (connection-point x is also mirrored at toggle time)
   flipV?: boolean; // Mirror the block visual vertically
   pinout?: PinoutLayout; // Optional connector pinout used by the bus drill-in view
+  geometryVersion?: number; // COMPONENT_GEOMETRY_VERSION the size and wire points were generated with (absent: 1)
 }
 
 export interface Wire {

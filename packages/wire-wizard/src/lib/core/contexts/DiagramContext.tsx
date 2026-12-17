@@ -11,6 +11,7 @@ import {
 } from '../constants';
 import { useHistory } from '../../persistence/useHistory';
 import { getComponent } from '../../component-library';
+import { upgradeDiagramGeometry } from '../../components/upgradeGeometry';
 
 /**
  * Normalize legacy `Block.componentType` values like 'power-distribution/bus-bar'
@@ -26,6 +27,15 @@ export function migrateBlockComponentType(block: Block): Block {
     return { ...block, componentType: stripped };
   }
   return block;
+}
+
+/**
+ * What every loaded diagram goes through, whichever way it arrives (autosave,
+ * an imported file, or a diagram handed to the provider): old component type
+ * names resolved, and components saved with an older layout laid out again.
+ */
+export function upgradeLoadedDiagram<T extends { blocks: Block[]; wires: Wire[] }>(data: T): T {
+  return upgradeDiagramGeometry({ ...data, blocks: data.blocks.map(migrateBlockComponentType) });
 }
 
 /**
@@ -143,8 +153,13 @@ export function DiagramProvider({ children, initialData, storageKey: storageKeyP
     }
   }, [storageKeyProp, storageKey]);
 
-  const [blocks, setBlocks] = useState<Block[]>(initialData?.blocks ?? DEFAULT_BLOCKS);
-  const [wires, setWires] = useState<Wire[]>(initialData?.wires ?? []);
+  // The diagram handed in (the read-only viewer's, or a host's starting
+  // point) gets the same upgrade as a stored one. Read once, like the state.
+  const [initial] = useState(() =>
+    upgradeLoadedDiagram({ blocks: initialData?.blocks ?? DEFAULT_BLOCKS, wires: initialData?.wires ?? [] }),
+  );
+  const [blocks, setBlocks] = useState<Block[]>(initial.blocks);
+  const [wires, setWires] = useState<Wire[]>(initial.wires);
   const [busGroups, setBusGroups] = useState<Record<string, BusGroupData>>(initialData?.busGroups ?? {});
   const [gridSize, setGridSize] = useState(DEFAULT_GRID_SIZE);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -154,8 +169,8 @@ export function DiagramProvider({ children, initialData, storageKey: storageKeyP
 
   // Initialize history
   const history = useHistory({
-    blocks: initialData?.blocks ?? DEFAULT_BLOCKS,
-    wires: initialData?.wires ?? [],
+    blocks: initial.blocks,
+    wires: initial.wires,
     busGroups: initialData?.busGroups ?? {},
     version: '1.0'
   });
@@ -174,9 +189,10 @@ export function DiagramProvider({ children, initialData, storageKey: storageKeyP
     }
     const saved = stored.status === 'loaded' ? stored.data : null;
     if (saved) {
-      const migratedBlocks = saved.blocks.map(migrateBlockComponentType);
+      const upgraded = upgradeLoadedDiagram(saved);
+      const migratedBlocks = upgraded.blocks;
       setBlocks(migratedBlocks);
-      setWires(saved.wires);
+      setWires(upgraded.wires);
       // The stored diagram replaces the initial one entirely: start from its
       // own bus groups (none if omitted), dropping groups with no wires, so
       // groups from initialData never leak into a stored diagram.
@@ -188,7 +204,7 @@ export function DiagramProvider({ children, initialData, storageKey: storageKeyP
       });
       setBusGroups(cleanedBusGroups);
       // Reset history with exactly what was loaded
-      history.resetHistory({ ...saved, blocks: migratedBlocks, busGroups: cleanedBusGroups });
+      history.resetHistory({ ...upgraded, busGroups: cleanedBusGroups });
     }
     setIsLoaded(true);
     // Mount-only hydration from localStorage. Re-running this (when `history` takes a

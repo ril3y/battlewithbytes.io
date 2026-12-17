@@ -2,12 +2,15 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ComponentConfigModal } from '../ComponentConfigModal';
 import { getComponent } from '../../../lib/component-library';
-import type { Block, ConnectionPoint } from '../../../lib/core/types';
+import type { Block, ConnectionPoint, Wire } from '../../../lib/core/types';
+import { upgradeDiagramGeometry } from '../../../lib/components/upgradeGeometry';
 
 // Real library, real saved blocks: the two hub motors in the bundled demo were
-// saved before `scale` existed and are mirrored.
+// saved before `scale` existed and are mirrored. Loaded the way the app loads
+// any diagram, so they hold the current layout before they are edited.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const demo = require('../../../../../../apps/web/src/app/tools/wire-wizard/demo-diagram.json') as { blocks: Block[] };
+const saved = require('../../../../../../apps/web/src/app/tools/wire-wizard/demo-diagram.json') as { blocks: Block[]; wires: Wire[] };
+const demo = upgradeDiagramGeometry(saved);
 const motors = demo.blocks.filter((b) => b.componentType === 'hub-motor');
 
 describe('ComponentConfigModal with saved demo blocks', () => {

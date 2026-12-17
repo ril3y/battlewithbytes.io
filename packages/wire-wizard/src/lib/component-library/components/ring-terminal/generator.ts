@@ -25,7 +25,7 @@ const DEFAULT_CONFIG: Required<RingTerminalConfig> = {
 };
 
 const WIDTH = 60;
-const HEIGHT = 35;
+const HEIGHT = 40;
 
 export function getDimensions(config: RingTerminalConfig = {}): { width: number; height: number } {
   const c = { ...DEFAULT_CONFIG, ...config };
@@ -47,7 +47,8 @@ export function generate(config: RingTerminalConfig = {}): GeneratorResult {
   // Ring dimensions based on stud size
   const ringOuterRadius = Math.max(10, c.studSize + 4);
   const ringInnerRadius = Math.max(4, c.studSize / 2);
-  const ringCenterX = ringOuterRadius + 5;
+  // Fixed, so the ring's wire point is on the grid whatever the stud size.
+  const ringCenterX = 15;
   const centerY = HEIGHT / 2;
 
   // Barrel dimensions based on wire gauge

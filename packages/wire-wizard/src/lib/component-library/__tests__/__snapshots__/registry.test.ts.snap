@@ -350,12 +350,12 @@ exports[`component registry metadata is unchanged 1`] = `
         "type": "select",
       },
       "lugSpacing": {
-        "default": 45,
+        "default": 50,
         "description": "Space between lugs in pixels",
         "label": "Lug Spacing",
         "max": 60,
         "min": 30,
-        "step": 5,
+        "step": 10,
         "type": "number",
       },
       "numberOfLugs": {

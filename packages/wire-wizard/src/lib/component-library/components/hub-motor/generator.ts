@@ -30,8 +30,18 @@ const DEFAULT_CONFIG: Required<HubMotorConfig> = {
   voltage: 48,
 };
 
-export function getDimensions(config: HubMotorConfig = {}): { width: number; height: number } {
+/**
+ * The hub's diameter in whole 10 px steps. Everything is laid out from the
+ * hub's centre, so an odd diameter would put the phase wires off the grid.
+ */
+function withSteppedDiameter(config: HubMotorConfig): Required<HubMotorConfig> {
   const c = { ...DEFAULT_CONFIG, ...config };
+  const d = Number.isFinite(c.hubDiameter) ? Math.round(c.hubDiameter / 10) * 10 : DEFAULT_CONFIG.hubDiameter;
+  return { ...c, hubDiameter: Math.min(200, Math.max(80, d)) };
+}
+
+export function getDimensions(config: HubMotorConfig = {}): { width: number; height: number } {
+  const c = withSteppedDiameter(config);
   // Hub on left, cable extends right, splits at end
   const width = c.hubDiameter + 180;
   // Extra height for horizontal connector row below
@@ -40,7 +50,7 @@ export function getDimensions(config: HubMotorConfig = {}): { width: number; hei
 }
 
 export function generate(config: HubMotorConfig = {}): GeneratorResult {
-  const c = { ...DEFAULT_CONFIG, ...config };
+  const c = withSteppedDiameter(config);
   const { width, height } = getDimensions(c);
 
   const uniqueId = Math.random().toString(36).substring(2, 9);
@@ -188,15 +198,15 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
             fill="#f5f5f5" stroke="#999" stroke-width="1"/>
 
       <!-- Connector Port 1 -->
-      <rect x="${connectorStartX - 5}" y="${connectorY - 7}" width="14" height="14" rx="1"
+      <rect x="${connectorStartX - 7}" y="${connectorY - 7}" width="14" height="14" rx="1"
             fill="#ddd" stroke="#aaa" stroke-width="0.5"/>
 
       <!-- Connector Port 2 -->
-      <rect x="${connectorStartX + connectorSpacing - 5}" y="${connectorY - 7}" width="14" height="14" rx="1"
+      <rect x="${connectorStartX + connectorSpacing - 7}" y="${connectorY - 7}" width="14" height="14" rx="1"
             fill="#ddd" stroke="#aaa" stroke-width="0.5"/>
 
       <!-- Connector Port 3 -->
-      <rect x="${connectorStartX + connectorSpacing * 2 - 5}" y="${connectorY - 7}" width="14" height="14" rx="1"
+      <rect x="${connectorStartX + connectorSpacing * 2 - 7}" y="${connectorY - 7}" width="14" height="14" rx="1"
             fill="#ddd" stroke="#aaa" stroke-width="0.5"/>
 
       <!-- Labels -->
@@ -248,23 +258,23 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
       description: 'Motor phase V connection',
     },
     // --- Hall connector (6 pins) — plugs directly into the Kelly Hall connector (DJ7061Y-2.3-11)
-    { id: 'hall-a',   label: 'Hall A',    x: connectorStartX + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 1, signalType: 'signal', description: 'Hall sensor phase A' },
-    { id: 'hall-b',   label: 'Hall B',    x: connectorStartX + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 2, signalType: 'signal', description: 'Hall sensor phase B' },
-    { id: 'hall-c',   label: 'Hall C',    x: connectorStartX + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 3, signalType: 'signal', description: 'Hall sensor phase C' },
-    { id: 'hall-5v',  label: '+5V',       x: connectorStartX + 2, y: connectorY, type: 'power',  shape: 'rectangle', radius: 6, hidden: true, pinNumber: 4, signalType: 'power',  color: '#ff0000', voltage: 5, description: 'Hall sensor +5V supply' },
-    { id: 'hall-gnd', label: 'GND',       x: connectorStartX + 2, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 5, signalType: 'ground', color: '#000000', description: 'Hall sensor ground' },
-    { id: 'hall-tmp', label: 'Motor Tmp', x: connectorStartX + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 6, signalType: 'analog', description: 'Motor temperature sensor' },
+    { id: 'hall-a',   label: 'Hall A',    x: connectorStartX, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 1, signalType: 'signal', description: 'Hall sensor phase A' },
+    { id: 'hall-b',   label: 'Hall B',    x: connectorStartX, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 2, signalType: 'signal', description: 'Hall sensor phase B' },
+    { id: 'hall-c',   label: 'Hall C',    x: connectorStartX, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 3, signalType: 'signal', description: 'Hall sensor phase C' },
+    { id: 'hall-5v',  label: '+5V',       x: connectorStartX, y: connectorY, type: 'power',  shape: 'rectangle', radius: 6, hidden: true, pinNumber: 4, signalType: 'power',  color: '#ff0000', voltage: 5, description: 'Hall sensor +5V supply' },
+    { id: 'hall-gnd', label: 'GND',       x: connectorStartX, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 5, signalType: 'ground', color: '#000000', description: 'Hall sensor ground' },
+    { id: 'hall-tmp', label: 'Motor Tmp', x: connectorStartX, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 6, signalType: 'analog', description: 'Motor temperature sensor' },
 
     // --- Brake / E-brake connector (4 pins)
-    { id: 'brk-sw',  label: 'Brake SW', x: connectorStartX + connectorSpacing + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 1, signalType: 'signal', description: 'Brake switch input' },
-    { id: 'brk-ret', label: 'Return',   x: connectorStartX + connectorSpacing + 2, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 2, signalType: 'ground', description: 'Brake switch return' },
-    { id: 'brk-led', label: 'Brake LED',x: connectorStartX + connectorSpacing + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 3, signalType: 'signal', description: 'Brake LED feedback' },
-    { id: 'brk-gnd', label: 'GND',      x: connectorStartX + connectorSpacing + 2, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 4, signalType: 'ground', description: 'Chassis ground' },
+    { id: 'brk-sw',  label: 'Brake SW', x: connectorStartX + connectorSpacing, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 1, signalType: 'signal', description: 'Brake switch input' },
+    { id: 'brk-ret', label: 'Return',   x: connectorStartX + connectorSpacing, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 2, signalType: 'ground', description: 'Brake switch return' },
+    { id: 'brk-led', label: 'Brake LED',x: connectorStartX + connectorSpacing, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 3, signalType: 'signal', description: 'Brake LED feedback' },
+    { id: 'brk-gnd', label: 'GND',      x: connectorStartX + connectorSpacing, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 4, signalType: 'ground', description: 'Chassis ground' },
 
     // --- Speed / encoder connector (3 pins)
-    { id: 'spd-sig', label: 'Speed Sig', x: connectorStartX + connectorSpacing * 2 + 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 1, signalType: 'signal', description: 'Speed sensor pulse output' },
-    { id: 'spd-5v',  label: '+5V',       x: connectorStartX + connectorSpacing * 2 + 2, y: connectorY, type: 'power',  shape: 'rectangle', radius: 6, hidden: true, pinNumber: 2, signalType: 'power',  color: '#ff0000', voltage: 5, description: 'Speed sensor supply' },
-    { id: 'spd-gnd', label: 'GND',       x: connectorStartX + connectorSpacing * 2 + 2, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 3, signalType: 'ground', color: '#000000', description: 'Speed sensor ground' },
+    { id: 'spd-sig', label: 'Speed Sig', x: connectorStartX + connectorSpacing * 2, y: connectorY, type: 'signal', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 1, signalType: 'signal', description: 'Speed sensor pulse output' },
+    { id: 'spd-5v',  label: '+5V',       x: connectorStartX + connectorSpacing * 2, y: connectorY, type: 'power',  shape: 'rectangle', radius: 6, hidden: true, pinNumber: 2, signalType: 'power',  color: '#ff0000', voltage: 5, description: 'Speed sensor supply' },
+    { id: 'spd-gnd', label: 'GND',       x: connectorStartX + connectorSpacing * 2, y: connectorY, type: 'ground', shape: 'rectangle', radius: 6, hidden: true, pinNumber: 3, signalType: 'ground', color: '#000000', description: 'Speed sensor ground' },
 
     // Three bus ports — one per visible white connector rectangle on the SVG body.
     {
@@ -272,7 +282,7 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
       legacyIds: ['harness-1'],
       legacyLabels: ['Harness 1'],
       label: 'Hall',
-      x: connectorStartX + 2,
+      x: connectorStartX,
       y: connectorY,
       type: 'signal',
       shape: 'circle',
@@ -286,7 +296,7 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
       legacyIds: ['harness-2'],
       legacyLabels: ['Harness 2'],
       label: 'Brake',
-      x: connectorStartX + connectorSpacing + 2,
+      x: connectorStartX + connectorSpacing,
       y: connectorY,
       type: 'signal',
       shape: 'circle',
@@ -300,7 +310,7 @@ export function generate(config: HubMotorConfig = {}): GeneratorResult {
       legacyIds: ['harness-3'],
       legacyLabels: ['Harness 3'],
       label: 'Speed',
-      x: connectorStartX + connectorSpacing * 2 + 2,
+      x: connectorStartX + connectorSpacing * 2,
       y: connectorY,
       type: 'signal',
       shape: 'circle',

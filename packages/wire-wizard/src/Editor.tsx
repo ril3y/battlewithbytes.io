@@ -19,7 +19,7 @@ import {
 } from './lib/persistence/fileOperations';
 import type { DiagramData } from './lib/core/types';
 import { parseDiagram, DiagramValidationError } from './lib/core/validateDiagram';
-import { migrateBlockComponentType } from './lib/core/contexts/DiagramContext';
+import { upgradeLoadedDiagram } from './lib/core/contexts/DiagramContext';
 
 export interface WireWizardEditorProps {
   /** Diagram to load on first mount. After mount, the editor manages its own state. */
@@ -112,10 +112,11 @@ function WiringEditor({
 
   const loadFromFile = () =>
     importFromFile((data) => {
-      // Same migration the autosave path applies, so files exported by older
-      // versions resolve their component types.
-      setBlocks(data.blocks.map(migrateBlockComponentType));
-      setWires(data.wires);
+      // Same upgrade the autosave path applies, so files exported by older
+      // versions resolve their component types and take the current layout.
+      const upgraded = upgradeLoadedDiagram(data);
+      setBlocks(upgraded.blocks);
+      setWires(upgraded.wires);
       // An imported file replaces the diagram, so stale bus groups go too.
       setBusGroups(data.busGroups ?? {});
     });

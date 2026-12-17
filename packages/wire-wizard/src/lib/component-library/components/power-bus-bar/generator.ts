@@ -31,10 +31,10 @@ const DEFAULT_CONFIG: Required<PowerBusBarConfig> = {
   showLabel: true,
 };
 
-const STUD_SPACING = 32;
-const END_CAP_W = 22;
-const HEIGHT = 56;
-const RAIL_INSET_Y = 14;
+const STUD_SPACING = 30;
+const END_CAP_W = 20;
+const HEIGHT = 60;
+const RAIL_INSET_Y = 16;
 const RAIL_HEIGHT = HEIGHT - RAIL_INSET_Y * 2;
 
 function studHexRadius(size: 'M6' | 'M8' | 'M10'): number {

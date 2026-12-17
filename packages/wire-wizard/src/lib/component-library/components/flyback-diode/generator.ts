@@ -34,7 +34,7 @@ const DEFAULT_CONFIG: Required<FlybackDiodeConfig> = {
 };
 
 const W = 120;
-const H = 26;
+const H = 30;
 
 function studHoleRadius(studSize: 'M6' | 'M8' | 'M10'): number {
   return studSize === 'M6' ? 1.8 : studSize === 'M8' ? 2.3 : 2.8;
@@ -53,8 +53,8 @@ export function generate(config: FlybackDiodeConfig = {}): GeneratorResult {
   const shrinkDark = darkenColor(c.terminalColor, 30);
   const shrinkLight = lightenColor(c.terminalColor, 15);
 
-  const leftRingCx = 8;
-  const rightRingCx = 112;
+  const leftRingCx = 10;
+  const rightRingCx = 110;
   const studR = studHoleRadius(c.studSize);
 
   // Cathode band placement on the body.
@@ -82,6 +82,8 @@ export function generate(config: FlybackDiodeConfig = {}): GeneratorResult {
         </linearGradient>
       </defs>
 
+      <!-- Drawn around y=13; moved down so the centre line is on the grid. -->
+      <g transform="translate(0, 2)">
       <!-- LEFT RING TERMINAL -->
       <circle cx="${leftRingCx}" cy="13" r="7" fill="url(#ring-grad-${id})" stroke="#666" stroke-width="0.4"/>
       <circle cx="${leftRingCx}" cy="13" r="${studR}" fill="#1a1a1a" stroke="#444" stroke-width="0.3"/>
@@ -113,6 +115,7 @@ export function generate(config: FlybackDiodeConfig = {}): GeneratorResult {
       <rect x="100" y="9.5" width="7" height="7" fill="url(#ring-grad-${id})" stroke="#666" stroke-width="0.3"/>
       <circle cx="${rightRingCx}" cy="13" r="7" fill="url(#ring-grad-${id})" stroke="#666" stroke-width="0.4"/>
       <circle cx="${rightRingCx}" cy="13" r="${studR}" fill="#1a1a1a" stroke="#444" stroke-width="0.3"/>
+      </g>
     </svg>
   `;
 
@@ -124,7 +127,7 @@ export function generate(config: FlybackDiodeConfig = {}): GeneratorResult {
       id: 'lug-left',
       label: leftLabel,
       x: leftRingCx,
-      y: 13,
+      y: 15,
       type: 'power',
       shape: 'circle',
       color: '#ff8800',
@@ -135,7 +138,7 @@ export function generate(config: FlybackDiodeConfig = {}): GeneratorResult {
       id: 'lug-right',
       label: rightLabel,
       x: rightRingCx,
-      y: 13,
+      y: 15,
       type: 'power',
       shape: 'circle',
       color: '#ff8800',

@@ -154,7 +154,7 @@ function block(value: unknown, path: string): void {
   for (const key of ['svgComponent', 'svgViewBox', 'componentType']) str(b, key, path, true);
   if (b.componentConfig !== undefined) record(b.componentConfig, `${path}.componentConfig`);
   if (b.pinout !== undefined) pinout(b.pinout, `${path}.pinout`);
-  for (const key of ['labelOffsetX', 'labelOffsetY', 'labelRotation', 'rotation']) num(b, key, path, true);
+  for (const key of ['labelOffsetX', 'labelOffsetY', 'labelRotation', 'rotation', 'geometryVersion']) num(b, key, path, true);
   for (const key of ['showLabel', 'showConnectionLabels', 'wiresOnTop', 'locked', 'flipH', 'flipV']) bool(b, key, path);
 }
 

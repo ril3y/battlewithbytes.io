@@ -68,8 +68,8 @@ export function generate(config: PushbuttonConfig = {}): GeneratorResult {
       <!-- Contact type -->
       ${legend(51, 50, c.type, { size: 4.6, fill: INK_DIM, anchor: 'end' })}
 
-      ${screwTerminal(id, 21, 60)}
-      ${screwTerminal(id, 39, 60)}
+      ${screwTerminal(id, 20, 60)}
+      ${screwTerminal(id, 40, 60)}
   `;
 
   const svg = wrapSvg(content, WIDTH, HEIGHT, controlDefs(id, c.buttonColor));
@@ -78,7 +78,7 @@ export function generate(config: PushbuttonConfig = {}): GeneratorResult {
     {
       id: 'term1',
       label: 'T1',
-      x: 21,
+      x: 20,
       y: HEIGHT,
       type: 'power',
       color: '#d4a574',
@@ -89,7 +89,7 @@ export function generate(config: PushbuttonConfig = {}): GeneratorResult {
     {
       id: 'term2',
       label: 'T2',
-      x: 39,
+      x: 40,
       y: HEIGHT,
       type: 'power',
       color: '#d4a574',

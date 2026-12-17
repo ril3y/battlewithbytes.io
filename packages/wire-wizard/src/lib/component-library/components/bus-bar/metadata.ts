@@ -41,10 +41,10 @@ export const BUS_BAR_METADATA: ComponentMetadata = {
     lugSpacing: {
       type: 'number',
       label: 'Lug Spacing',
-      default: 45,
+      default: 50,
       min: 30,
       max: 60,
-      step: 5,
+      step: 10,
       description: 'Space between lugs in pixels',
     },
   },

@@ -43,8 +43,19 @@ const DEFAULT_CONFIG: Required<BusBarConfig> = {
 /**
  * Calculate bus bar dimensions for a given configuration
  */
+/**
+ * Lug spacing in whole 10 px steps: the first lug sits half a spacing in from
+ * the margin, so an odd spacing would put every lug off the canvas grid.
+ */
+function lugPitch(spacing: number): number {
+  const n = Number.isFinite(spacing) ? Math.round(spacing / 10) * 10 : 50;
+  return Math.min(60, Math.max(30, n));
+}
+
 export function getDimensions(config: BusBarConfig = {}): { width: number; height: number } {
-  const { numberOfLugs, lugSpacing } = { ...DEFAULT_CONFIG, ...config };
+  const merged = { ...DEFAULT_CONFIG, ...config };
+  const numberOfLugs = merged.numberOfLugs;
+  const lugSpacing = lugPitch(merged.lugSpacing);
   const marginLeft = 25;
   const marginRight = 25;
   const width = marginLeft + marginRight + (numberOfLugs * lugSpacing);
@@ -59,7 +70,8 @@ export function generate(config: BusBarConfig = {}): GeneratorResult {
   const mergedConfig = { ...DEFAULT_CONFIG, ...config };
   // Prioritize barColor from component config if available (Component Modal), then block color (Sidebar), then default
   const barColor = config.barColor || config.color || DEFAULT_CONFIG.barColor;
-  const { numberOfLugs, screwsPerLug, lugSpacing } = mergedConfig;
+  const { numberOfLugs, screwsPerLug } = mergedConfig;
+  const lugSpacing = lugPitch(mergedConfig.lugSpacing);
   const suffix = config.id ? `-${config.id}` : '';
 
   // Validate inputs

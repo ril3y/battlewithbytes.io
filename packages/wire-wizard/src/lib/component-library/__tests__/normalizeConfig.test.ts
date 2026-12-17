@@ -96,7 +96,7 @@ describe('real diagrams are not altered', () => {
 });
 
 describe('non-finite geometry from keys outside the schema', () => {
-  it.each(['bad', NaN, Infinity, 1e308])('terminal-block spacing %p is refused, not drawn as NaN', (spacing) => {
+  it.each(['bad', '-Infinity', NaN, Infinity, -Infinity, 1e308, null, false, []])('terminal-block spacing %p is refused, not drawn as NaN', (spacing) => {
     expect(() => generateComponent('terminal-block', { spacing })).toThrow(/invalid dimensions|connection point/);
     expect(() => getComponentDimensions('terminal-block', { spacing })).toThrow(/invalid dimensions/);
   });

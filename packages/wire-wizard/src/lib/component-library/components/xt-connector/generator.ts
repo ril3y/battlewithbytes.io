@@ -23,8 +23,8 @@ const DEFAULT_CONFIG: Required<XTConnectorConfig> = {
 };
 
 const SIZES = {
-  XT60: { width: 55, height: 40, pinRadius: 4, spacing: 16 },
-  XT90: { width: 70, height: 50, pinRadius: 6, spacing: 22 },
+  XT60: { width: 60, height: 40, pinRadius: 4, spacing: 20 },
+  XT90: { width: 70, height: 50, pinRadius: 6, spacing: 30 },
 };
 
 export function getDimensions(config: XTConnectorConfig = {}): { width: number; height: number } {

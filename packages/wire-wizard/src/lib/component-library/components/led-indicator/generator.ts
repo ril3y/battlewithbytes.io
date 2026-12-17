@@ -25,6 +25,9 @@ const DEFAULT_CONFIG: Required<LEDIndicatorConfig> = {
   shape: 'round',
 };
 
+/** Each lead is two grid cells from the centre line, so wires leave it straight. */
+const LEAD_OFFSET = 10;
+
 const SIZES = {
   small: { width: 30, height: 30, ledRadius: 8, bezelRadius: 12 },
   medium: { width: 40, height: 40, ledRadius: 12, bezelRadius: 16 },
@@ -86,6 +89,10 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
         ` : ''}
       </defs>
 
+      <!-- Leads down to the two wire points -->
+      <rect x="${centerX - LEAD_OFFSET - 1.5}" y="${centerY}" width="3" height="${height - centerY}" fill="#aeb5b9" stroke="#5d6468" stroke-width="0.4"/>
+      <rect x="${centerX + LEAD_OFFSET - 1.5}" y="${centerY}" width="3" height="${height - centerY}" fill="#aeb5b9" stroke="#5d6468" stroke-width="0.4"/>
+
       ${c.shape === 'round' ? `
       <!-- Round bezel -->
       <circle cx="${centerX}" cy="${centerY}" r="${bezelRadius}"
@@ -137,7 +144,7 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
     {
       id: 'anode',
       label: '+',
-      x: centerX - 8,
+      x: centerX - LEAD_OFFSET,
       y: height,
       type: 'power',
       color: '#cc0000',
@@ -148,7 +155,7 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
     {
       id: 'cathode',
       label: '-',
-      x: centerX + 8,
+      x: centerX + LEAD_OFFSET,
       y: height,
       type: 'ground',
       color: '#333333',

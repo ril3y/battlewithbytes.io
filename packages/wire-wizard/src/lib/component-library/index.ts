@@ -19,6 +19,7 @@
 import type { ComponentDefinition, ConfigField, ConnectionPointDefinition, GeneratorResult } from './types';
 import { sanitizeSvg } from './utils/sanitizeSvg';
 import { normalizeConfig } from './normalizeConfig';
+import { DEFAULT_GRID_SIZE } from '../core/constants';
 export { normalizeConfig, maxArrayItems } from './normalizeConfig';
 
 // Import component generators - Power Distribution
@@ -168,7 +169,9 @@ const WIRES_ON_TOP_FIELD: ConfigField = {
 };
 
 function clampScale(raw: unknown): number {
-  const n = typeof raw === 'number' ? raw : Number(raw);
+  // Only a number, or a string holding one, is a scale. Anything else out of
+  // a saved file (an object cannot even be turned into a number safely) is 1.
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN;
   if (!Number.isFinite(n) || n <= 0) return 1;
   return Math.min(SCALE_BOUNDS.max, Math.max(SCALE_BOUNDS.min, n));
 }
@@ -214,29 +217,70 @@ function stripFrameworkKeys(config: Record<string, unknown> | undefined): Record
   return out;
 }
 
+const snapToGrid = (n: number) => Math.round(n / DEFAULT_GRID_SIZE) * DEFAULT_GRID_SIZE;
+
+/**
+ * The size a component is drawn at for a given scale.
+ *
+ * A scaled size rarely lands on the canvas grid (40 at 70% is 28), so it is
+ * rounded to whole cells. Width + height is also kept a whole number of
+ * double cells: a block turns about its centre, and otherwise a quarter turn
+ * would leave every wire point half a cell off the grid.
+ */
+function scaledSize(native: { width: number; height: number }, scale: number): { width: number; height: number } {
+  if (scale === 1) return native;
+  const exactH = native.height * scale;
+  const width = Math.max(DEFAULT_GRID_SIZE, snapToGrid(native.width * scale));
+  let height = Math.max(DEFAULT_GRID_SIZE, snapToGrid(exactH));
+  if ((width + height) % (2 * DEFAULT_GRID_SIZE) !== 0) {
+    // Move the height one cell towards its exact value (or up, at the minimum).
+    height += exactH < height && height > DEFAULT_GRID_SIZE ? -DEFAULT_GRID_SIZE : DEFAULT_GRID_SIZE;
+  }
+  return { width, height };
+}
+
 /**
  * Apply uniform scaling to a generator's output. Stretches the outer SVG via
- * its width/height attributes (viewBox stays at native), and multiplies every
- * connection-point coordinate by the same factor.
+ * its width/height attributes (viewBox stays at native), and moves every
+ * connection point with it.
+ *
+ * The drawing keeps its proportions inside the rounded size (see scaledSize),
+ * centred, which is how an SVG fits its viewBox by default. Each point is
+ * placed where the drawing shows it and then moved to the nearest grid line,
+ * at most half a cell away, because a wire cannot run straight into a point
+ * that is off the grid. The exception is a scale so small that two separate
+ * points would land on the same spot: there the points stay exactly where
+ * the drawing has them.
  */
 function applyScaleToResult(result: GeneratorResult, scale: number): GeneratorResult {
   if (scale === 1) return result;
-  const W = result.dimensions.width * scale;
-  const H = result.dimensions.height * scale;
+  const native = result.dimensions;
+  const { width: W, height: H } = scaledSize(native, scale);
   // Replace just the outer <svg ... width="..." height="..." attrs. The
   // non-greedy [^>]*? stops at the first '>', so this never touches inner
   // <svg>/<rect>/etc. width attributes.
   const svg = result.svg
     .replace(/(<svg\b[^>]*?)\bwidth="[^"]*"/, `$1width="${W}"`)
     .replace(/(<svg\b[^>]*?)\bheight="[^"]*"/, `$1height="${H}"`);
+
+  const fit = native.width > 0 && native.height > 0 ? Math.min(W / native.width, H / native.height) : scale;
+  const offsetX = (W - native.width * fit) / 2;
+  const offsetY = (H - native.height * fit) / 2;
+  const drawn = result.connectionPoints.map((cp) => ({ x: offsetX + cp.x * fit, y: offsetY + cp.y * fit }));
+  const snapped = drawn.map((p) => ({
+    x: Math.min(W, Math.max(0, snapToGrid(p.x))),
+    y: Math.min(H, Math.max(0, snapToGrid(p.y))),
+  }));
+
+  // Points that share a spot at native size (the pins behind a bus port) are
+  // meant to; any other two landing together means the grid is too coarse.
+  const spots = (points: Array<{ x: number; y: number }>) => new Set(points.map((p) => `${p.x},${p.y}`)).size;
+  const positions = spots(snapped) === spots(result.connectionPoints) ? snapped : drawn;
+
   return {
     svg,
     dimensions: { width: W, height: H },
-    connectionPoints: result.connectionPoints.map((cp) => ({
-      ...cp,
-      x: cp.x * scale,
-      y: cp.y * scale,
-    })),
+    connectionPoints: result.connectionPoints.map((cp, i) => ({ ...cp, ...positions[i] })),
   };
 }
 
@@ -262,6 +306,20 @@ function assertFiniteResult(id: string, result: GeneratorResult): void {
 }
 
 /**
+ * Run a raw generator the way the registry does: config normalized, output
+ * scaled, checked for finite numbers. The SVG is not yet sanitized.
+ */
+function layOut(def: ComponentDefinition, config: Record<string, unknown> | undefined): GeneratorResult {
+  const scale = clampScale(config?.scale ?? 1);
+  // Bound counts and coerce types first: config comes from diagram JSON
+  // and generators loop on it.
+  const native = def.generate(normalizeConfig(def.metadata.config, stripFrameworkKeys(config)));
+  const result = applyDefaultPointColors(applyScaleToResult(native, scale));
+  assertFiniteResult(def.metadata.id, result);
+  return result;
+}
+
+/**
  * Wrap a raw component definition with framework-level config fields. Auto-
  * injects `scale` (size) and `wiresOnTop` (rendering layer) into the config
  * schema, scales the generator's output uniformly, and strips framework keys
@@ -278,12 +336,7 @@ function withFrameworkFields(def: ComponentDefinition): ComponentDefinition {
       },
     },
     generate: (config) => {
-      const scale = clampScale(config?.scale ?? 1);
-      // Bound counts and coerce types first: config comes from diagram JSON
-      // and generators loop on it.
-      const native = def.generate(normalizeConfig(def.metadata.config, stripFrameworkKeys(config)));
-      const result = applyDefaultPointColors(applyScaleToResult(native, scale));
-      assertFiniteResult(def.metadata.id, result);
+      const result = layOut(def, config);
       // Generators interpolate user-supplied config into markup that is later
       // inserted as HTML; sanitize at the single exit point.
       return { ...result, svg: sanitizeSvg(result.svg) };
@@ -292,7 +345,7 @@ function withFrameworkFields(def: ComponentDefinition): ComponentDefinition {
       ? (config) => {
           const scale = clampScale(config?.scale ?? 1);
           const d = def.getDimensions!(normalizeConfig(def.metadata.config, stripFrameworkKeys(config)));
-          const scaled = { width: d.width * scale, height: d.height * scale };
+          const scaled = scaledSize(d, scale);
           assertFiniteDimensions(def.metadata.id, scaled);
           return scaled;
         }
@@ -555,6 +608,53 @@ export function generateComponent(id: string, config: Record<string, unknown> = 
     throw new Error(`Unknown component: ${id}`);
   }
   return component.generate(config);
+}
+
+/**
+ * Bumped whenever a generator moves its wire points or changes size. A block
+ * records the version it was laid out with (`Block.geometryVersion`), and a
+ * diagram saved by an older version is brought up to date when it is loaded
+ * (see lib/components/upgradeGeometry.ts). Bump it together with an entry
+ * in GEOMETRY_CHANGES.
+ *
+ * 2: every wire point on the canvas grid.
+ */
+export const COMPONENT_GEOMETRY_VERSION = 2;
+
+/** The scale a component is actually drawn at for this config: 1 unless a valid one is set. */
+export function componentScale(config: Record<string, unknown> | undefined): number {
+  return clampScale(config?.scale ?? 1);
+}
+
+/**
+ * The components each version laid out differently from the one before.
+ * Blocks of any other component are left as they are by the upgrade, which
+ * matters because a wire point can have been moved by hand. A component that
+ * changes without being listed here keeps its old points under the new
+ * drawing; the layout snapshot in __tests__/grid.test.ts fails to say so.
+ */
+export const GEOMETRY_CHANGES: Record<number, readonly string[]> = {
+  2: [
+    'anderson-connector', 'battery-symbol', 'bus-bar', 'flyback-diode', 'hub-motor', 'kelly-kls',
+    'led-indicator', 'power-bus-bar', 'precharge-resistor', 'pushbutton', 'ring-terminal',
+    'shca-1600-4', 'terminal-block', 'xt-connector',
+  ],
+};
+
+/**
+ * A component's size and wire points, without its drawing. Same result as
+ * generateComponent for those two, but needs no DOM and skips sanitizing.
+ */
+export function generateComponentGeometry(
+  id: string,
+  config: Record<string, unknown> = {},
+): Pick<GeneratorResult, 'dimensions' | 'connectionPoints'> {
+  const def = RAW_REGISTRY[id];
+  if (!def) {
+    throw new Error(`Unknown component: ${id}`);
+  }
+  const { dimensions, connectionPoints } = layOut(def, config);
+  return { dimensions, connectionPoints };
 }
 
 /**
