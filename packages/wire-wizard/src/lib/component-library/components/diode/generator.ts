@@ -21,7 +21,7 @@ export interface DiodeConfig {
 
 const DEFAULT_CONFIG: Required<DiodeConfig> = {
   diodeType: 'standard',
-  bodyColor: '#1a1a1a',
+  bodyColor: '#dbe2df',
   showLabels: true,
   orientation: 'horizontal',
   ledColor: '#ff0000',

@@ -5,6 +5,7 @@
  */
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
+import { darkenColor } from '../../utils/colorUtils';
 
 export interface LEDIndicatorConfig {
   color?: string;
@@ -47,7 +48,9 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
 
   // LED brightness based on state
   const isOn = c.state === 'on';
-  const ledOpacity = isOn ? 1 : 0.4;
+  const ledOpacity = 1;
+  // Unlit, the lens only catches a little light.
+  const shine = isOn ? '#ffffff55' : '#ffffff22';
 
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
@@ -66,8 +69,8 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
         </radialGradient>
         <!-- LED gradient (off state) -->
         <radialGradient id="led-off-${uniqueId}" cx="0.35" cy="0.35" r="0.65">
-          <stop offset="0%" stop-color="${c.color}88"/>
-          <stop offset="100%" stop-color="${c.color}44"/>
+          <stop offset="0%" stop-color="${darkenColor(c.color, 35)}"/>
+          <stop offset="100%" stop-color="${darkenColor(c.color, 70)}"/>
         </radialGradient>
         <!-- Glow effect -->
         ${isOn && c.showGlow ? `
@@ -102,7 +105,7 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
       <!-- Highlight on LED -->
       <ellipse cx="${centerX - ledRadius * 0.3}" cy="${centerY - ledRadius * 0.3}"
                rx="${ledRadius * 0.4}" ry="${ledRadius * 0.3}"
-               fill="#ffffff55"/>
+               fill="${shine}"/>
       ` : `
       <!-- Square bezel -->
       <rect x="${centerX - bezelRadius}" y="${centerY - bezelRadius}"
@@ -125,7 +128,7 @@ export function generate(config: LEDIndicatorConfig = {}): GeneratorResult {
       <!-- Highlight on LED -->
       <rect x="${centerX - ledRadius + 2}" y="${centerY - ledRadius + 2}"
             width="${ledRadius * 0.8}" height="${ledRadius * 0.6}" rx="1"
-            fill="#ffffff55"/>
+            fill="${shine}"/>
       `}
     </svg>
   `;

@@ -18,7 +18,7 @@ export interface GroundSymbolConfig {
 
 const DEFAULT_CONFIG: Required<GroundSymbolConfig> = {
   variant: 'earth',
-  color: '#333333',
+  color: '#dbe2df',
   showLabel: false,
   labelText: 'GND',
 };

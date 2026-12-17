@@ -6,6 +6,9 @@
  */
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
+import { wrapSvg } from '../../utils/svgUtils';
+import { darkenColor, lightenColor } from '../../utils/colorUtils';
+import { controlDefs, legend, partId, slottedScrew, INK_DIM, ON_GREEN } from '../../utils/controlParts';
 
 export interface SPSTSwitchConfig {
   state?: 'open' | 'closed';
@@ -30,77 +33,58 @@ export function getDimensions(): { width: number; height: number } {
 
 export function generate(config: SPSTSwitchConfig = {}): GeneratorResult {
   const c = { ...DEFAULT_CONFIG, ...config };
-  const uniqueId = Math.random().toString(36).substring(2, 9);
+  const id = partId();
 
   const centerY = HEIGHT / 2;
-  const terminalRadius = 6;
-  const leftTermX = 12;
-  const rightTermX = WIDTH - 12;
+  const closed = c.state === 'closed';
+  const pivotX = 22;
+  // Open, the blade lifts clear of the jaw.
+  const bladeAngle = closed ? 0 : -24;
 
-  // Lever angle based on state
-  const leverAngle = c.state === 'closed' ? 0 : -30;
-  const pivotX = leftTermX + 8;
-  const pivotY = centerY;
+  const defs = `${controlDefs(id)}
+    <linearGradient id="post-${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${lightenColor(c.terminalColor, 30)}"/>
+      <stop offset="100%" stop-color="${darkenColor(c.terminalColor, 30)}"/>
+    </linearGradient>
+    <linearGradient id="blade-${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${lightenColor(c.leverColor, 45)}"/>
+      <stop offset="55%" stop-color="${c.leverColor}"/>
+      <stop offset="100%" stop-color="${darkenColor(c.leverColor, 35)}"/>
+    </linearGradient>
+    <linearGradient id="base-${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${lightenColor(c.bodyColor, 12)}"/>
+      <stop offset="100%" stop-color="${darkenColor(c.bodyColor, 30)}"/>
+    </linearGradient>`;
 
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">
-      <defs>
-        <!-- Terminal gradient -->
-        <radialGradient id="term-${uniqueId}" cx="0.3" cy="0.3" r="0.7">
-          <stop offset="0%" stop-color="#f0d0a0"/>
-          <stop offset="100%" stop-color="${c.terminalColor}"/>
-        </radialGradient>
-        <!-- Lever gradient -->
-        <linearGradient id="lever-${uniqueId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#aaa"/>
-          <stop offset="50%" stop-color="${c.leverColor}"/>
-          <stop offset="100%" stop-color="#666"/>
-        </linearGradient>
-        <!-- Body gradient -->
-        <linearGradient id="body-${uniqueId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#444"/>
-          <stop offset="100%" stop-color="${c.bodyColor}"/>
-        </linearGradient>
-      </defs>
+  const content = `
+      <!-- Straps out to the two wire points -->
+      <rect x="0" y="${centerY - 2.5}" width="14" height="5" fill="url(#post-${id})" stroke="#6d5122" stroke-width="0.5"/>
+      <rect x="66" y="${centerY - 2.5}" width="14" height="5" fill="url(#post-${id})" stroke="#6d5122" stroke-width="0.5"/>
 
-      <!-- Switch body/base -->
-      <rect x="5" y="15" width="70" height="20" rx="3"
-            fill="url(#body-${uniqueId})" stroke="#222" stroke-width="1"/>
+      <!-- Insulating base -->
+      <rect x="7" y="14" width="66" height="22" rx="4" fill="url(#base-${id})" stroke="#0b0d0e" stroke-width="1" filter="url(#shadow-${id})"/>
+      <rect x="8.5" y="15.5" width="63" height="19" rx="3" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.8"/>
 
-      <!-- Left terminal (pivot point) -->
-      <circle cx="${leftTermX}" cy="${centerY}" r="${terminalRadius}"
-              fill="url(#term-${uniqueId})" stroke="#aa8855" stroke-width="1"/>
-      <circle cx="${leftTermX}" cy="${centerY}" r="2" fill="#886633"/>
+      <!-- Hinge post and the jaw the blade closes into -->
+      <circle cx="${pivotX}" cy="${centerY}" r="6.5" fill="url(#post-${id})" stroke="#6d5122" stroke-width="0.6"/>
+      <rect x="54" y="${centerY - 6}" width="10" height="12" rx="1.5" fill="url(#post-${id})" stroke="#6d5122" stroke-width="0.6"/>
+      <rect x="54" y="${centerY - 2.2}" width="10" height="4.4" fill="#16191a" fill-opacity="0.6"/>
 
-      <!-- Right terminal (contact point) -->
-      <circle cx="${rightTermX}" cy="${centerY}" r="${terminalRadius}"
-              fill="url(#term-${uniqueId})" stroke="#aa8855" stroke-width="1"/>
-      <circle cx="${rightTermX}" cy="${centerY}" r="2" fill="#886633"/>
-
-      <!-- Fixed contact at right terminal -->
-      <rect x="${rightTermX - 4}" y="${centerY - 3}" width="8" height="6" rx="1"
-            fill="#c0c0c0" stroke="#888" stroke-width="0.5"/>
-
-      <!-- Switch lever (rotates based on state) -->
-      <g transform="rotate(${leverAngle}, ${pivotX}, ${pivotY})">
-        <rect x="${pivotX}" y="${centerY - 3}" width="50" height="6" rx="2"
-              fill="url(#lever-${uniqueId})" stroke="#555" stroke-width="0.5"/>
-        <!-- Contact tip -->
-        <circle cx="${pivotX + 48}" cy="${centerY}" r="4"
-                fill="#e0e0e0" stroke="#888" stroke-width="0.5"/>
+      <!-- Blade with an insulated grip -->
+      <g transform="rotate(${bladeAngle}, ${pivotX}, ${centerY})">
+        <rect x="${pivotX}" y="${centerY - 2.3}" width="40" height="4.6" rx="1.2"
+              fill="url(#blade-${id})" stroke="#3d4447" stroke-width="0.5"/>
+        <rect x="62" y="${centerY - 4.2}" width="13" height="8.4" rx="3.2"
+              fill="#15181a" stroke="#000000" stroke-width="0.6"/>
+        <rect x="64" y="${centerY - 2.8}" width="9" height="1.4" rx="0.7" fill="#ffffff" fill-opacity="0.12"/>
       </g>
+      ${slottedScrew(id, pivotX, centerY, 3.4)}
 
-      <!-- Pivot screw -->
-      <circle cx="${pivotX}" cy="${centerY}" r="4" fill="#666" stroke="#444" stroke-width="0.5"/>
-      <circle cx="${pivotX}" cy="${centerY}" r="2" fill="#888"/>
-
-      <!-- State indicator -->
-      <text x="${WIDTH / 2}" y="10" text-anchor="middle"
-            font-family="Arial, sans-serif" font-size="8" fill="#888">
-        ${c.state === 'closed' ? 'ON' : 'OFF'}
-      </text>
-    </svg>
+      <!-- State -->
+      ${legend(WIDTH / 2, 46, closed ? 'ON' : 'OFF', { size: 6, fill: closed ? ON_GREEN : INK_DIM })}
   `;
+
+  const svg = wrapSvg(content, WIDTH, HEIGHT, defs);
 
   const connectionPoints: ConnectionPointDefinition[] = [
     {

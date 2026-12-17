@@ -6,16 +6,9 @@
  */
 
 import type { GeneratorResult, ConnectionPointDefinition } from '../../types';
-import {
-    lightenColor,
-    darkenColor,
-    withAlpha
-} from '../../utils/colorUtils';
-import {
-    metallicGradient,
-    wrapSvg,
-    textLabel
-} from '../../utils/svgUtils';
+import { wrapSvg } from '../../utils/svgUtils';
+import { lightenColor, darkenColor } from '../../utils/colorUtils';
+import { controlDefs, legend, partId, INK, INK_DIM } from '../../utils/controlParts';
 
 export interface RelayConfig {
     type?: '4-pin' | '5-pin'; // 4-pin (SPST) or 5-pin (SPDT)
@@ -59,116 +52,76 @@ export function generate(config: RelayConfig = {}): GeneratorResult {
     // Body size 70x70, centered at (15, 15)
     // Terminals protrude from sides for easy wiring
 
+    const id = partId();
+    const fivePin = type === '5-pin';
+    const wire = '#a9b8b2';
+
     const defs = `
-    ${metallicGradient('terminal-metal', '#c0c0c0', 'vertical')}
-    <linearGradient id="body-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:${lightenColor(bodyColor, 20)}"/>
-      <stop offset="50%" style="stop-color:${bodyColor}"/>
-      <stop offset="100%" style="stop-color:${darkenColor(bodyColor, 10)}"/>
+    ${controlDefs(id)}
+    <linearGradient id="body-${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${lightenColor(bodyColor, 22)}"/>
+      <stop offset="55%" stop-color="${lightenColor(bodyColor, 6)}"/>
+      <stop offset="100%" stop-color="${darkenColor(bodyColor, 15)}"/>
     </linearGradient>
-    <filter id="drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
-      <feOffset dx="2" dy="2" result="offsetblur"/>
-      <feComponentTransfer>
-        <feFuncA type="linear" slope="0.3"/>
-      </feComponentTransfer>
-      <feMerge>
-        <feMergeNode/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <linearGradient id="blade-${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef1f2"/>
+      <stop offset="50%" stop-color="#aab2b6"/>
+      <stop offset="100%" stop-color="#d5dadc"/>
+    </linearGradient>
   `;
 
-    let content = '';
+    // Blade terminals reach the edge of the drawing, where the wires attach.
+    const blade = (x: number, y: number, w: number, h: number, holeX: number, holeY: number) => `
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="url(#blade-${id})" stroke="#4a5155" stroke-width="0.6"/>
+      <circle cx="${holeX}" cy="${holeY}" r="2" fill="#16191a" fill-opacity="0.55"/>`;
 
-    // Draw Terminals first (so they are under the body)
+    let content = `
+      ${blade(44, 0, 12, 22, 50, 6)}
+      ${blade(44, 78, 12, 22, 50, 94)}
+      ${blade(0, 44, 22, 12, 6, 50)}
+      ${blade(78, 44, 22, 12, 94, 50)}
 
-    // Terminal 30 (Bottom)
-    content += drawTerminal(50, 85, 'bottom');
-    // Terminal 87 (Top)
-    content += drawTerminal(50, 15, 'top');
-    // Terminal 85 (Left)
-    content += drawTerminal(15, 50, 'left');
-    // Terminal 86 (Right)
-    content += drawTerminal(85, 50, 'right');
+      <rect x="18" y="18" width="64" height="64" rx="7" fill="url(#body-${id})" stroke="#000000" stroke-width="1" filter="url(#shadow-${id})"/>
+      <rect x="20" y="20" width="60" height="60" rx="5.5" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="0.8"/>
+    `;
 
-    // Terminal 87a (Center - only for 5-pin)
-    // Usually 87a is in the middle. We'll put it slightly offset or in standard position.
-    // Standard Bosch: 30(Bot), 87(Top), 85(Left), 86(Right), 87a(Center)
-    if (type === '5-pin') {
-        // Put 87a slightly to the side or overlapping 87? 
-        // In a flat diagram, 87a often sits in the middle.
-        // Let's place it center but maybe visually distinct.
-        // Ideally connection points shouldn't overlap.
-        // Let's angle it or put it near 87.
-        // Let's put 87a at top-left corner area to avoid overcrowding 87 (Top).
-        // Actually, standard visual representation:
-        // 30 Bottom, 87 Top, 85 Left, 86 Right. 87a Center.
-        // But for wiring, center is hard to hit if schematic is there.
-        // Let's put 87a at Top-Left (25, 25) ?
-        content += drawTerminal(35, 35, 'center');
-    }
-
-    // Relay Body
-    content += `
-    <g filter="url(#drop-shadow)">
-      <rect x="20" y="20" width="60" height="60" rx="4" fill="url(#body-gradient)" stroke="#000" stroke-width="1"/>
-      <!-- Inner bevel/highlight -->
-      <rect x="22" y="22" width="56" height="56" rx="3" fill="none" stroke="${withAlpha('#ffffff', 0.1)}" stroke-width="1"/>
-    </g>
-  `;
-
-    // Schematic / Labels
     if (showSchematic) {
-        // Basic Schematic Symbol on top
+        // The arm rests on 87a (normally closed). With four pins it rests open.
+        const armX = fivePin ? 38.6 : 42;
+        const armY = fivePin ? 38.6 : 40;
+        // Where the coil lead crosses the arm it hops over: no connection.
+        const hopX = 50 - ((50 - armX) * (68 - 50)) / (68 - armY);
         content += `
-        <!-- Schematic Lines -->
-        <g stroke="#888" stroke-width="1.5" fill="none">
-          <!-- Coil (85-86) -->
-          <path d="M25 50 L35 50" /> <!-- From 85 -->
-          <path d="M65 50 L75 50" /> <!-- From 86 -->
-          <!-- Coil Box -->
-          <rect x="35" y="42" width="30" height="16" stroke="#888" fill="none"/>
-          <line x1="35" y1="42" x2="65" y2="58" stroke="#888" stroke-width="0.5"/> <!-- Diagonal for coil symbol -->
-          
-          <!-- Switch (30-87) -->
-          <path d="M50 75 L50 63" /> <!-- From 30 -->
-          <circle cx="50" cy="63" r="1.5" fill="#888" stroke="none"/> <!-- Pivot -->
-          
-          <!-- Arm -->
-          <line x1="50" y1="63" x2="50" y2="40" stroke="#888"/> <!-- Arm moving parts -->
-          
-          <!-- Contact 87 -->
-          <line x1="45" y1="35" x2="55" y2="35" stroke="#888"/> <!-- Plate -->
-          <path d="M50 35 L50 25" /> <!-- To 87 -->
+        <g stroke="${wire}" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Coil, 85 to 86 -->
+          <path d="M18 50 L24 50"/>
+          <rect x="24" y="45" width="14" height="10" rx="1"/>
+          <path d="M24 55 L38 45" stroke-width="0.8"/>
+          <path d="M38 50 L${(hopX - 2.5).toFixed(2)} 50 A2.5 2.5 0 0 1 ${(hopX + 2.5).toFixed(2)} 50 L82 50"/>
+          <!-- Contact, 30 to 87 -->
+          <path d="M50 82 L50 68"/>
+          <path d="M50 68 L${armX} ${armY}"/>
+          <path d="M50 18 L50 30"/>
+          <path d="M46 30 L54 30"/>
         </g>
-      `;
-
-        if (type === '5-pin') {
-            // Contact 87a
-            content += `
-            <g stroke="#888" stroke-width="1.5" fill="none">
-               <line x1="40" y1="45" x2="45" y2="45" stroke="#888"/> <!-- 87a Contact -->
-               <path d="M40 45 L35 40" /> <!-- To 87a terminal -->
-            </g>
-          `;
-        }
+        <circle cx="50" cy="68" r="1.7" fill="${wire}"/>`;
     }
 
-    // Text Labels
-    content += textLabel(50, 90, '30', { fontSize: 8, fill: '#aaa', bold: true, anchor: 'middle' }); // 30 Label
-    content += textLabel(50, 18, '87', { fontSize: 8, fill: '#aaa', bold: true, anchor: 'middle' }); // 87 Label
-    content += textLabel(18, 52, '85', { fontSize: 8, fill: '#aaa', bold: true, anchor: 'middle' }); // 85 Label
-    content += textLabel(82, 52, '86', { fontSize: 8, fill: '#aaa', bold: true, anchor: 'middle' }); // 86 Label
-
-    if (type === '5-pin') {
-        content += textLabel(35, 33, '87a', { fontSize: 7, fill: '#aaa', bold: true, anchor: 'middle' });
+    if (fivePin) {
+        content += `
+        <circle cx="35" cy="35" r="4.6" fill="url(#brass-${id})" stroke="#6d5122" stroke-width="0.6"/>
+        ${legend(35, 27.6, '87a', { size: 5, fill: INK })}`;
     }
 
-    // Main Label (e.g., "RELAY")
-    content += textLabel(50, 12, label || 'RELAY', { fontSize: 9, fill: '#fff', bold: true, anchor: 'middle' });
-    // Specs
-    content += textLabel(50, 95, `${voltage}V ${amperage}A`, { fontSize: 8, fill: '#666', anchor: 'middle' });
+    // Terminal numbers sit beside their blades, clear of the wire dots.
+    content += `
+      ${legend(59, 12, '87', { size: 6.5, anchor: 'start' })}
+      ${legend(59, 95, '30', { size: 6.5, anchor: 'start' })}
+      ${legend(9, 41, '85', { size: 6.5 })}
+      ${legend(91, 41, '86', { size: 6.5 })}
+      ${legend(66, 29.5, label || 'RELAY', { size: 5.5, maxWidth: 25 })}
+      ${legend(66, 76, `${voltage}V ${amperage}A`, { size: 4.8, fill: INK_DIM, maxWidth: 25 })}
+    `;
 
     // Wiring Definitions
     const connectionPoints: ConnectionPointDefinition[] = [
@@ -233,60 +186,6 @@ export function generate(config: RelayConfig = {}): GeneratorResult {
         dimensions: { width: WIDTH, height: HEIGHT },
         connectionPoints
     };
-}
-
-function drawTerminal(x: number, y: number, orientation: 'top' | 'bottom' | 'left' | 'right' | 'center'): string {
-    const w = 12;
-    const h = 16;
-    let tx = x;
-    let ty = y;
-
-    // Adjust position based on orientation to protrude OUT from x,y
-    // x,y is the anchor point on the body edge
-
-    switch (orientation) {
-        case 'bottom':
-            tx = x - w / 2;
-            ty = y;
-            break;
-        case 'top':
-            tx = x - w / 2;
-            ty = y - h;
-            break;
-        case 'left':
-            // Rotation for left/right is applied via the transform below.
-            tx = x - h;
-            ty = y - w / 2;
-            break;
-        case 'right':
-            tx = x;
-            ty = y - w / 2;
-            break;
-        case 'center':
-            tx = x - w / 2;
-            ty = y - h / 2;
-            break;
-    }
-
-    if (orientation === 'left' || orientation === 'right') {
-        return `
-            <g transform="rotate(90, ${x}, ${y})">
-               <rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" fill="url(#terminal-metal)" stroke="#666" stroke-width="0.5" rx="1"/>
-               <circle cx="${x}" cy="${y + h - 4}" r="2" fill="rgba(0,0,0,0.2)"/> <!-- Hole -->
-            </g>
-         `;
-    }
-
-    if (orientation === 'center') {
-        return `
-            <rect x="${tx}" y="${ty}" width="${w}" height="${w}" fill="#d4af37" stroke="#b8860b" stroke-width="1" transform="rotate(45, ${x}, ${y})"/>
-         `;
-    }
-
-    return `
-       <rect x="${tx}" y="${ty}" width="${w}" height="${h}" fill="url(#terminal-metal)" stroke="#666" stroke-width="0.5" rx="1"/>
-       <circle cx="${x}" cy="${ty + h - 4}" r="2" fill="rgba(0,0,0,0.2)"/> <!-- Hole -->
-    `;
 }
 
 export default { generate, getDimensions };

@@ -28,6 +28,9 @@ const BASE_WIDTH = 50;
 const CELL_HEIGHT = 20;
 const MIN_HEIGHT = 50;
 
+/** Line colour: light, because the canvas is dark. */
+const STROKE = '#dbe2df';
+
 export function getDimensions(config: BatterySymbolConfig = {}): { width: number; height: number } {
   const c = { ...DEFAULT_CONFIG, ...config };
   const cellHeight = Math.max(MIN_HEIGHT, 30 + c.cellCount * CELL_HEIGHT);
@@ -54,12 +57,12 @@ export function generate(config: BatterySymbolConfig = {}): GeneratorResult {
     // Long line (positive plate)
     cells += `
       <line x1="10" y1="${y}" x2="40" y2="${y}"
-            stroke="#333" stroke-width="3" stroke-linecap="round"/>
+            stroke="${STROKE}" stroke-width="3" stroke-linecap="round"/>
     `;
     // Short line (negative plate)
     cells += `
       <line x1="17" y1="${y + 8}" x2="33" y2="${y + 8}"
-            stroke="#333" stroke-width="3" stroke-linecap="round"/>
+            stroke="${STROKE}" stroke-width="3" stroke-linecap="round"/>
     `;
   }
 
@@ -71,7 +74,7 @@ export function generate(config: BatterySymbolConfig = {}): GeneratorResult {
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
       <!-- Positive terminal wire -->
       <line x1="${centerX}" y1="${topY}" x2="${centerX}" y2="${cellStartY}"
-            stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+            stroke="${STROKE}" stroke-width="2.5" stroke-linecap="round"/>
 
       <!-- Battery cells -->
       ${cells}
@@ -79,7 +82,7 @@ export function generate(config: BatterySymbolConfig = {}): GeneratorResult {
       <!-- Negative terminal wire -->
       <line x1="${centerX}" y1="${cellStartY + (c.cellCount - 1) * cellSpacing + 8}"
             x2="${centerX}" y2="${bottomY}"
-            stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+            stroke="${STROKE}" stroke-width="2.5" stroke-linecap="round"/>
 
       <!-- Positive marker -->
       <text x="${centerX + 18}" y="12" text-anchor="start"
@@ -87,12 +90,12 @@ export function generate(config: BatterySymbolConfig = {}): GeneratorResult {
 
       <!-- Negative marker -->
       <text x="${centerX + 18}" y="${bottomY - 2}" text-anchor="start"
-            font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="${c.negativeColor}">-</text>
+            font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="${STROKE}">-</text>
 
       ${c.showVoltageLabel ? `
       <!-- Voltage label -->
       <text x="${centerX}" y="${height - 2}" text-anchor="middle"
-            font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#666">
+            font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#8d9894">
         ${c.voltage}V
       </text>
       ` : ''}
