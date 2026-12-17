@@ -1,0 +1,426 @@
+---
+title: "Hacking a head unit into a golf cart dash"
+slug: "flutter-golf-cart-dashboard-android-head-unit"
+date: "2026-12-17"
+excerpt: "I replaced the home screen of a cheap Android head unit with a Flutter dashboard that reads my golf cart's motor controller, charger and battery pack live."
+tags: ["Flutter", "Android", "golf cart", "electric vehicle", "reverse engineering", "Bluetooth LE", "hardware"]
+author: "ril3y"
+coverImage: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/cover.webp"
+---
+
+import DropCap from '../../../components/DropCap'
+
+<DropCap>
+My golf cart has a motor controller that knows the pack voltage, the motor current and the temperature of its own power stage. It has a charger that knows which stage of the charge it is in. None of that reaches the driver. The stock dash shows a speed and a bar for the battery, and the bar is not much use on a lead-acid pack, where the voltage sags under load and recovers when you lift off.
+</DropCap>
+
+So I put an Android head unit in the dash and wrote my own home screen for it. **Cart Dash** is a Flutter launcher and dashboard: speed and charge on a lit arch over the cart, live motor-controller and charger data, trips, charging history, lighting, themes and small drop-in apps. The source is on GitHub at [ril3y/cart-dash](https://github.com/ril3y/cart-dash), and the [project page](/projects/cart-dash) has the short version.
+
+This post covers the parts that took the most work: getting a vendor head unit to boot into my app, reading a motor controller without being able to hurt it, and keeping an app like this testable when the hardware is a vehicle parked in the garage.
+
+![The K706 Android head unit in the dash of a Bintelli golf cart, running Cart Dash with the Synthwave theme](/images/blog/flutter-golf-cart-dashboard-android-head-unit/dash-in-cart.webp)
+
+## A quick tour
+
+Here is a tour, recorded from the head unit with the cart parked: the home screen, trips, the controller, lighting, and the three themes switching live. It runs 1 minute 42 seconds and has no sound.
+
+<video
+  controls
+  muted
+  playsInline
+  preload="metadata"
+  poster="/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-home.webp"
+  className="my-6 w-full rounded-lg border border-line"
+  aria-label="Screen recording of Cart Dash on the head unit: home, trips, controller, lighting and theme switching"
+>
+  <source src="/images/blog/flutter-golf-cart-dashboard-android-head-unit/demo-tour.mp4" type="video/mp4" />
+</video>
+
+## The hardware
+
+It is built and tested on one cart, and today it supports that cart's parts and nothing else.
+
+| Part | What it is |
+|---|---|
+| Cart | 2023 Bintelli 6-seater, 48 V, eight 6 V flooded lead-acid batteries |
+| Head unit | [ROCO K706](https://www.ebay.com/itm/364588508619), a QF-platform Android unit on a Unisoc UIS7862-family chip, 1280 × 720 |
+| Motor controller | EXCAR (Tercel) AC motor controller, firmware 3.1, read over an FTDI FT232 serial cable at 38400 baud |
+| Charger | Lester charger, over Bluetooth LE |
+| Relay box | [Waveshare ESP32-S3-Relay-6CH](https://www.waveshare.com/esp32-s3-relay-6ch.htm) six-relay board with a [Pico-LoRa-SX1262](https://www.waveshare.com/pico-lora-sx1262-868m.htm) hat, on USB, for the lights and a mesh radio |
+| Power | A sealed 48 V to 12 V reducer ([one like this](https://www.amazon.com/dp/B0B5KPXBGW)) wired straight to the pack, feeding the head unit's always-on wire |
+| Mount | A 3D-printed plate shaped to the curve of the dash |
+
+The mount is a curved plate with a screw hole at each corner and a boss in the middle where the head unit attaches. The [Fusion model](https://a360.co/4fwmOUS) is public if you have the same dash.
+
+![CAD render of the 3D-printed dash mount for the head unit: a curved plate with four corner holes and a centre boss](/images/blog/flutter-golf-cart-dashboard-android-head-unit/dash-mount-cad.webp)
+
+### Fitting the head unit
+
+This was the easy part. The wiring was close to unplug and play: the stock unit unplugs and the new one goes in its place. Nothing was cut that cannot be put back, so the original unit is easy to restore if I ever want the cart back to stock.
+
+The head unit came with its own reverse camera, and I use that one. It is much nicer than the stock camera, and the full-screen backup view works as it should when the cart goes into reverse.
+
+### Power with the key off
+
+A car head unit has two power wires: a constant one that keeps it alive and a switched one that wakes it. Golf cart installs often tie both to the key-switched 12 V converter, which means the unit cold boots every time you turn the key, and Android takes its time doing that.
+
+I gave the constant wire its own supply: a sealed 48 V to 12 V reducer connected directly to the pack positive. Mine is not this exact model, but [this one](https://www.amazon.com/dp/B0B5KPXBGW) is close. With the key off the unit sleeps instead of powering down, and it is back within a moment of turning the key. The same always-on supply keeps the USB port live, which is what powers the relay box described further down.
+
+## The home screen takeover
+
+The box says Android 15. The unit reports Android 10 (SDK 29). That set the tone for the rest of the work on it: I stopped trusting labels and kept notes on what I had actually seen on the device, what I had only read in the vendor's apps, and what I was guessing.
+
+These units replace several parts of Android with the vendor's own system apps and services. A separate microcontroller owns the audio EQ, the hardware keys and the car inputs, and apps reach it through a vendor service. The stock Android APIs often see none of it.
+
+The home button was the first example. On this firmware the home key does not use Android's HOME role. It opens whichever package a system property names:
+
+```bash
+setprop persist.sys.new_set_launcher 1
+setprop persist.sys.qf.launcher com.ril3y.cartdash.cart_dash
+cmd package set-home-activity com.ril3y.cartdash.cart_dash/.MainActivity
+```
+
+After that, Home opened Cart Dash. The unit ships with 11 stock launcher themes, and I disabled all of them to keep them out of the way.
+
+That was a mistake, and it is the one piece of advice I would pass on to anyone doing the same thing. With every stock launcher disabled, the only other home activity left is Android's fallback, which shows "Android is starting…" and never goes away. The first time Cart Dash was disabled across a reboot, the unit sat on that screen. **Keep one stock launcher enabled as a fallback**, and never disable your own launcher without checking that the fallback is there.
+
+## Reading the controller
+
+The only controller Cart Dash supports is the one in my cart: an EXCAR controller, sold under the Tercel name, with variable table TFW-P0301 and firmware 3.1. It is the only one I own. It speaks a FreeMASTER-style serial protocol: framed requests to read named variables out of its memory. That was good news, because it meant 188 live readings were available: pack voltage, motor current and speed, throttle position, three temperatures, the state of every digital input.
+
+![The Controller app in Cart Dash showing live motor-controller readings: pack voltage, current, power, motor speed and temperatures](/images/blog/flutter-golf-cart-dashboard-android-head-unit/controller.webp)
+
+It was also the part that worried me. The same protocol that reads memory can write it, and this is the box that decides how much current goes to the motor.
+
+So the default build cannot write. This is enforced in the code path, not by being careful:
+
+- Every frame sent to the controller must be one of three read opcodes. The list lives in one file, and both the Dart encoder and the Mac-side serial bridge are tested against it.
+- Each link checks every frame against that list before a byte goes out.
+- The write path is a separate function that only exists in a build made with an explicit flag, and even then it can only touch five named RAM parameters within fixed ranges. It never writes EEPROM.
+
+The charger gets the same treatment at a different level. Cart Dash can send it Start and Stop. Both need a 1.5 second hold, and both are refused while the last known speed is not zero.
+
+### Drive modes
+
+That guarded write path exists for one feature: drive modes, in the spirit of the Chill and Sport settings on a road car. The cart has a lag at the low end of the throttle that I wanted to tune out, and the controller's pedal response and ramp rates are parameters in its memory.
+
+![The drive mode selector in Cart Dash with simulated data: Chill, Standard, Sport and Ludicrous](/images/blog/flutter-golf-cart-dashboard-android-head-unit/drive-modes.webp)
+
+There are four modes. Standard is the controller's own tune, recorded before anything was changed so it can always be put back. Chill gives a gentler pedal and a slower ramp. Sport and Ludicrous sharpen both. The modes are written to the controller's RAM only, never saved to its EEPROM, so turning the key off returns the cart to its own tune. Nothing writes in the background or re-applies a mode at key-on.
+
+Sport works, in the sense that the controller asks for more. It does not do much on my cart, and the reason is the same ageing pack from earlier. A sharper pedal draws more current, and a tired flooded lead-acid pack answers more current with more voltage sag, not more power. The mode list says as much about Ludicrous: it needs a lithium pack to make a real difference. The limit is the battery, not the software, and the trip data shows it.
+
+> **A note on speed.** The faster modes raise the cap to 30 mph. That is likely illegal on public roads, where golf carts and low-speed vehicles are usually limited to well under that, and the rules differ from place to place. I only drive this cart on private property. A stock cart's tyres, brakes and steering were also not designed for 30 mph, and I have not verified mine are up to it. Do not do this on a public road.
+
+This feature is off in the default build and in every released APK. It is only there if you build the app yourself with the write flag.
+
+## The relay box
+
+Reading the cart is half of it. The other half is switching things, and the head unit has no outputs worth the name. That job goes to a separate box.
+
+| Part | What it is |
+|---|---|
+| Relay board | [Waveshare ESP32-S3-Relay-6CH](https://www.waveshare.com/esp32-s3-relay-6ch.htm): an ESP32-S3 module with six relays and USB-C |
+| Radio | [Waveshare Pico-LoRa-SX1262](https://www.waveshare.com/pico-lora-sx1262-868m.htm) hat, the 915 MHz version |
+| Firmware | BattleMesh 2, my LoRa mesh firmware, with a board port for this relay board |
+| Link to the dash | USB, through a hub shared with the motor-controller cable. The box is powered from that USB port |
+
+The firmware already had a text console for reading and writing named GPIO roles, so the dash did not need a protocol of its own. Cart Dash opens the board's USB serial port and talks to that console: list the relays, write one, read it back.
+
+A few rules shaped the design:
+
+- **Only 12 V circuits go through a relay**, each on its own fuse. Nothing on the 48 V pack does.
+- **Nothing turns on at boot.** Every relay parks off when the box starts, and the firmware does not restore them. Restoring a light after a restart is the dash's job, a per-light choice, and off by default.
+- **The headlights are wired in parallel with the factory switch**, so the switch on the dash always works, whatever the software is doing.
+
+On the software side, no screen ever names a relay. Each relay is given a function in settings, and the Lighting screen asks for that function. Today one channel is wired on my cart: channel 6 is the running lights. The other five say "Nothing wired".
+
+![Relay box settings in Cart Dash: six channels, with channel 6 set to running lights](/images/blog/flutter-golf-cart-dashboard-android-head-unit/relay-box-settings.webp)
+
+The running lights are the one deliberate exception to "off means off". They are wired through the relay's normally-closed contact, so they stay on if the box or the head unit is dead, the way a stock cart behaves. The dash turns them off by energising the coil. A failure leaves the cart lit, not dark.
+
+Every command is an absolute on or off, never a toggle, and the tile shows "pending" until the box reads the pin back and confirms it. The picture below is a test image rendered against a simulated box (the SIM badge in the top bar says so), which is the only practical way to show every tile state at once: on, switching, changed from somewhere else, and failed to switch.
+
+![Cart Dash Lighting app with a simulated relay box, showing every tile state: on, switching, changed remotely and tap to retry](/images/blog/flutter-golf-cart-dashboard-android-head-unit/lighting-tile-states.webp)
+
+The confirmed state also goes onto the vehicle bus, so the home screen draws the lit lights on the cart itself.
+
+### Room to grow
+
+Any of the six relays can be given a function from a catalog: low beams, high beams, running lights, rope lights, overhead LEDs, underglow, a fan, a horn, a garage door, or a generic switch. Each function carries its own rules. A horn is momentary and guarded. Beams need a held press to turn off while the cart is moving. Comfort lights can sit on the home screen.
+
+Apps never talk to relays. They ask one service for an accessory such as "running lights", and the relay box is one provider behind that service. That leaves room for others. Two are modelled in the code but not wired up yet: a relay on another mesh node, such as a gate or a shed, and a tile that triggers an Android app. Reading inputs such as the blinkers back into the box is still an idea in the design notes.
+
+### What USB taught me
+
+Most of the bring-up surprises were about USB, not relays.
+
+- **Opening the port can reboot the box.** The ESP32-S3's native USB treats the usual flashing-tool tricks, a 1200 baud line setting or toggling DTR and RTS, as a request to restart into the boot loader. A restart drops every relay. So the dash opens the port one fixed way, RTS low and then DTR high, once, and never does either trick.
+- **The dash has to keep reading.** If the host stops reading the port, the box's output blocks, its watchdog restarts it within about five seconds, and the relays drop. Cart Dash drains the port even when it has nothing to ask.
+- **A USB suspend can leave the box silent.** The dash notices and brings the link back on its own.
+
+Because the box carries the LoRa hat, it is also the cart's radio on the mesh, and its identity is the cart's identity there. Cart Dash has a Messages app that uses the same console. Message text is limited to printable ASCII for a reason that has nothing to do with style: a stray carriage return inside a message would be read by the console as the start of a second command.
+
+The box updates itself over Wi-Fi with signed firmware and two app slots, and rolls back if a new build fails its trial run.
+
+## One bus, many readers
+
+Early on, each screen talked to the device it cared about. That stopped scaling at about the third screen.
+
+Now there is one vehicle bus. It is a set of named keys such as `drive.speed_mph` and `battery.soc_pct`, each with a unit, a type and a maximum age. One package owns every driver and is the only writer to the bus. Everything else reads.
+
+| Layer | What it does |
+|---|---|
+| Drivers | Talk to the controller, the charger and the relay box |
+| Sources | Turn each driver's readings into bus keys |
+| Vehicle bus | Named signals with units and a maximum age |
+| Apps and widgets | Read keys and draw them |
+| Logger | Samples the bus to record trips and charges |
+
+Two rules keep it honest, and both are tests that fail the build. No package outside the core may import a driver. And the battery as the dash understands it is its own set of keys, merged from whatever measured it, so a screen never shows one device's private idea of the charge level.
+
+Commands go the other way through ports that are handed out once at start-up. The charging screen gets the charger port. The lighting screen gets the accessory port. Nothing else can ask for one.
+
+## An ageing lead-acid pack
+
+This is the part I find most interesting, and it is the reason the logging exists.
+
+The pack is eight 6 V flooded lead-acid batteries, and it is starting to age. A percentage will not tell you that. A lead-acid pack shows a healthy resting voltage right up until you ask it for current, and then the voltage sags. How far it sags, for how much current, is the real measure of its condition.
+
+So every trip is recorded, and each one keeps the figures that matter:
+
+- **Energy use** in Wh per mile.
+- **The lowest voltage under load**, which is the moment the pack was working hardest.
+- **Pack resistance**, estimated from how the voltage moves with the current.
+
+![Cart Dash trip trends: energy use in watt-hours per mile and the lowest voltage under load, one dot per trip](/images/blog/flutter-golf-cart-dashboard-android-head-unit/trips-trends.webp)
+
+Over the last 30 trips the cart averaged 220 Wh per mile, with a lowest reading of 39.5 V and a median pack resistance of about 28 milliohms. On a 48 V pack, 39.5 V under load is a long way down. For the same kind of driving, a rising Wh per mile or a falling minimum voltage points at the pack, or at tyres and brakes. Before this I had a feeling the cart was getting weaker. Now there is a line on a chart.
+
+### Trips and the map
+
+![Cart Dash Trips screen: this drive and totals since the last charge, with a speed and current chart of the last trip](/images/blog/flutter-golf-cart-dashboard-android-head-unit/trips.webp)
+
+The Trips screen shows the current drive beside the totals since the last charge: distance, energy used, energy recovered by regen, and average speed. The range line says what it is based on, in words, instead of printing a number and hoping.
+
+History lists every trip by day with its start time, duration, distance, energy and lowest voltage. Tap one and you get the whole drive: the route on a map, and speed, volts and current over time. You can see where the cart went, how hard it was driven on each stretch, and what the pack did on the hill.
+
+![A trip's detail in Cart Dash: the route on a map coloured by speed, a speed and current chart, and drive and energy figures](/images/blog/flutter-golf-cart-dashboard-android-head-unit/trip-detail.webp)
+
+That is a real 4 mile, 25 minute drive: 275 Wh per mile, 49 Wh recovered by regen, and a peak of 270 A. The route is coloured by speed. I have blacked out the part of the map that carried street names.
+
+The Map app shows the cart's position and track on offline maps, so it works with no phone signal. I have left the Map app's own screenshots out of this post because they show where I live.
+
+### Weather and tides
+
+A golf cart has no roof to speak of and, where I drive it, the water is never far away. Two apps are there for that.
+
+![The Weather app in Cart Dash with simulated data: current conditions, wind, gusts, humidity and the next 24 hours](/images/blog/flutter-golf-cart-dashboard-android-head-unit/weather.webp)
+
+Weather shows the conditions for wherever the cart is, then the next 24 hours and the week. Alerts show as cards, and a new warning becomes a banner across the screen while the cart is moving, which is when you most want to know a storm is coming.
+
+![The Tides app in Cart Dash with simulated data: the height now, the next low, today's curve and the week ahead](/images/blog/flutter-golf-cart-dashboard-android-head-unit/tides.webp)
+
+Tides finds the nearest station and shows the height now, whether it is rising or falling, the next high and low, today's curve and the week ahead. The predictions are stored on the head unit, so it keeps working with no connection. Both also come as home-screen widgets; the tide curve is the one beside the cart in the photos at the top.
+
+The two pictures above are test images with simulated data and a made-up location. The real ones name my town.
+
+### Charging
+
+![The Charging app in Cart Dash: charger stages bulk, absorb, finish and equalize, with voltage and current over the last charge](/images/blog/flutter-golf-cart-dashboard-android-head-unit/charging.webp)
+
+Charging shows the charger's own stage and the voltage and current curve of the last charge, plus a history of past charges. The two dips in the current trace above were not something I would have known about otherwise.
+
+## Bluetooth LE devices
+
+The charger is the one device Cart Dash reaches wirelessly, and it was the least painful to add.
+
+Many of the parts on a modern cart already speak Bluetooth LE, because the manufacturer ships a phone app: chargers, battery monitors, BMS boards, solar charge controllers. Bluetooth LE is friendly to reverse engineering. The device advertises a service with a few characteristics, typically one to write requests to and one that notifies with replies. You can watch the official app talk to it, work out the framing, and write a small driver.
+
+In Cart Dash the charger driver is split the same way every driver is. One pure Dart package holds the protocol and has no idea what a radio is. A thin layer underneath does the scanning and connecting. A simulated charger implements the same interface, so the whole thing can be developed and tested on a laptop. A new Bluetooth device follows that pattern and then publishes its readings onto the vehicle bus like everything else.
+
+## Testing without the cart
+
+The cart is in the garage. The laptop usually is not.
+
+The simulators are not mocks. Simulation mode runs the same sources against simulated links, so the same code that reads the real controller reads a pretend one. The app runs on macOS for development with simulated data, or with real cart data through a small read-only serial bridge.
+
+The screens are covered by golden tests: images rendered from simulated data and compared pixel by pixel. There are more than 200 of them, across day and night. The driving picture below is one. Nobody had to hold a phone at 25 mph to get it.
+
+![Cart Dash golden test image: driving at 25 mph, 88 percent charge, 31 miles of range, Classic theme at night](/images/blog/flutter-golf-cart-dashboard-android-head-unit/driving-classic-night.webp)
+
+GitHub Actions runs the same checks on every push and builds an APK. Version tags become signed releases.
+
+## The apps
+
+Cart Dash is a launcher, so everything beyond the home screen is an app. Some have had their own sections above. This is the whole grid.
+
+![The Apps grid in Cart Dash: Media, Map, Charging, Battery, Trips, Controller, Lighting, Tides, Weather, Messages, Settings, Sound and Pack Peek](/images/blog/flutter-golf-cart-dashboard-android-head-unit/apps.webp)
+
+| App | What it does |
+|---|---|
+| Media | What is playing from the phone over Bluetooth, with album art and transport controls |
+| Map | The cart's position and track on offline maps |
+| Trips | This drive, trip history with a map and charts per trip, and trends |
+| Charging | The charger's stage, live readings, the last charge's curve and a history of past charges |
+| Battery | The pack's health. The analysis behind it is not finished, so today it says so and points to the charge history |
+| Controller | Live motor-controller readings, faults, settings and drive modes |
+| Lighting | The cart's lights through the relay box, with automatic rules such as running lights off while charging |
+| Messages | Mesh messages over the relay box's radio: a channel for everyone and direct threads, with quick replies so a message can be answered without typing |
+| Weather | Conditions, forecast and alerts for where the cart is |
+| Tides | The nearest tide station, today and the week ahead |
+| Sound | The head unit's equaliser and balance |
+| Settings | Wi-Fi and Bluetooth, theme and display, home widgets, cart setup and the relay box |
+| Pack Peek | A sample mini app, loaded as data |
+
+An app takes the full width when it opens. While the cart is moving, a small speed box stays in the top corner of whatever app is open, and the content flows around it instead of hiding behind it. Edit mode on the grid reorders apps and turns them off.
+
+Several apps also offer home-screen widgets, which sit on pages beside the cart: media, tides, weather and lights.
+
+![The Media app in Cart Dash on the head unit, Synthwave theme](/images/blog/flutter-golf-cart-dashboard-android-head-unit/media.webp)
+
+Pulling down the top bar opens Control Center, for the things you reach for without opening an app: tiles for Wi-Fi, the phone, day or night, the theme, sound, mute, the charger and GPS, sliders for brightness and volume, and a list of notifications such as a finished charge or a saved trip.
+
+![Control Center in Cart Dash with simulated data](/images/blog/flutter-golf-cart-dashboard-android-head-unit/control-center.webp)
+
+Sound and Media were the hardest of these to get right, for the same reason as the home button: on this head unit the equaliser, the volume and the Bluetooth music controls all live in the vendor's own services, not in Android's.
+
+## Themes and mini apps
+
+A theme is a palette for day and night plus a scene behind the cart. Classic and Island are built in. Island lights its sky, sea and sand from the real position of the sun and moon, worked out offline. Synthwave ships as a theme file in the same format anyone can drop on the head unit.
+
+| Classic | Island | Synthwave |
+|---|---|---|
+| ![Cart Dash Classic theme by day](/images/blog/flutter-golf-cart-dashboard-android-head-unit/theme-classic-day.webp) | ![Cart Dash Island theme at night](/images/blog/flutter-golf-cart-dashboard-android-head-unit/theme-island-night.webp) | ![Cart Dash Synthwave theme at night](/images/blog/flutter-golf-cart-dashboard-android-head-unit/theme-synthwave-night.webp) |
+
+The dash knows when the sun sets. In Auto it switches every theme to its night look whenever the headlights are on, the way a car does, if the head unit's illumination wire is connected to the headlight feed. Otherwise it works out civil dusk and dawn on the device from the GPS position and the clock, with no network needed, using the last saved position if there is no fix. With no position at all it falls back to night from 7 PM to 7 AM. You can also pin it to day or night. The backlight follows the same rule: full brightness by day, because this screen in the sun needs every bit of it, and 40 percent at night by default.
+
+It also looks after the screen. When the cart is parked and nobody has touched it for five minutes, the dash dims, and while dimmed the whole picture creeps a pixel or so every 30 seconds. Fifteen minutes later a screen saver takes over: a black screen with the charge as a big number and a small clock, drifting slowly. It never dims while the cart is moving. The reason is practical. The dash sits on the Charging screen for hours overnight, and this is burn-in protection, not decoration.
+
+A touch wakes it, and that first touch is swallowed so it never presses whatever was under your finger. So does rolling, pressing the pedal, changing gear, a new fault, or plugging in the charger.
+
+Mini apps are the same idea for screens. A mini app is a folder with a manifest and a Remote Flutter Widgets blob. It shows up in the Apps grid like a built-in app, but it is data, not compiled code. It can read the bus keys its manifest asks for and nothing more. It cannot run Dart, and no event it can emit maps to a write.
+
+![Pack Peek, a sample mini app in Cart Dash, showing state of charge, pack voltage and pack current](/images/blog/flutter-golf-cart-dashboard-android-head-unit/packpeek.webp)
+
+## Lessons learned
+
+- **Take a full backup before touching the head unit.** I did, and it is the reason I was willing to experiment with the launcher.
+- **Write down how you know each fact.** Marking notes as seen on the unit, read in vendor code or inferred saved me from trusting my own guesses a month later.
+- **Build the simulator first.** Most of the app was written away from the cart. It would not exist otherwise.
+- **Make the dangerous thing impossible, not unlikely.** A whitelist of read opcodes checked on every frame is easier to trust than a promise to be careful.
+
+## Use it on your cart
+
+Cart Dash was written for one cart, but it was not written to stay that way. Hardware is described as data: Settings has a cart setup page where you say which controller, charger, battery monitor and relay box are fitted, and the pack's size and chemistry. A part that is missing is simply left out.
+
+What it needs is drivers. The ones I would most like to see, or would use myself:
+
+- **BMS boards**, for lithium packs. The pack keys on the bus already exist; a BMS driver would fill them with per-cell data.
+- **Battery monitors and shunts**, for an accurate state of charge on any chemistry.
+- **Specific batteries** with their own Bluetooth apps.
+- **Solar charge controllers (MPPT)**, for carts with a panel on the roof.
+- **Other chargers.**
+- **Other motor controllers.**
+
+On that last one: I only have the EXCAR controller, so that is the only one supported. **If someone wants to donate a Navitas, I will gladly add support for it :)**
+
+If you want a device supported, [open an issue on GitHub](https://github.com/ril3y/cart-dash/issues) and say what it is and how it connects. Bluetooth devices are the easiest to add. If you want to write the driver yourself, the architecture notes in the repository describe where a driver goes and the rules it has to follow.
+
+Themes and mini apps need no code at all, so those are the quickest way to make it your own.
+
+## Where it stands
+
+Cart Dash runs in my cart every day. It supports one cart's hardware today, and there is no live BMS or shunt support yet. The repository has a tour of every screen, the architecture notes, the safety rules and everything I learned about the K706.
+
+- Source: [github.com/ril3y/cart-dash](https://github.com/ril3y/cart-dash)
+- Project page: [Cart Dash](/projects/cart-dash)
+
+## Gallery
+
+Every screen in each theme, by day and by night. All of these are captures from the head unit in my cart, parked and on charge; the few private details, such as the Wi-Fi name, are pixelated. Click one to open it, then use the arrows to step through.
+
+### Classic
+
+The built-in default, on a wireframe floor.
+
+<ImageGallery
+  images={[
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-home.webp", alt: "Cart Dash Home screen, Classic theme, day", caption: "Home, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-apps.webp", alt: "Cart Dash Apps screen, Classic theme, day", caption: "Apps, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-controller.webp", alt: "Cart Dash Controller screen, Classic theme, day", caption: "Controller, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-lighting.webp", alt: "Cart Dash Lighting screen, Classic theme, day", caption: "Lighting, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-trip-detail.webp", alt: "Cart Dash A trip's detail screen, Classic theme, day", caption: "A trip's detail, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-trips-history.webp", alt: "Cart Dash Trip history screen, Classic theme, day", caption: "Trip history, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-trips-trends.webp", alt: "Cart Dash Trip trends screen, Classic theme, day", caption: "Trip trends, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-day-theme-picker.webp", alt: "Cart Dash Theme picker screen, Classic theme, day", caption: "Theme picker, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-home.webp", alt: "Cart Dash Home screen, Classic theme, night", caption: "Home, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-apps.webp", alt: "Cart Dash Apps screen, Classic theme, night", caption: "Apps, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-controller.webp", alt: "Cart Dash Controller screen, Classic theme, night", caption: "Controller, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-lighting.webp", alt: "Cart Dash Lighting screen, Classic theme, night", caption: "Lighting, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-trip-detail.webp", alt: "Cart Dash A trip's detail screen, Classic theme, night", caption: "A trip's detail, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-trips-history.webp", alt: "Cart Dash Trip history screen, Classic theme, night", caption: "Trip history, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-trips-trends.webp", alt: "Cart Dash Trip trends screen, Classic theme, night", caption: "Trip trends, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/classic-night-theme-picker.webp", alt: "Cart Dash Theme picker screen, Classic theme, night", caption: "Theme picker, night" },
+  ]}
+/>
+
+### Island
+
+Sky, sea and sand lit by the real sun and moon.
+
+<ImageGallery
+  images={[
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-home.webp", alt: "Cart Dash Home screen, Island theme, day", caption: "Home, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-apps.webp", alt: "Cart Dash Apps screen, Island theme, day", caption: "Apps, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-controller.webp", alt: "Cart Dash Controller screen, Island theme, day", caption: "Controller, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-lighting.webp", alt: "Cart Dash Lighting screen, Island theme, day", caption: "Lighting, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-trip-detail.webp", alt: "Cart Dash A trip's detail screen, Island theme, day", caption: "A trip's detail, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-trips-history.webp", alt: "Cart Dash Trip history screen, Island theme, day", caption: "Trip history, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-trips-trends.webp", alt: "Cart Dash Trip trends screen, Island theme, day", caption: "Trip trends, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-day-theme-picker.webp", alt: "Cart Dash Theme picker screen, Island theme, day", caption: "Theme picker, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-home.webp", alt: "Cart Dash Home screen, Island theme, night", caption: "Home, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-apps.webp", alt: "Cart Dash Apps screen, Island theme, night", caption: "Apps, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-controller.webp", alt: "Cart Dash Controller screen, Island theme, night", caption: "Controller, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-lighting.webp", alt: "Cart Dash Lighting screen, Island theme, night", caption: "Lighting, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-trip-detail.webp", alt: "Cart Dash A trip's detail screen, Island theme, night", caption: "A trip's detail, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-trips-history.webp", alt: "Cart Dash Trip history screen, Island theme, night", caption: "Trip history, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-trips-trends.webp", alt: "Cart Dash Trip trends screen, Island theme, night", caption: "Trip trends, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/island-night-theme-picker.webp", alt: "Cart Dash Theme picker screen, Island theme, night", caption: "Theme picker, night" },
+  ]}
+/>
+
+### Synthwave
+
+Shipped as a theme file: a neon grid, a striped sun and wireframe mountains.
+
+<ImageGallery
+  images={[
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-home.webp", alt: "Cart Dash Home screen, Synthwave theme, day", caption: "Home, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-apps.webp", alt: "Cart Dash Apps screen, Synthwave theme, day", caption: "Apps, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-controller.webp", alt: "Cart Dash Controller screen, Synthwave theme, day", caption: "Controller, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-lighting.webp", alt: "Cart Dash Lighting screen, Synthwave theme, day", caption: "Lighting, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-trip-detail.webp", alt: "Cart Dash A trip's detail screen, Synthwave theme, day", caption: "A trip's detail, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-trips-history.webp", alt: "Cart Dash Trip history screen, Synthwave theme, day", caption: "Trip history, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-trips-trends.webp", alt: "Cart Dash Trip trends screen, Synthwave theme, day", caption: "Trip trends, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-sound.webp", alt: "Cart Dash Sound screen, Synthwave theme, day", caption: "Sound, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-day-theme-picker.webp", alt: "Cart Dash Theme picker screen, Synthwave theme, day", caption: "Theme picker, day" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-home.webp", alt: "Cart Dash Home screen, Synthwave theme, night", caption: "Home, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-apps.webp", alt: "Cart Dash Apps screen, Synthwave theme, night", caption: "Apps, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-controller.webp", alt: "Cart Dash Controller screen, Synthwave theme, night", caption: "Controller, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-lighting.webp", alt: "Cart Dash Lighting screen, Synthwave theme, night", caption: "Lighting, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-trips-now.webp", alt: "Cart Dash Trips, this drive screen, Synthwave theme, night", caption: "Trips, this drive, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-trip-detail.webp", alt: "Cart Dash A trip's detail screen, Synthwave theme, night", caption: "A trip's detail, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-trips-history.webp", alt: "Cart Dash Trip history screen, Synthwave theme, night", caption: "Trip history, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-trips-trends.webp", alt: "Cart Dash Trip trends screen, Synthwave theme, night", caption: "Trip trends, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-charging.webp", alt: "Cart Dash Charging screen, Synthwave theme, night", caption: "Charging, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-charging-history.webp", alt: "Cart Dash Charging history screen, Synthwave theme, night", caption: "Charging history, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-media.webp", alt: "Cart Dash Media screen, Synthwave theme, night", caption: "Media, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-packpeek.webp", alt: "Cart Dash Pack Peek mini app screen, Synthwave theme, night", caption: "Pack Peek mini app, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-theme-picker.webp", alt: "Cart Dash Theme picker screen, Synthwave theme, night", caption: "Theme picker, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-settings.webp", alt: "Cart Dash Settings screen, Synthwave theme, night", caption: "Settings, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-settings-more.webp", alt: "Cart Dash More settings screen, Synthwave theme, night", caption: "More settings, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-relaybox.webp", alt: "Cart Dash Relay box status screen, Synthwave theme, night", caption: "Relay box status, night" },
+    { src: "/images/blog/flutter-golf-cart-dashboard-android-head-unit/gallery/synthwave-night-relaybox-channels.webp", alt: "Cart Dash Relay box channels screen, Synthwave theme, night", caption: "Relay box channels, night" },
+  ]}
+/>
