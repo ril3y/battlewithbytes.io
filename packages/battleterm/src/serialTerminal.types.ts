@@ -141,13 +141,6 @@ export interface StatusBarProps {
   onAutoScrollToggle?: () => void;
 }
 
-export interface AdvancedControlsProps {
-  autoScroll: boolean;
-  onToggleAutoScroll: () => void;
-  onClear: () => void;
-  onDownloadLog: () => void;
-}
-
 // Utility Types
 export interface ParsedSerialData {
   raw: Uint8Array;

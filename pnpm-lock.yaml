@@ -126,9 +126,6 @@ importers:
       '@battlewithbytes/battlemagic-core':
         specifier: workspace:^
         version: link:../../packages/battlemagic-core
-      '@battlewithbytes/battlemagic-ui':
-        specifier: workspace:^
-        version: link:../../packages/battlemagic-ui
       '@battlewithbytes/utils':
         specifier: workspace:^
         version: link:../../packages/utils
@@ -581,37 +578,6 @@ importers:
         version: 13.0.0
 
   packages/battlemagic-core: {}
-
-  packages/battlemagic-ui:
-    dependencies:
-      '@battlewithbytes/battlemagic-core':
-        specifier: workspace:*
-        version: link:../battlemagic-core
-      react:
-        specifier: '>=18.0.0'
-        version: 19.2.3
-      react-dom:
-        specifier: '>=18.0.0'
-        version: 19.2.3(react@19.2.3)
-    devDependencies:
-      '@battlewithbytes/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@battlewithbytes/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: ^20.0.0
-        version: 20.19.27
-      '@types/react':
-        specifier: ^18.0.0
-        version: 18.3.27
-      '@types/react-dom':
-        specifier: ^18.0.0
-        version: 18.3.7(@types/react@18.3.27)
-      typescript:
-        specifier: ^5.0.0
-        version: 5.9.3
 
   packages/battleterm:
     dependencies:

@@ -4,24 +4,8 @@
 
 BattleMagic provides two disassembler implementations for ARM Cortex-M instructions:
 
-1. **ArmDisassembler**: Lightweight, custom implementation with common instructions
-2. **CapstoneDisassembler**: Industry-standard Capstone engine with complete instruction coverage
-
-Both disassemblers focus on the Thumb and Thumb-2 instruction sets commonly used in embedded microcontrollers.
-
-## Quick Comparison
-
-| Feature                  | ArmDisassembler         | CapstoneDisassembler       |
-| ------------------------ | ----------------------- | -------------------------- |
-| **Instruction Coverage** | ~30 common instructions | Complete ARM Thumb/Thumb-2 |
-| **Accuracy**             | Good for common code    | Industry-standard          |
-| **Performance**          | Very fast (pure JS)     | Fast (WebAssembly)         |
-| **Bundle Size**          | ~20KB                   | ~500KB (dynamic import)    |
-| **Initialization**       | Instant                 | ~100-200ms first time      |
-| **API**                  | Synchronous             | Asynchronous               |
-| **Best For**             | Quick prototyping       | Production analysis        |
-
-**Recommendation**: Use **CapstoneDisassembler** for production code and detailed analysis. Use **ArmDisassembler** for rapid prototyping or educational purposes.
+1. **WasmDisassembler** (primary): Rust/WASM disassembler (yaxpeax-arm, via `battlemagic-core`) with full Thumb/Thumb-2 coverage. Async initialization.
+2. **ArmDisassembler** (fallback): Lightweight pure-TypeScript implementation covering ~30 common instructions. Synchronous, instant startup.
 
 ## Architecture
 
@@ -109,41 +93,6 @@ for (const inst of instructions) {
 }
 ```
 
-### CapstoneDisassembler (Recommended)
-
-```typescript
-import { CapstoneDisassembler } from './CapstoneDisassembler';
-
-// Create and initialize (async)
-const disassembler = new CapstoneDisassembler();
-await disassembler.initialize();
-
-// Same code sample
-const code = new Uint8Array([...]);
-
-// Disassemble (async)
-const instructions = await disassembler.disassemble(code, 0x08000000, true);
-
-// Display
-for (const inst of instructions) {
-  console.log(disassembler.formatInstruction(inst));
-}
-
-// Cleanup when done
-disassembler.dispose();
-```
-
-### Quick Start with Factory
-
-```typescript
-import { createCapstoneDisassembler } from "./CapstoneDisassembler";
-
-// One-line initialization
-const disasm = await createCapstoneDisassembler();
-const instructions = await disasm.disassemble(code, 0x08000000);
-disasm.dispose();
-```
-
 ## Integration with DisassemblyView
 
 The DisassemblyView component provides a rich UI for viewing disassembled code:
@@ -172,26 +121,6 @@ The disassembler is designed for efficiency:
 - **Streaming decode**: Can process large memory regions incrementally
 - **Cache-friendly**: Sequential memory access patterns
 - **Lazy evaluation**: Only decodes what's needed for display
-
-## Choosing the Right Disassembler
-
-### Use ArmDisassembler When:
-
-- Building quick prototypes or demos
-- Teaching ARM assembly basics
-- Working with simple, common instructions
-- Need synchronous API
-- Want instant startup (no async init)
-- Bundle size is critical
-
-### Use CapstoneDisassembler When:
-
-- Analyzing production firmware
-- Need complete instruction coverage
-- Working with advanced Thumb-2 code
-- Require industry-standard accuracy
-- Building professional analysis tools
-- CFG analysis with complex branching
 
 ## Advanced Features
 
@@ -244,43 +173,6 @@ for (let i = 0; i < instructions.length; i++) {
   }
 }
 ```
-
-## Migration from ArmDisassembler to CapstoneDisassembler
-
-See `CAPSTONE_USAGE.md` for detailed migration guide.
-
-Quick migration:
-
-```typescript
-// Before
-import { ArmDisassembler } from "./ArmDisassembler";
-const disasm = new ArmDisassembler();
-const instructions = disasm.disassemble(data, addr);
-
-// After
-import { CapstoneDisassembler } from "./CapstoneDisassembler";
-const disasm = new CapstoneDisassembler();
-await disasm.initialize();
-const instructions = await disasm.disassemble(data, addr);
-// Don't forget: disasm.dispose() when done
-```
-
-## Performance Benchmarks
-
-Disassembling 512 bytes of mixed Thumb/Thumb-2 code:
-
-| Metric           | ArmDisassembler | CapstoneDisassembler |
-| ---------------- | --------------- | -------------------- |
-| First call       | <1ms            | ~150ms (WASM init)   |
-| Subsequent calls | ~0.5ms          | ~1-2ms               |
-| Memory usage     | ~50KB           | ~2-3MB               |
-
-**Note**: CapstoneDisassembler's initialization cost is amortized over many calls.
-
-## Documentation
-
-- **CAPSTONE_USAGE.md**: Complete guide to using Capstone disassembler
-- **compare-disassemblers.ts**: Side-by-side comparison tool
 
 ## Future Enhancements
 

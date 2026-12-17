@@ -139,7 +139,7 @@ await init();
 // Create analyzer with base address
 const analyzer = new BinaryAnalyzer(0x8000);
 
-// Prepare disassembly data from Capstone
+// Prepare disassembly data from the disassembler
 const disasmData = [
   {
     address: 0x8000,
@@ -370,7 +370,7 @@ function DisassemblyView() {
   const analyzeFullBinary = async () => {
     if (!analyzer || !isReady) return;
 
-    // Get disassembly from Capstone (existing code)
+    // Get disassembly from the disassembler (existing code)
     const disasmData = await getFullDisassembly();
 
     // Analyze with Rust WASM
@@ -440,7 +440,7 @@ Expected performance on 128KB ARM Cortex-M binary:
 ┌─────────────────────────────────────────┐
 │  JavaScript/TypeScript (BattleMagic)    │
 │  - UI Components                        │
-│  - Capstone Disassembly                 │
+│  - Disassembly (Rust/WASM or TS)        │
 └────────────┬────────────────────────────┘
              │ wasm-bindgen
              ▼
@@ -469,7 +469,7 @@ Expected performance on 128KB ARM Cortex-M binary:
 
 ## Data Flow
 
-1. **Disassembly**: JavaScript uses existing Capstone WASM to disassemble binary
+1. **Disassembly**: JavaScript disassembles the binary (Rust/WASM core, with a TypeScript ARM fallback)
 2. **Transfer**: Pass instruction array to Rust via wasm-bindgen
 3. **Analysis**: Rust parses instructions and builds xref database
 4. **Indexing**: Build hash maps for O(1) lookup by address
