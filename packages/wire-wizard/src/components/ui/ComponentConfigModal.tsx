@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type { ComponentDefinition } from '../../lib/component-library';
 import { generateComponent, normalizeConfig } from '../../lib/component-library';
 import { ConfigFormField, type ConfigFieldValue } from './ConfigFormField';
 import type { ConnectionPoint } from '../../lib/core/types';
+import { reconcilePoints } from '../../lib/components/reconcilePoints';
 
 interface ComponentConfigModalProps {
   component: ComponentDefinition | null;
@@ -14,10 +15,12 @@ interface ComponentConfigModalProps {
     dimensions?: { width: number; height: number },
     svgContent?: string,
     blockName?: string,
-  ) => void;
+  ) => boolean | void; // false: not applied, keep the dialog open
   initialConfig?: Record<string, unknown>;
   initialName?: string;
   existingConnectionPoints?: ConnectionPoint[];
+  /** Mirroring of the block being edited; its points are stored mirrored. */
+  existingFlip?: { flipH?: boolean; flipV?: boolean };
 }
 
 /**
@@ -35,6 +38,7 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   initialConfig,
   initialName,
   existingConnectionPoints,
+  existingFlip,
 }) => {
   const [config, setConfig] = useState<Record<string, unknown>>({});
   const [name, setName] = useState<string>('');
@@ -49,21 +53,31 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   // Initialize config with default values or existing config when component changes
   useEffect(() => {
     if (!component) return;
-    if (initialConfig) {
-      // Stored config may be out of range (hand-edited or imported); start the
-      // form from the same bounded values the generator will use.
-      setConfig(normalizeConfig(component.metadata.config, initialConfig));
-    } else {
-      const defaults: Record<string, unknown> = {};
-      Object.entries(component.metadata.config).forEach(([fieldName, fieldSchema]) => {
-        defaults[fieldName] = fieldSchema.default;
-      });
-      setConfig(defaults);
-    }
+    const defaults: Record<string, unknown> = {};
+    Object.entries(component.metadata.config).forEach(([fieldName, fieldSchema]) => {
+      defaults[fieldName] = fieldSchema.default;
+    });
+    // Stored config may be out of range (hand-edited or imported) or lack
+    // fields added since it was saved (older blocks have no `scale`): start
+    // the form from the defaults overlaid with the same bounded values the
+    // generator will use, so the dialog is valid without touching anything.
+    setConfig(initialConfig ? { ...defaults, ...normalizeConfig(component.metadata.config, initialConfig) } : defaults);
     // Initialize the block-name field — existing block label when editing,
     // otherwise the component's catalog name as a sensible default.
     setName(initialName ?? component.metadata.name);
   }, [component, initialConfig, initialName]);
+
+  // What the generator produced for the block's saved config. Comparing the
+  // block's current points against it shows which pin fields the user edited.
+  const baselinePoints = useMemo(() => {
+    if (!component || !initialConfig || !existingConnectionPoints) return null;
+    try {
+      const { connectionPoints, dimensions: size } = generateComponent(component.metadata.id, initialConfig);
+      return { connectionPoints, size };
+    } catch {
+      return null;
+    }
+  }, [component, initialConfig, existingConnectionPoints]);
 
   // Regenerate preview SVG, dimensions, and connection points when config changes
   useEffect(() => {
@@ -73,26 +87,14 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
       setPreviewSVG(result.svg);
       setDimensions(result.dimensions);
 
-      // Map library connection points to internal ConnectionPoint, preserving
-      // existing IDs by label so wires don't get orphaned when editing.
-      const points: ConnectionPoint[] = result.connectionPoints.map((cp) => {
-        const existingMatch = existingConnectionPoints?.find((ep) => ep.label === cp.label);
-        return {
-          id: existingMatch?.id ?? cp.id,
-          x: cp.x,
-          y: cp.y,
-          label: cp.label,
-          color: cp.color ?? '#9aa0a6',
-          shape: cp.shape,
-          radius: cp.radius,
-          voltage: cp.voltage,
-          currentRating: cp.currentRating,
-          description: cp.description,
-          labelOffsetX: cp.labelOffsetX,
-          labelOffsetY: cp.labelOffsetY,
-          isGenerated: true,
-        };
-      });
+      // Pair generated points with the block's existing ones so wires stay
+      // attached and pin edits are kept (see reconcilePoints).
+      const points = reconcilePoints(
+        result.connectionPoints,
+        existingConnectionPoints,
+        baselinePoints?.connectionPoints,
+        existingConnectionPoints && { ...existingFlip, size: result.dimensions, baselineSize: baselinePoints?.size },
+      );
       setGeneratedPoints(points);
       setGenerationError(null);
     } catch (err) {
@@ -102,7 +104,7 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
       setGeneratedPoints([]);
       setDimensions(null);
     }
-  }, [component, config, existingConnectionPoints]);
+  }, [component, config, existingConnectionPoints, baselinePoints, existingFlip]);
 
   // Validate config
   useEffect(() => {
@@ -137,8 +139,8 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
 
   const handleConfirm = () => {
     if (canConfirm) {
-      onConfirm(config, generatedPoints, dimensions ?? undefined, previewSVG, name);
-      onClose();
+      const applied = onConfirm(config, generatedPoints, dimensions ?? undefined, previewSVG, name);
+      if (applied !== false) onClose();
     }
   };
 

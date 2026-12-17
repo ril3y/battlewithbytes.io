@@ -78,3 +78,41 @@ describe('parseDiagramJson', () => {
     expect(parseDiagramJson(JSON.stringify(validDiagram())).blocks[0].id).toBe('b1');
   });
 });
+
+// Loosely typed on purpose: these tests build deliberately malformed diagrams.
+type Loose = { blocks: Record<string, any>[]; wires: Record<string, any>[] }; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+describe('parseDiagram: pinout fields', () => {
+  function pinoutDiagram() {
+    const d = validDiagram() as unknown as Loose;
+    d.blocks[0].pinout = { shape: 'rectangle', rows: 2, cols: 3, numberingMode: 'row-col' };
+    Object.assign(d.blocks[0].connectionPoints[0], {
+      pinNumber: 1, signalType: 'power', hidden: true, isBusPort: true, internalPinIds: ['a', 'b'],
+    });
+    d.wires[0].conductors = [
+      { id: 'c1', fromInternalPinId: 'a', toInternalPinId: 'b', color: '#00ff00', gauge: '18 AWG', netName: 'CAN_H' },
+    ];
+    return d;
+  }
+
+  it('accepts a diagram using every pinout field', () => {
+    expect(() => parseDiagram(pinoutDiagram())).not.toThrow();
+  });
+
+  it.each([
+    ['conductor color', (d: Loose) => { d.wires[0].conductors[0].color = 'url(#x)'; }, /conductors\[0\]\.color/],
+    ['conductor gauge', (d: Loose) => { d.wires[0].conductors[0].gauge = '99 AWG'; }, /conductors\[0\]\.gauge/],
+    ['conductor pin id', (d: Loose) => { delete d.wires[0].conductors[0].toInternalPinId; }, /toInternalPinId/],
+    ['conductors type', (d: Loose) => { d.wires[0].conductors = 'x'; }, /conductors/],
+    ['pinout shape', (d: Loose) => { d.blocks[0].pinout.shape = 'hexagon'; }, /pinout\.shape/],
+    ['pinout cols of zero', (d: Loose) => { d.blocks[0].pinout.cols = 0; }, /pinout\.cols/],
+    ['numbering mode', (d: Loose) => { d.blocks[0].pinout.numberingMode = 'random'; }, /numberingMode/],
+    ['signal type', (d: Loose) => { d.blocks[0].connectionPoints[0].signalType = 'laser'; }, /signalType/],
+    ['internal pin ids', (d: Loose) => { d.blocks[0].connectionPoints[0].internalPinIds = [1]; }, /internalPinIds\[0\]/],
+    ['pin number', (d: Loose) => { d.blocks[0].connectionPoints[0].pinNumber = '1'; }, /pinNumber/],
+  ])('rejects a bad %s', (_name, mutate, message) => {
+    const d = pinoutDiagram();
+    mutate(d);
+    expect(() => parseDiagram(d)).toThrow(message);
+  });
+});

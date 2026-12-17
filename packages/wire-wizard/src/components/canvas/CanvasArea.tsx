@@ -34,6 +34,8 @@ import { BlockCreationModal } from '../ui/BlockCreationModal';
 import { BusNameModal } from '../ui/BusNameModal';
 import { ComponentPicker } from '../ui/ComponentPicker';
 import { ComponentConfigModal } from '../ui/ComponentConfigModal';
+import { BusPinoutModal } from '../pinout/BusPinoutModal';
+import { canOpenPinout } from '../../lib/pinout/pinoutTarget';
 
 interface CanvasAreaProps {
     /**
@@ -58,6 +60,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         updateBlock: contextUpdateBlock,
         removeBlock: contextRemoveBlock,
         updateConnectionPoint: contextUpdateConnectionPoint,
+        updateWire: contextUpdateWire,
         getGlobalPosition,
         saveToHistory, undo, redo
     } = useDiagram();
@@ -104,7 +107,8 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         contextMenu, openContextMenu, closeContextMenu,
         openBlockModal, closeBlockModal, showBlockModal,
         editingBusName, startEditingBusName, updateEditingBusName, stopEditingBusName,
-        stopPlacement
+        stopPlacement,
+        pinoutWireId, openPinoutForWire, closePinout
     } = useInteraction();
 
     const {
@@ -268,12 +272,33 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         closeContextMenu, setAddingToBusWireId, stopEditingBusName,
     ]);
 
+    // Stable object so the config dialog does not regenerate on every render.
+    const editFlipH = getBlockForEdit?.flipH;
+    const editFlipV = getBlockForEdit?.flipV;
+    const editFlip = useMemo(() => ({ flipH: editFlipH, flipV: editFlipV }), [editFlipH, editFlipV]);
+
+    // One answer for "is the pinout dialog on screen", shared by the menu
+    // entry, the keyboard suspension and the dialog render below.
+    const pinoutOpen = useMemo(
+        () => !!pinoutWireId && canOpenPinout(wires.find((w) => w.id === pinoutWireId), blocks),
+        [pinoutWireId, wires, blocks],
+    );
+
     useKeyboardShortcuts({
         selectedBlockId, selectedBlockIds, selectedPointId, selectedBlockLabelId,
         selectedWireId, selectedWireIds, selectedWireLabelId,
         blocks, wires, setBlocks, setWires, saveToHistory, undo, redo,
         onEscape: handleEscapeKey, clearSelection,
+        // The pinout dialog has its own Delete/Escape handling; without this,
+        // Delete there would also delete the cable selected on the canvas.
+        suspended: pinoutOpen,
     });
+
+    // The wire was deleted or detached (undo, another edit) while its pinout
+    // was open: forget it, or the canvas would stay keyboard-dead.
+    useEffect(() => {
+        if (pinoutWireId && !pinoutOpen) closePinout();
+    }, [pinoutWireId, pinoutOpen, closePinout]);
 
     // Wheel Zoom
     useEffect(() => {
@@ -320,6 +345,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
       () => (contextMenu?.wireId ? wires.find(w => w.id === contextMenu.wireId) : undefined),
       [contextMenu?.wireId, wires],
     );
+    const ctxWireIsBusPort = useMemo(() => canOpenPinout(ctxCurrentWire, blocks), [ctxCurrentWire, blocks]);
     const ctxNets = useMemo(() => getNetsFromWires(wires), [wires]);
     const ctxAvailableGauges = useMemo(() => getAvailableGauges(), []);
 
@@ -590,6 +616,8 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
                 setWires(wires.map(w => w.id === wid ? { ...w, wireGauge: gauge ?? undefined } : w));
                 saveToHistory();
               }}
+              wireIsBusPort={ctxWireIsBusPort}
+              onOpenPinout={(wid) => openPinoutForWire(wid)}
             />
             {!readOnly && <FloatingAddButton onClick={() => openBlockModal()} />}
             <BlockCreationModal showModal={showBlockModal} onClose={() => closeBlockModal()} onCreate={(data) => {
@@ -625,7 +653,43 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
                 initialConfig={initialConfigForEdit}
                 initialName={getBlockForEdit?.label}
                 existingConnectionPoints={getBlockForEdit?.connectionPoints}
+                existingFlip={editFlip}
             />
+            {(() => {
+                if (!pinoutOpen) return null;
+                const wire = wires.find((w) => w.id === pinoutWireId);
+                if (!wire) return null;
+                const findBusPortEnd = (w: Wire): { blockId: string; pointId: string } | null => {
+                    const tryEnd = (bid?: string, pid?: string) => {
+                        if (!bid || !pid) return null;
+                        const block = blocks.find((b) => b.id === bid);
+                        if (!block) return null;
+                        const pin = block.connectionPoints.find((p) => p.id === pid && p.isBusPort);
+                        return pin ? { blockId: bid, pointId: pid } : null;
+                    };
+                    return tryEnd(w.fromBlockId, w.fromPointId) ?? tryEnd(w.toBlockId, w.toPointId);
+                };
+                const bp = findBusPortEnd(wire);
+                if (!bp) return null;
+                const siblings = wires.filter((w) =>
+                    (w.fromBlockId === bp.blockId && w.fromPointId === bp.pointId) ||
+                    (w.toBlockId === bp.blockId && w.toPointId === bp.pointId)
+                );
+                return (
+                    <BusPinoutModal
+                        wire={wire}
+                        blocks={blocks}
+                        allWires={wires}
+                        siblingsAtBusPort={siblings}
+                        updateConnectionPoint={contextUpdateConnectionPoint}
+                        updateWire={contextUpdateWire}
+                        updateBlock={contextUpdateBlock}
+                        setWires={setWires}
+                        saveToHistory={saveToHistory}
+                        onClose={closePinout}
+                    />
+                );
+            })()}
         </div>
     );
 };

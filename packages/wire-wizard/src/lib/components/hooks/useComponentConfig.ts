@@ -7,6 +7,7 @@
 import { useState, useCallback } from 'react';
 import type { Block, ConnectionPoint, Wire } from '../../core/types';
 import { snapToGrid } from '../../core/utils';
+import { reconcilePoints, reattachWires } from '../reconcilePoints';
 import {
   generateComponent,
   getComponent,
@@ -59,26 +60,6 @@ function partitionConfig(config: Record<string, unknown>): {
   return { componentConfig, wiresOnTop };
 }
 
-function libraryPointsToConnectionPoints(
-  result: ReturnType<typeof generateComponent>,
-): ConnectionPoint[] {
-  return result.connectionPoints.map((cp) => ({
-    id: cp.id,
-    x: cp.x,
-    y: cp.y,
-    label: cp.label,
-    color: cp.color ?? '#9aa0a6',
-    shape: cp.shape,
-    radius: cp.radius,
-    voltage: cp.voltage,
-    currentRating: cp.currentRating,
-    description: cp.description,
-    labelOffsetX: cp.labelOffsetX,
-    labelOffsetY: cp.labelOffsetY,
-    isGenerated: true,
-  }));
-}
-
 export function useComponentConfig({
   blocks,
   wires,
@@ -115,7 +96,7 @@ export function useComponentConfig({
       label: component.metadata.name,
       color: '#ffffff',
       shape: 'rectangle',
-      connectionPoints: libraryPointsToConnectionPoints(result),
+      connectionPoints: reconcilePoints(result.connectionPoints),
       svgComponent: 'generated',
       svgViewBox: `0 0 ${width} ${height}`,
       componentConfig,
@@ -163,7 +144,7 @@ export function useComponentConfig({
     dimensions?: { width: number; height: number },
     _svgContent?: string,
     blockName?: string,
-  ) => {
+  ): boolean | void => {
     if (!componentToConfig) return;
 
     // No dimensions means the component failed to generate for this config.
@@ -194,16 +175,20 @@ export function useComponentConfig({
 
         if (generatedPoints) {
           updatedBlock.connectionPoints = generatedPoints;
-
-          const newPointIds = new Set(generatedPoints.map(p => p.id));
-          const wiresToRemove = wires.filter(w =>
-            (w.fromBlockId === block.id && !newPointIds.has(w.fromPointId!)) ||
-            (w.toBlockId === block.id && !newPointIds.has(w.toPointId!))
-          );
-
-          if (wiresToRemove.length > 0) {
-            const wireIdsToRemove = new Set(wiresToRemove.map(w => w.id));
-            setWires(wires.filter(w => !wireIdsToRemove.has(w.id)));
+          // Keep wires attached: ends on terminals that became internal pins
+          // move to the bus port; only wires whose terminal is gone are removed.
+          const reattached = reattachWires(wires, block.id, generatedPoints, blocks);
+          if (reattached.removed.length > 0) {
+            // Some terminals these wires used no longer exist with this
+            // configuration. Never drop attached wires without being told to.
+            const n = reattached.removed.length;
+            const ok = window.confirm(
+              `Applying this will remove ${n} wire${n === 1 ? '' : 's'} attached to terminals that this configuration no longer has.\n\nRemove ${n === 1 ? 'it' : 'them'} and apply?`,
+            );
+            if (!ok) return false; // keep the dialog open and the diagram untouched
+          }
+          if (reattached.removed.length > 0 || reattached.wires.some((w, i) => w !== wires[i])) {
+            setWires(reattached.wires);
           }
         }
 

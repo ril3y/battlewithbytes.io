@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import type { Block, Wire, ConnectionPoint, BendPoint, DiagramData } from '../types';
+import { recordOverrides } from '../../components/reconcilePoints';
 import { readStoredDiagram, saveToLocalStorage } from '../../persistence/fileOperations';
 import { parseDiagram } from '../validateDiagram';
 import { snapToGrid } from '../utils';
@@ -351,7 +352,7 @@ export function DiagramProvider({ children, initialData, storageKey: storageKeyP
       return {
         ...block,
         connectionPoints: block.connectionPoints.map(p =>
-          p.id === pointId ? { ...p, ...snappedUpdates } : p
+          p.id === pointId ? { ...p, ...snappedUpdates, ...recordOverrides(p, snappedUpdates) } : p
         )
       };
     }));

@@ -105,7 +105,8 @@ export const RegularWireRenderer: React.FC<RegularWireRendererProps> = ({
   }, [wire, getWireEndpointPosition]);
 
   // Check if wire has per-segment gauges
-  const hasSegmentGauges = wire.wireGauge || (wire.segmentGauges && wire.segmentGauges.length > 0);
+  // Any gauge counts, including one that comes only from a cable's conductors.
+  const hasSegmentGauges = segments.some((s) => s.gauge);
 
   // Build wire path with crossing detection (memoized for performance)
   const pathData = useMemo(() => {

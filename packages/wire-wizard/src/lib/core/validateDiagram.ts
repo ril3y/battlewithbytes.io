@@ -81,6 +81,40 @@ function gauge(obj: Rec, key: string, path: string, optional = false): void {
   if (!isKnownGauge(v)) fail(`${path}.${key}`, "an AWG gauge such as '10 AWG'", v);
 }
 
+const SIGNAL_TYPES = ['power', 'ground', 'signal', 'data', 'analog', 'pwm', 'rf'];
+const PINOUT_SHAPES = ['rectangle', 'circle', 'auto'];
+const NUMBERING_MODES = ['manual', 'sequential', 'row-col', 'col-row'];
+
+function stringArray(obj: Rec, key: string, path: string): void {
+  if (obj[key] === undefined) return;
+  array(obj[key], `${path}.${key}`).forEach((v, i) => {
+    if (typeof v !== 'string') fail(`${path}.${key}[${i}]`, 'a string', v);
+  });
+}
+
+/** Optional number that must be at least `min` (grid sizes, radii, pin numbers). */
+function atLeast(obj: Rec, key: string, min: number, path: string): void {
+  const v = obj[key];
+  if (v === undefined) return;
+  num(obj, key, path);
+  if ((v as number) < min) fail(`${path}.${key}`, `a number >= ${min}`, v);
+}
+
+function pinout(value: unknown, path: string): void {
+  const p = record(value, path);
+  oneOf(p, 'shape', PINOUT_SHAPES, path);
+  for (const key of ['rows', 'cols', 'ringRadius']) atLeast(p, key, 1, path);
+  oneOf(p, 'numberingMode', NUMBERING_MODES, path, true);
+}
+
+function conductor(value: unknown, path: string): void {
+  const c = record(value, path);
+  for (const key of ['id', 'fromInternalPinId', 'toInternalPinId']) str(c, key, path);
+  color(c, 'color', path, true);
+  for (const key of ['label', 'netName']) str(c, key, path, true);
+  gauge(c, 'gauge', path, true);
+}
+
 function point(value: unknown, path: string): void {
   const p = record(value, path);
   num(p, 'x', path);
@@ -95,11 +129,16 @@ function connectionPoint(value: unknown, path: string): void {
   str(cp, 'label', path);
   color(cp, 'color', path);
   str(cp, 'description', path, true);
+  str(cp, 'generatorId', path, true);
   for (const key of ['voltage', 'currentRating', 'labelOffsetX', 'labelOffsetY', 'labelRotation', 'radius']) {
     num(cp, key, path, true);
   }
   oneOf(cp, 'shape', POINT_SHAPES, path, true);
-  bool(cp, 'isGenerated', path);
+  for (const key of ['isGenerated', 'hidden', 'isBusPort']) bool(cp, key, path);
+  atLeast(cp, 'pinNumber', 0, path);
+  oneOf(cp, 'signalType', SIGNAL_TYPES, path, true);
+  stringArray(cp, 'internalPinIds', path);
+  stringArray(cp, 'overrides', path);
 }
 
 function block(value: unknown, path: string): void {
@@ -114,6 +153,7 @@ function block(value: unknown, path: string): void {
   );
   for (const key of ['svgComponent', 'svgViewBox', 'componentType']) str(b, key, path, true);
   if (b.componentConfig !== undefined) record(b.componentConfig, `${path}.componentConfig`);
+  if (b.pinout !== undefined) pinout(b.pinout, `${path}.pinout`);
   for (const key of ['labelOffsetX', 'labelOffsetY', 'labelRotation', 'rotation']) num(b, key, path, true);
   for (const key of ['showLabel', 'showConnectionLabels', 'wiresOnTop', 'locked', 'flipH', 'flipV']) bool(b, key, path);
 }
@@ -123,7 +163,10 @@ function wire(value: unknown, path: string): void {
   str(w, 'id', path);
   color(w, 'color', path);
   array(w.bendPoints, `${path}.bendPoints`).forEach((p, i) => point(p, `${path}.bendPoints[${i}]`));
-  for (const key of ['fromBlockId', 'fromPointId', 'toBlockId', 'toPointId', 'label', 'netName', 'busGroupId']) {
+  for (const key of [
+    'fromBlockId', 'fromPointId', 'toBlockId', 'toPointId', 'label', 'netName', 'busGroupId',
+    'fromInternalPinId', 'toInternalPinId',
+  ]) {
     str(w, key, path, true);
   }
   for (const key of [
@@ -144,6 +187,9 @@ function wire(value: unknown, path: string): void {
     });
   }
   oneOf(w, 'wireLayer', WIRE_LAYERS, path, true);
+  if (w.conductors !== undefined) {
+    array(w.conductors, `${path}.conductors`).forEach((c, i) => conductor(c, `${path}.conductors[${i}]`));
+  }
 }
 
 /**
