@@ -19,6 +19,8 @@ interface ComponentConfigModalProps {
   initialConfig?: Record<string, unknown>;
   initialName?: string;
   existingConnectionPoints?: ConnectionPoint[];
+  /** Mirroring of the block being edited; its points are stored mirrored. */
+  existingFlip?: { flipH?: boolean; flipV?: boolean };
 }
 
 /**
@@ -36,6 +38,7 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   initialConfig,
   initialName,
   existingConnectionPoints,
+  existingFlip,
 }) => {
   const [config, setConfig] = useState<Record<string, unknown>>({});
   const [name, setName] = useState<string>('');
@@ -69,11 +72,12 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
   // What the generator produced for the block's saved config. Comparing the
   // block's current points against it shows which pin fields the user edited.
   const baselinePoints = useMemo(() => {
-    if (!component || !initialConfig || !existingConnectionPoints) return [];
+    if (!component || !initialConfig || !existingConnectionPoints) return null;
     try {
-      return generateComponent(component.metadata.id, initialConfig).connectionPoints;
+      const { connectionPoints, dimensions: size } = generateComponent(component.metadata.id, initialConfig);
+      return { connectionPoints, size };
     } catch {
-      return [];
+      return null;
     }
   }, [component, initialConfig, existingConnectionPoints]);
 
@@ -87,7 +91,12 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
 
       // Pair generated points with the block's existing ones so wires stay
       // attached and pin edits are kept (see reconcilePoints).
-      const points = reconcilePoints(result.connectionPoints, existingConnectionPoints, baselinePoints);
+      const points = reconcilePoints(
+        result.connectionPoints,
+        existingConnectionPoints,
+        baselinePoints?.connectionPoints,
+        existingConnectionPoints && { ...existingFlip, size: result.dimensions, baselineSize: baselinePoints?.size },
+      );
       setGeneratedPoints(points);
       setGenerationError(null);
     } catch (err) {
@@ -97,7 +106,7 @@ export const ComponentConfigModal: React.FC<ComponentConfigModalProps> = ({
       setGeneratedPoints([]);
       setDimensions(null);
     }
-  }, [component, config, existingConnectionPoints, baselinePoints]);
+  }, [component, config, existingConnectionPoints, baselinePoints, existingFlip]);
 
   // Validate config
   useEffect(() => {

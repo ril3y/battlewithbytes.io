@@ -272,6 +272,11 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
         closeContextMenu, setAddingToBusWireId, stopEditingBusName,
     ]);
 
+    // Stable object so the config dialog does not regenerate on every render.
+    const editFlipH = getBlockForEdit?.flipH;
+    const editFlipV = getBlockForEdit?.flipV;
+    const editFlip = useMemo(() => ({ flipH: editFlipH, flipV: editFlipV }), [editFlipH, editFlipV]);
+
     // One answer for "is the pinout dialog on screen", shared by the menu
     // entry, the keyboard suspension and the dialog render below.
     const pinoutOpen = useMemo(
@@ -648,6 +653,7 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
                 initialConfig={initialConfigForEdit}
                 initialName={getBlockForEdit?.label}
                 existingConnectionPoints={getBlockForEdit?.connectionPoints}
+                existingFlip={editFlip}
             />
             {(() => {
                 if (!pinoutOpen) return null;

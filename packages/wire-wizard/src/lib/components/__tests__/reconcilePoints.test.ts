@@ -362,4 +362,71 @@ describe('the bundled demo diagram (saved before the pinout generators)', () => 
       wires = result.wires;
     }
   });
+
+  it('an unchanged update of a mirrored block leaves every terminal where it was', () => {
+    const mirrored = demo.blocks.filter((b) => b.componentType === 'hub-motor' && b.flipH);
+    expect(mirrored.length).toBeGreaterThan(0);
+    for (const block of mirrored) {
+      const { connectionPoints: g, dimensions } = generateComponent(block.componentType!, block.componentConfig ?? {});
+      const points = reconcilePoints(g, block.connectionPoints, g, { flipH: block.flipH, flipV: block.flipV, size: dimensions, baselineSize: dimensions });
+      for (const ep of block.connectionPoints) {
+        expect(points.find((p) => p.id === ep.id)).toMatchObject({ x: ep.x, y: ep.y });
+      }
+    }
+  });
+
+  it('on a mirrored hub motor, a shifted and renamed terminal never becomes a new hidden pin', () => {
+    const block = demo.blocks.find((b) => b.componentType === 'hub-motor' && b.flipH)!;
+    const { connectionPoints: g, dimensions } = generateComponent('hub-motor', block.componentConfig ?? {});
+    const flip = { flipH: true, size: dimensions, baselineSize: dimensions };
+    const labels = ['Hall B', 'GND', '+5V', 'Phase U', 'Harness 1', 'Brake', 'my pin'];
+    block.connectionPoints.forEach((removed, r) => {
+      const kept = block.connectionPoints.filter((_ep, i) => i !== r);
+      kept.forEach((victim, v) => {
+        for (const label of labels) {
+          const old = kept.map((ep, i) => ({ ...ep, id: `copy_pt_${i}`, label: i === v ? label : ep.label }));
+          const original = reconcilePoints(g, block.connectionPoints, g, flip);
+          const points = reconcilePoints(g, old, g, flip);
+          kept.forEach((ep, i) => {
+            const paired = points.find((p) => p.id === `copy_pt_${i}`);
+            const truth = original.find((p) => p.id === ep.id)!.generatorId;
+            if (paired && paired.generatorId !== truth) {
+              throw new Error(`removed ${removed.label}, ${victim.label} renamed "${label}": ${ep.label} paired as ${paired.generatorId}, was ${truth}`);
+            }
+          });
+        }
+      });
+    });
+  });
+});
+
+describe('mirrored blocks', () => {
+  const lib = [
+    { id: 'a', label: 'A', x: 10, y: 20, type: 'signal' as const },
+    { id: 'b', label: 'B', x: 30, y: 5, type: 'signal' as const },
+  ];
+
+  it.each([
+    [{ flipH: true }, [[90, 20], [70, 5]]],
+    [{ flipV: true }, [[10, 30], [30, 45]]],
+    [{ flipH: true, flipV: true }, [[90, 30], [70, 45]]],
+    [{}, [[10, 20], [30, 5]]],
+  ])('places generated points in the block\'s coordinates for %p', (flip, expected) => {
+    const points = reconcilePoints(lib, [], [], { ...flip, size: { width: 100, height: 50 } });
+    expect(points.map((p) => [p.x, p.y])).toEqual(expected);
+  });
+
+  it('mirrors by the new size when the component grows', () => {
+    const saved = reconcilePoints(lib, [], [], { flipH: true, size: { width: 100, height: 50 } });
+    const bigger = lib.map((cp) => ({ ...cp, x: cp.x * 2 }));
+    const points = reconcilePoints(bigger, saved, lib, { flipH: true, size: { width: 200, height: 50 }, baselineSize: { width: 100, height: 50 } });
+    expect(points.map((p) => [p.id, p.x])).toEqual([['a', 180], ['b', 140]]);
+  });
+
+  it('checks coordinates in the mirrored frame', () => {
+    // An old point sitting exactly on mirrored A cannot be paired as B by label.
+    const old: ConnectionPoint[] = [{ id: 'copy_pt_0', label: 'B', x: 90, y: 20, color: '#fff', isGenerated: true }];
+    const flip = { flipH: true, size: { width: 100, height: 50 }, baselineSize: { width: 100, height: 50 } };
+    expect(reconcilePoints(lib, old, lib, flip).some((p) => p.id === 'copy_pt_0')).toBe(false);
+  });
 });

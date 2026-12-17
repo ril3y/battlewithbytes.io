@@ -44,6 +44,29 @@ function convert(cp: LibraryPoint): ConnectionPoint {
   };
 }
 
+/** How the block being reconfigured is mirrored, and the sizes involved. */
+export interface BlockFlip {
+  flipH?: boolean;
+  flipV?: boolean;
+  /** Size of the newly generated component. */
+  size?: { width: number; height: number };
+  /** Size the baseline (previous config) was generated at, if different. */
+  baselineSize?: { width: number; height: number };
+}
+
+function mirrorPoints(
+  points: LibraryPoint[],
+  flip: BlockFlip | undefined,
+  size: { width: number; height: number } | undefined,
+): LibraryPoint[] {
+  if (!flip || !size || (!flip.flipH && !flip.flipV)) return points;
+  return points.map((cp) => ({
+    ...cp,
+    x: flip.flipH ? size.width - cp.x : cp.x,
+    y: flip.flipV ? size.height - cp.y : cp.y,
+  }));
+}
+
 /**
  * Turn freshly generated points into the block's connection points.
  *
@@ -73,10 +96,16 @@ function convert(cp: LibraryPoint): ConnectionPoint {
  * custom label on a point saved before edits were recorded.
  */
 export function reconcilePoints(
-  generated: LibraryPoint[],
+  generatedUnflipped: LibraryPoint[],
   existing: ConnectionPoint[] = [],
-  baseline: LibraryPoint[] = [],
+  baselineUnflipped: LibraryPoint[] = [],
+  flip?: BlockFlip,
 ): ConnectionPoint[] {
+  // A mirrored block stores its points mirrored (see the Mirror actions), so
+  // bring the generator's output into the block's coordinates first: new
+  // points by the new size, the baseline by the size it was generated at.
+  const generated = mirrorPoints(generatedUnflipped, flip, flip?.size);
+  const baseline = mirrorPoints(baselineUnflipped, flip, flip?.baselineSize ?? flip?.size);
   const match: Array<ConnectionPoint | undefined> = generated.map(() => undefined);
   const used = new Set<ConnectionPoint>();
 
@@ -133,7 +162,9 @@ export function reconcilePoints(
   // the label belongs to that generated point, 'conflict' if it is a label
   // only other generated points have, 'none' if it is the user's own text.
   const labelsOf = (cp: LibraryPoint) => [cp.label, ...(cp.legacyLabels ?? [])];
-  const knownLabels = new Set(generated.flatMap(labelsOf));
+  const knownLabels = new Set(
+    generated.filter((cp) => !((cp.isBusPort || cp.hidden) && !cp.legacyIds?.length && !cp.legacyLabels?.length)).flatMap(labelsOf),
+  );
   const labelEvidence = (gi: number, ep: ConnectionPoint) =>
     labelsOf(generated[gi]).includes(ep.label) ? 'agree' : knownLabels.has(ep.label) ? 'conflict' : 'none';
 
@@ -177,7 +208,8 @@ export function reconcilePoints(
   const byLabel = (labels: (cp: LibraryPoint) => string[]) => {
     const groups = new Map<string, number[]>();
     generated.forEach((cp, i) => {
-      if (match[i]) return;
+      // An old point can only be a pin the earlier layout had.
+      if (match[i] || !couldBeOld(cp)) return;
       for (const label of labels(cp)) groups.set(label, [...(groups.get(label) ?? []), i]);
     });
     for (const [label, slots] of groups) {
