@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust
-//! use battlemagic_analyzer::chips::detect_architecture;
+//! use battlemagic_analyzer::chips::{detect_architecture, Architecture};
 //!
 //! let info = detect_architecture("STM32F407VG");
 //! assert_eq!(info.architecture, Architecture::ArmCortexM4);
@@ -627,6 +627,8 @@ fn match_pattern(input: &str, pattern: &str) -> Option<MatchQuality> {
 ///
 /// # Example
 /// ```
+/// use battlemagic_analyzer::chips::{detect_architecture, Architecture};
+///
 /// let info = detect_architecture("nRF52840");
 /// assert_eq!(info.architecture, Architecture::ArmCortexM4);
 /// assert_eq!(info.manufacturer, "Nordic Semiconductor");

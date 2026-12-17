@@ -101,3 +101,6 @@ apps/web/public/blog-data.json
 
 # Battleforge tool output is deployed from apps/battleforge/out, never from web
 apps/web/public/tools/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/

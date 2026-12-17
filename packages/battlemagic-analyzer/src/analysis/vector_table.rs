@@ -290,7 +290,7 @@ mod tests {
 
     /// Create test firmware with valid vector table
     fn create_test_firmware() -> Vec<u8> {
-        let mut firmware = vec![0xFFu8; 1024];
+        let mut firmware = vec![0xFFu8; 0x2000]; // large enough to contain every handler address below
 
         // Vector 0: Initial SP = 0x20002000 (STM32 typical stack)
         firmware[0..4].copy_from_slice(&0x20002000u32.to_le_bytes());
@@ -505,7 +505,10 @@ mod tests {
         let base_addr = 0x08000000;
         let entries = VectorTableDetector::detect_vector_table(&firmware, base_addr);
 
-        assert_eq!(entries.len(), 64);  // 256 bytes / 4 bytes per entry
+        // Detection stops at the end of the table: after the 16 system
+        // exceptions, four consecutive invalid entries end the scan, so the
+        // empty IRQ area is not reported (vectors 0..=16 remain).
+        assert_eq!(entries.len(), 17);
         assert!(entries[0].is_valid);
         assert!(entries[1].is_valid);
         assert_eq!(entries[1].handler_address, 0x08000020);
