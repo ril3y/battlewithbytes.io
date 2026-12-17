@@ -1,0 +1,10 @@
+# Defaults for running the workflows locally with act (https://github.com/nektos/act):
+#   act pull_request -W .github/workflows/ci.yml
+# With Colima, point act at its socket first, e.g.
+#   export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock
+-P ubuntu-latest=catthehacker/ubuntu:act-latest
+# Keep each job's container between runs, so the Rust toolchain, Node, pnpm and
+# node_modules are not installed again every time. `act --rm` starts clean.
+--reuse
+# The Docker socket as seen from inside the Docker VM (Colima and Docker Desktop).
+--container-daemon-socket /var/run/docker.sock
