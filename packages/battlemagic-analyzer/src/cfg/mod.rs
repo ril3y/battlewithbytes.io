@@ -11,17 +11,16 @@
 //!
 //! # Example
 //! ```rust
-//! use battlemagic_analyzer::cfg::{BasicBlockAnalyzer, LoopDetector};
+//! use battlemagic_analyzer::cfg::{BasicBlockAnalyzer, DominatorAnalyzer, LoopDetector};
 //! use battlemagic_analyzer::traits::{Architecture, Instruction};
 //!
 //! fn analyze_loops<A: Architecture>(arch: &A, instructions: &[Instruction]) {
-//!     // Build basic blocks
-//!     let bb_analyzer = BasicBlockAnalyzer::new(arch);
-//!     let basic_blocks = bb_analyzer.analyze(instructions);
+//!     // Build the control flow graph from basic blocks
+//!     let cfg = BasicBlockAnalyzer::new(arch).analyze(instructions);
 //!
-//!     // Detect loops
-//!     let loop_detector = LoopDetector::new();
-//!     let loops = loop_detector.detect_loops(&basic_blocks);
+//!     // Loops are found from the dominator tree
+//!     let dom_tree = DominatorAnalyzer::analyze(&cfg);
+//!     let loops = LoopDetector::detect_loops(&cfg, &dom_tree);
 //!
 //!     println!("Found {} loops", loops.len());
 //! }

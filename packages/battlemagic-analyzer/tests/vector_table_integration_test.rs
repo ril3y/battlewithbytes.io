@@ -79,7 +79,8 @@ fn create_stm32f103_firmware() -> Vec<u8> {
 /// - Flash at 0x00000000 (aliased to 0x00000000, not 0x08000000)
 /// - Cortex-M4F with many peripheral interrupts
 fn create_nrf52_firmware() -> Vec<u8> {
-    let mut firmware = vec![0xFFu8; 4096];
+    // 8 KB: the IRQ handlers below start at 0x1000, so the image must extend past them.
+    let mut firmware = vec![0xFFu8; 8192];
 
     // Vector 0: Initial SP = 0x20010000 (end of 64KB RAM)
     firmware[0..4].copy_from_slice(&0x20010000u32.to_le_bytes());
@@ -822,8 +823,9 @@ fn test_all_valid_vectors() {
     let entries = VectorTableDetector::detect_vector_table(&firmware, 0x08000000);
     let valid_count = entries.iter().filter(|e| e.is_valid).count();
 
-    // Should have 128 entries total (512 bytes / 4), first 64 should all be valid
-    assert_eq!(entries.len(), 128);
+    // The 64 valid vectors, then the scan stops at the fourth consecutive
+    // invalid entry (erased flash): 64 + 3 entries, not the whole 512 bytes.
+    assert_eq!(entries.len(), 67);
     assert!(valid_count >= 64, "At least first 64 entries should be valid, got {}", valid_count);
 
     // Check that first 64 entries are all valid
