@@ -10,7 +10,7 @@ import RadixTabs from "./RadixTabs";
 import DropCap from "./DropCap";
 import CodeBlock from "./CodeBlock";
 import ImageWidget from "./ImageWidget";
-import ZoomableImage from "./ZoomableImage";
+import ZoomableImage, { LinkScope } from "./ZoomableImage";
 import ImageGallery from "./ImageGallery";
 import HDMIPinout from "./interactive/HDMIPinout/HDMIPinout";
 import InteractiveCodeBlock from "./interactive/InteractiveCodeBlock";
@@ -51,8 +51,10 @@ const mdxComponents = {
   p: (props: ComponentProps) => (
     <p className="my-4 leading-relaxed" {...props} />
   ),
-  a: (props: ComponentProps) => (
-    <a className="text-accent hover:text-accent-hover underline" {...props} />
+  a: ({ children, ...props }: ComponentProps) => (
+    <a className="text-accent hover:text-accent-hover underline" {...props}>
+      <LinkScope>{children}</LinkScope>
+    </a>
   ),
   ul: (props: ComponentProps) => (
     <ul className="list-disc list-inside my-4 space-y-2" {...props} />

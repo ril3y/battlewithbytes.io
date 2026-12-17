@@ -28,7 +28,7 @@ export default function BlogPost({ children, metadata }: BlogPostProps) {
 
   return (
     <article className="relative max-w-4xl mx-auto px-4 py-8">
-      <TableOfContents contentId="post-content" />
+      <TableOfContents key={metadata.title} contentId="post-content" />
       {/* Header section outside of MDX content */}
       <div className="mb-6">
         {/* Cover image */}

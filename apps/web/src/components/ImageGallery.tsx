@@ -18,7 +18,11 @@ interface ImageGalleryProps {
   columns?: 2 | 3 | 4;
 }
 
-const COLUMNS = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
+const COLUMNS = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+};
 
 /**
  * A grid of thumbnails for a post. Click one to open it full size; the
@@ -26,25 +30,33 @@ const COLUMNS = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "s
  *
  * In MDX: <ImageGallery images={[{ src: "/images/...", alt: "...", caption: "..." }]} />
  */
-export default function ImageGallery({ images, columns = 3 }: ImageGalleryProps) {
+export default function ImageGallery({
+  images,
+  columns = 3,
+}: ImageGalleryProps) {
   const [index, setIndex] = useState<number | null>(null);
   if (!images?.length) return null;
 
   const current = index === null ? null : images[index];
-  const step = (by: number) => setIndex((i) => (i === null ? i : (i + by + images.length) % images.length));
+  const step = (by: number) =>
+    setIndex((i) =>
+      i === null ? i : (i + by + images.length) % images.length,
+    );
 
   return (
     <>
-      <ul className={`not-prose my-6 grid list-none grid-cols-1 gap-3 p-0 ${COLUMNS[columns]}`}>
+      <ul
+        className={`not-prose my-6 grid list-none grid-cols-1 gap-3 p-0 ${COLUMNS[columns]}`}
+      >
         {images.map((image, i) => (
           <li key={image.src} className="m-0">
             <button
               type="button"
               data-ui="button"
               onClick={() => setIndex(i)}
-              aria-label={`View larger image: ${image.alt}`}
               className="group block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-surface text-left transition-colors hover:border-line-strong"
             >
+              <span className="sr-only">View larger image: </span>
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, sizes not known to next/image */}
               <img
                 src={image.src}
@@ -63,47 +75,62 @@ export default function ImageGallery({ images, columns = 3 }: ImageGalleryProps)
       {current &&
         index !== null &&
         createPortal(
-          <Dialog
-            open
-            onClose={() => setIndex(null)}
-            size="full"
-            flush
-            title={current.caption ?? current.alt}
-            description={`${index + 1} of ${images.length}`}
-            bodyClassName="bg-ground"
+          // Keys are handled here, around the dialog and not on the window, so
+          // the arrows also work while focus is on the dialog's Close button.
+          <div
+            className="contents"
+            onKeyDown={(e) => {
+              if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              step(e.key === "ArrowLeft" ? -1 : 1);
+            }}
           >
-            {/* Keys are handled here, inside the dialog, not on the window. */}
-            <div
-              className="relative flex h-full w-full items-center justify-center p-2 outline-none"
-              tabIndex={-1}
-              data-autofocus
-              onKeyDown={(e) => {
-                if (e.key === "ArrowLeft") step(-1);
-                else if (e.key === "ArrowRight") step(1);
-              }}
+            <Dialog
+              open
+              onClose={() => setIndex(null)}
+              size="full"
+              flush
+              title={current.caption ?? current.alt}
+              description={`${index + 1} of ${images.length}`}
+              bodyClassName="bg-ground"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- shown at its own size, fitted to the dialog */}
-              <img src={current.src} alt={current.alt} className="max-h-full max-w-full rounded object-contain" />
-              {images.length > 1 && (
-                <>
-                  <IconButton
-                    label="Previous image"
-                    onClick={() => step(-1)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 bg-surface/80"
-                  >
-                    <ChevronLeft aria-hidden />
-                  </IconButton>
-                  <IconButton
-                    label="Next image"
-                    onClick={() => step(1)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 bg-surface/80"
-                  >
-                    <ChevronRight aria-hidden />
-                  </IconButton>
-                </>
-              )}
-            </div>
-          </Dialog>,
+              <div
+                className="relative flex h-full w-full items-center justify-center p-2 outline-none"
+                tabIndex={-1}
+                data-autofocus
+              >
+                <span className="sr-only" aria-live="polite">
+                  Image {index + 1} of {images.length}:{" "}
+                  {current.caption ?? current.alt}
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- shown at its own size, fitted to the dialog */}
+                <img
+                  src={current.src}
+                  alt={current.alt}
+                  className="max-h-full max-w-full rounded object-contain"
+                />
+                {images.length > 1 && (
+                  <>
+                    <IconButton
+                      label="Previous image"
+                      onClick={() => step(-1)}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 bg-surface/80"
+                    >
+                      <ChevronLeft aria-hidden />
+                    </IconButton>
+                    <IconButton
+                      label="Next image"
+                      onClick={() => step(1)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-surface/80"
+                    >
+                      <ChevronRight aria-hidden />
+                    </IconButton>
+                  </>
+                )}
+              </div>
+            </Dialog>
+          </div>,
           document.body,
         )}
     </>

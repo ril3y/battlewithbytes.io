@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import { Dialog } from "@battlewithbytes/ui";
+
+const InsideLink = createContext(false);
+
+/** Wraps the children of a link, so an image inside it stays a plain image. */
+export function LinkScope({ children }: { children: React.ReactNode }) {
+  return <InsideLink.Provider value={true}>{children}</InsideLink.Provider>;
+}
 
 /**
  * An image in a post or project page (plain markdown `![alt](src)`): click
@@ -11,7 +18,13 @@ import { Dialog } from "@battlewithbytes/ui";
  */
 export default function ZoomableImage({ src, alt = "", className, ...rest }: React.ComponentProps<"img">) {
   const [open, setOpen] = useState(false);
+  const insideLink = useContext(InsideLink);
   if (typeof src !== "string" || !src) return null;
+  // A linked image follows its link: a button inside a link would do both.
+  if (insideLink) {
+    // eslint-disable-next-line @next/next/no-img-element -- markdown images have no known size for next/image
+    return <img src={src} alt={alt} loading="lazy" className={`w-full rounded-lg ${className ?? ""}`} {...rest} />;
+  }
 
   return (
     <>
