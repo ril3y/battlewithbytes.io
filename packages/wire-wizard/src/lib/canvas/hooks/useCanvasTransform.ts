@@ -31,10 +31,11 @@ function transformReducer(state: TransformState, action: TransformAction): Trans
  * @param svgRef - Reference to the SVG element for coordinate transformations
  * @returns State and handler functions for canvas transformation
  */
+// Zoom constraints
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 5;
+
 export const useCanvasTransform = (svgRef: React.RefObject<SVGSVGElement>) => {
-  // Zoom constraints
-  const MIN_ZOOM = 0.1;
-  const MAX_ZOOM = 5;
   const ZOOM_SPEED = 0.001;
 
   // Zoom and pan state - use reducer for atomic updates
@@ -70,6 +71,13 @@ export const useCanvasTransform = (svgRef: React.RefObject<SVGSVGElement>) => {
       return { x: clientX, y: clientY };
     });
   }, [zoom, pan]);
+
+  /**
+   * Set zoom and pan together (touch pinch and pan)
+   */
+  const setView = useCallback((nextZoom: number, nextPan: { x: number; y: number }) => {
+    dispatch({ type: 'SET_ZOOM_AND_PAN', zoom: nextZoom, pan: nextPan });
+  }, []);
 
   /**
    * Stop panning
@@ -125,7 +133,7 @@ export const useCanvasTransform = (svgRef: React.RefObject<SVGSVGElement>) => {
       zoom: newZoom,
       pan: { x: newPanX, y: newPanY }
     });
-  }, [svgRef, zoom, pan, MIN_ZOOM, MAX_ZOOM]);
+  }, [svgRef, zoom, pan]);
 
   return {
     // State
@@ -139,6 +147,7 @@ export const useCanvasTransform = (svgRef: React.RefObject<SVGSVGElement>) => {
     updatePan,
     stopPanning,
     handleWheel,
+    setView,
 
     // Constants
     MIN_ZOOM,

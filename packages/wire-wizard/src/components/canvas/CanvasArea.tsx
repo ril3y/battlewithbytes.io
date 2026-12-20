@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { useDiagram, useSelection, useInteraction, useDisplay } from '../../lib/core/contexts';
 import { useCanvasTransform } from '../../lib/canvas/hooks/useCanvasTransform';
+import { useTouchGestures } from '../../lib/canvas/hooks/useTouchGestures';
 import { useWireCreation, type WireStart } from '../../lib/canvas/hooks/useWireCreation';
 import { useDragState } from '../../lib/canvas/hooks/useDragState';
 import { useCanvasEvents } from '../../lib/canvas/hooks/useCanvasEvents';
@@ -146,7 +147,12 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
     }, [getGlobalPosition]);
 
     // Canvas Transform
-    const { zoom, pan, isPanning, startPanning, updatePan, stopPanning, handleWheel } = useCanvasTransform(svgRef);
+    const {
+        zoom, pan, isPanning, startPanning, updatePan, stopPanning, handleWheel, setView, MIN_ZOOM, MAX_ZOOM,
+    } = useCanvasTransform(svgRef);
+
+    // Touch: drag parts, pan the empty canvas, pinch to zoom.
+    useTouchGestures({ containerRef, svgRef, zoom, pan, setView, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, readOnly });
 
     const screenToSVGCoords = useCallback((screenX: number, screenY: number) => {
         if (!svgRef.current) return { x: 0, y: 0 };
@@ -439,7 +445,16 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
     }, [handleCanvasClick]);
 
     return (
-        <div ref={containerRef} style={{ flex: 1, position: 'relative' }}>
+        <div
+            ref={containerRef}
+            style={{
+                flex: 1,
+                position: 'relative',
+                // The canvas handles its own touch gestures (useTouchGestures).
+                // A viewer leaves one-finger scrolling to the page it sits in.
+                touchAction: readOnly ? 'pan-x pan-y' : 'none',
+            }}
+        >
             <CanvasOverlays wireStart={wireStart} />
 
             <svg
@@ -450,6 +465,10 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({ readOnly = false }) => {
                     display: 'block',
                     cursor: isPanning ? 'grabbing' : marquee ? 'crosshair' : 'default',
                     pointerEvents: readOnly ? 'none' : 'auto',
+                    // No text selection or iOS callout when a finger rests on the drawing.
+                    userSelect: 'none',
+                    WebkitUserSelect: 'none',
+                    WebkitTouchCallout: 'none',
                 }}
                 onMouseMove={readOnly ? undefined : handleSvgMouseMove}
                 onMouseUp={readOnly ? undefined : handleSvgMouseUp}
